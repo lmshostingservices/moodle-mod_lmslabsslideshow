@@ -35,7 +35,8 @@ if ($hassiteconfig) {
         $settings->add(new admin_setting_heading(
             'mod_slideshow/centralconfig_notice',
             '',
-            '<div style="padding: 12px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; margin-bottom: 16px;">' .
+            '<div style="padding: 12px; background: #ecfdf5; border: 1px solid #10b981; ' .
+            'border-radius: 8px; margin-bottom: 16px;">' .
             '<strong style="color: #047857;">AI Grader Central Config is installed.</strong><br>' .
             'Site ID and API Key are managed centrally. ' .
             '<a href="' . $centralconfigurl->out() . '">Configure Central Settings</a>' .
@@ -45,7 +46,8 @@ if ($hassiteconfig) {
         $settings->add(new admin_setting_heading(
             'mod_slideshow/centralconfig_notice',
             '',
-            '<div style="padding: 12px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; margin-bottom: 16px;">' .
+            '<div style="padding: 12px; background: #fef3c7; border: 1px solid #f59e0b; ' .
+            'border-radius: 8px; margin-bottom: 16px;">' .
             '<strong style="color: #b45309;">Recommended: Install AI Grader Central Config</strong><br>' .
             'Configure Site ID and API Key once for all AI Grader plugins. ' .
             '<a href="https://lms-labs.com/docs/ai-central-config" target="_blank">Learn more</a>' .

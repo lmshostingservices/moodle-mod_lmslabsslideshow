@@ -20,11 +20,18 @@
  * @package     mod_slideshow
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-defined('MOODLE_INTERNAL') || die();
 
+/**
+ * Restores the structure of a slideshow activity.
+ */
 class restore_slideshow_activity_structure_step extends restore_activity_structure_step {
+    /**
+     * Defines the restore paths.
+     *
+     * @return array
+     */
     protected function define_structure() {
         $paths = [];
         $userinfo = $this->get_setting_value('userinfo');
@@ -34,13 +41,21 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
         $paths[] = new restore_path_element('slideshow_extra_slide', '/activity/slideshow/extra_slides/extra_slide');
 
         if ($userinfo) {
-            $paths[] = new restore_path_element('slideshow_completion',
-                '/activity/slideshow/slideshowviews/slideshow_completion');
+            $paths[] = new restore_path_element(
+                'slideshow_completion',
+                '/activity/slideshow/slideshowviews/slideshow_completion'
+            );
         }
 
         return $this->prepare_activity_structure($paths);
     }
 
+    /**
+     * Restores the slideshow record.
+     *
+     * @param array|stdClass $data Backup data
+     * @return void
+     */
     public function process_slideshow($data) {
         global $DB;
 
@@ -53,6 +68,12 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
         $this->apply_activity_instance($newitemid);
     }
 
+    /**
+     * Restores a voiceover record.
+     *
+     * @param array|stdClass $data Backup data
+     * @return void
+     */
     protected function process_slideshow_voiceover($data) {
         global $DB;
 
@@ -64,6 +85,12 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
         $DB->insert_record('slideshow_voiceovers', $data);
     }
 
+    /**
+     * Restores a video or poster slide record.
+     *
+     * @param array|stdClass $data Backup data
+     * @return void
+     */
     protected function process_slideshow_extra_slide($data) {
         global $DB;
 
@@ -79,6 +106,12 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
         $this->set_mapping('slideshow_extra_slide', $oldid, $newitemid, true);
     }
 
+    /**
+     * Restores a slide view progress record.
+     *
+     * @param array|stdClass $data Backup data
+     * @return void
+     */
     protected function process_slideshow_completion($data) {
         global $DB;
 
@@ -91,6 +124,11 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
         }
     }
 
+    /**
+     * Restores the activity files.
+     *
+     * @return void
+     */
     protected function after_execute() {
         $this->add_related_files('mod_slideshow', 'intro', null);
         $this->add_related_files('mod_slideshow', 'slideimages', 'slideshow');

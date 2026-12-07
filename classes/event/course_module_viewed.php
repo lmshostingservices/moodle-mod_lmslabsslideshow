@@ -19,19 +19,30 @@
  *
  * @package    mod_slideshow
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mod_slideshow\event;
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * The course_module_viewed event for the slideshow activity.
+ */
 class course_module_viewed extends \core\event\course_module_viewed {
+    /**
+     * Sets the object table.
+     *
+     * @return void
+     */
     protected function init() {
         $this->data['objecttable'] = 'slideshow';
         parent::init();
     }
 
+    /**
+     * Backup and restore mapping for the object id.
+     *
+     * @return array
+     */
     public static function get_objectid_mapping() {
         return ['db' => 'slideshow', 'restore' => 'slideshow'];
     }

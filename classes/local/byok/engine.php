@@ -137,7 +137,7 @@ class engine {
      */
     public static function tidy(string $raw): string {
         $ws = '[' . self::WS . ']';
-        $text = preg_replace(['/```[^`]*```/u', '/\*\*/u', '/#{1,6}' . $ws . '*/u'], '', $raw);
+        $text = preg_replace(['/\x60{3}[^\x60]*\x60{3}/u', '/\*\*/u', '/#{1,6}' . $ws . '*/u'], '', $raw);
         $merged = [];
         $buffer = '';
         foreach (explode("\n", $text) as $line) {

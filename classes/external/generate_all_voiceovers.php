@@ -57,13 +57,27 @@ if (!class_exists('\core_external\external_multiple_structure')) {
 
 use context_module;
 
+/**
+ * Web service: generate voiceovers for every slide.
+ */
 class generate_all_voiceovers extends vo_external_api {
+    /**
+     * Describes the parameters of execute().
+     *
+     * @return vo_external_function_parameters
+     */
     public static function execute_parameters(): vo_external_function_parameters {
         return new vo_external_function_parameters([
             'cmid' => new vo_external_value(PARAM_INT, 'Course module ID'),
         ]);
     }
 
+    /**
+     * Generates voiceovers for every slide.
+     *
+     * @param int $cmid Course module id
+     * @return array
+     */
     public static function execute(int $cmid): array {
         global $DB;
 
@@ -77,7 +91,14 @@ class generate_all_voiceovers extends vo_external_api {
         $slideshow = $DB->get_record('slideshow', ['id' => $cm->instance], '*', MUST_EXIST);
 
         if (empty($slideshow->enablevoiceover)) {
-            return ['success' => false, 'generated' => 0, 'skipped' => 0, 'errors' => 0, 'totalcredits' => 0, 'error' => 'Voiceover is not enabled'];
+            return [
+                'success' => false,
+                'generated' => 0,
+                'skipped' => 0,
+                'errors' => 0,
+                'totalcredits' => 0,
+                'error' => 'Voiceover is not enabled',
+            ];
         }
 
         $fs = get_file_storage();
@@ -90,7 +111,12 @@ class generate_all_voiceovers extends vo_external_api {
 
         $DB->set_field('slideshow', 'voiceoverstatus', 'generating', ['id' => $slideshow->id]);
 
-        $voiceovers = $DB->get_records('slideshow_voiceovers', ['slideshowid' => $slideshow->id], '', 'filename, customtext, voiceover_disabled');
+        $voiceovers = $DB->get_records(
+            'slideshow_voiceovers',
+            ['slideshowid' => $slideshow->id],
+            '',
+            'filename, customtext, voiceover_disabled',
+        );
         $vomap = [];
         $vodisabledmap = [];
         foreach ($voiceovers as $vo) {
@@ -130,6 +156,11 @@ class generate_all_voiceovers extends vo_external_api {
         ];
     }
 
+    /**
+     * Describes the result of execute().
+     *
+     * @return vo_external_single_structure
+     */
     public static function execute_returns(): vo_external_single_structure {
         return new vo_external_single_structure([
             'success' => new vo_external_value(PARAM_BOOL, 'Success status'),

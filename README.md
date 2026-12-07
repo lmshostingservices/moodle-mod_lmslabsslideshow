@@ -18,7 +18,8 @@ own Vision AI if you set that up too, otherwise by LMS Labs at no credit cost. P
 
 ## Current Release
 
-Version 1.7.0 adds Bring your own AI for slide narration.
+Version 1.7.1 is a code-quality release: it passes Moodle's plugin checks, with no changes to features or settings.
+Version 1.7.0 added Bring your own AI for slide narration.
 
 ## Licence
 

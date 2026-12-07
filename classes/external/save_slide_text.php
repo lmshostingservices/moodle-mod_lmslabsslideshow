@@ -47,15 +47,37 @@ if (class_exists('\core_external\external_api')) {
 
 use context_module;
 
+/**
+ * Web service: save the narration text of one slide.
+ */
 class save_slide_text extends st_external_api {
+    /**
+     * Describes the parameters of execute().
+     *
+     * @return st_external_function_parameters
+     */
     public static function execute_parameters(): st_external_function_parameters {
         return new st_external_function_parameters([
             'cmid' => new st_external_value(PARAM_INT, 'Course module ID'),
-            'filename' => new st_external_value(PARAM_RAW, 'Slide image filename'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
-            'customtext' => new st_external_value(PARAM_RAW, 'Custom voiceover text for this slide'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+            'filename' => new st_external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                'Slide image filename'
+            ),
+            'customtext' => new st_external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                'Custom voiceover text for this slide'
+            ),
         ]);
     }
 
+    /**
+     * Saves the narration text of one slide.
+     *
+     * @param int $cmid Course module id
+     * @param string $filename Slide image file name
+     * @param string $customtext Narration text
+     * @return array
+     */
     public static function execute(int $cmid, string $filename, string $customtext): array {
         global $DB;
 
@@ -98,6 +120,11 @@ class save_slide_text extends st_external_api {
         return ['success' => true, 'error' => ''];
     }
 
+    /**
+     * Describes the result of execute().
+     *
+     * @return st_external_single_structure
+     */
     public static function execute_returns(): st_external_single_structure {
         return new st_external_single_structure([
             'success' => new st_external_value(PARAM_BOOL, 'Success status'),

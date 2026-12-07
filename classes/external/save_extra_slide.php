@@ -21,6 +21,7 @@
  * @copyright  2026 AI Grader
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace mod_slideshow\external;
 
 defined('MOODLE_INTERNAL') || die();
@@ -43,26 +44,66 @@ if (class_exists('\core_external\external_api')) {
     }
 }
 
+/**
+ * Web service: add or update a video or poster slide.
+ */
 class save_extra_slide extends ses_external_api {
+    /**
+     * Describes the parameters of execute().
+     *
+     * @return ses_external_function_parameters
+     */
     public static function execute_parameters(): ses_external_function_parameters {
         return new ses_external_function_parameters([
-            'cmid'          => new ses_external_value(PARAM_INT,  'Course module ID'),
-            'id'            => new ses_external_value(PARAM_INT,  'Extra slide ID (0 = create new)', VALUE_DEFAULT, 0),
-            'slidetype'     => new ses_external_value(PARAM_ALPHA,'Slide type: video or poster', VALUE_DEFAULT, 'video'),
+            'cmid'          => new ses_external_value(PARAM_INT, 'Course module ID'),
+            'id'            => new ses_external_value(PARAM_INT, 'Extra slide ID (0 = create new)', VALUE_DEFAULT, 0),
+            'slidetype'     => new ses_external_value(PARAM_ALPHA, 'Slide type: video or poster', VALUE_DEFAULT, 'video'),
             'title'         => new ses_external_value(PARAM_TEXT, 'Optional title', VALUE_DEFAULT, ''),
-            'videosource'   => new ses_external_value(PARAM_ALPHA,'Source: youtube, url, or upload', VALUE_DEFAULT, 'youtube'),
-            'videourl'      => new ses_external_value(PARAM_RAW,  'YouTube or direct video URL', VALUE_DEFAULT, ''), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
-            'videominwatch' => new ses_external_value(PARAM_INT,  '0=none, -1=full video, N=min seconds', VALUE_DEFAULT, 0),
-            'position'      => new ses_external_value(PARAM_INT,  'Sortorder to insert at (-1=end)', VALUE_DEFAULT, -1),
-            'imagebase64'   => new ses_external_value(PARAM_RAW,  'Base64-encoded poster image', VALUE_DEFAULT, ''), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+            'videosource'   => new ses_external_value(PARAM_ALPHA, 'Source: youtube, url, or upload', VALUE_DEFAULT, 'youtube'),
+            'videourl'      => new ses_external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                'YouTube or direct video URL',
+                VALUE_DEFAULT,
+                ''
+            ),
+            'videominwatch' => new ses_external_value(PARAM_INT, '0=none, -1=full video, N=min seconds', VALUE_DEFAULT, 0),
+            'position'      => new ses_external_value(PARAM_INT, 'Sortorder to insert at (-1=end)', VALUE_DEFAULT, -1),
+            'imagebase64'   => new ses_external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                'Base64-encoded poster image',
+                VALUE_DEFAULT,
+                ''
+            ),
             'imagefilename' => new ses_external_value(PARAM_FILE, 'Poster image filename', VALUE_DEFAULT, ''),
         ]);
     }
 
+    /**
+     * Adds or updates a video or poster slide.
+     *
+     * @param int $cmid Course module id
+     * @param int $id Extra slide id, 0 for a new slide
+     * @param string $slidetype Slide type (video or poster)
+     * @param string $title Slide title
+     * @param string $videosource Video source (youtube, url or upload)
+     * @param string $videourl Video URL
+     * @param int $videominwatch Minimum watch requirement
+     * @param int $position Insert position for a new slide
+     * @param string $imagebase64 Poster image as base64
+     * @param string $imagefilename Poster image file name
+     * @return array
+     */
     public static function execute(
-        int $cmid, int $id, string $slidetype, string $title,
-        string $videosource, string $videourl, int $videominwatch,
-        int $position, string $imagebase64, string $imagefilename
+        int $cmid,
+        int $id,
+        string $slidetype,
+        string $title,
+        string $videosource,
+        string $videourl,
+        int $videominwatch,
+        int $position,
+        string $imagebase64,
+        string $imagefilename
     ): array {
         global $DB, $USER, $CFG;
 
@@ -95,38 +136,42 @@ class save_extra_slide extends ses_external_api {
         $title = trim($params['title']);
         $position = (int)$params['position'];
 
-        // Determine sortorder
+        // Determine sortorder.
         if ($params['id'] > 0) {
-            // Editing: keep existing sortorder
-            $existing = $DB->get_record('slideshow_extra_slides',
-                ['id' => $params['id'], 'slideshowid' => $slideshowid], '*', MUST_EXIST);
+            // Editing: keep existing sortorder.
+            $existing = $DB->get_record(
+                'slideshow_extra_slides',
+                ['id' => $params['id'], 'slideshowid' => $slideshowid],
+                '*',
+                MUST_EXIST
+            );
             $sortorder = (int)$existing->sortorder;
         } else {
-            // New slide — insert at position
+            // New slide — insert at position.
             if ($position < 0) {
-                // Append at end
+                // Append at end.
                 $sortorder = slideshow_get_next_sortorder($slideshowid, $context->id);
             } else {
-                // Shift all slides at sortorder >= position up by 1
+                // Shift all slides at sortorder >= position up by 1.
                 slideshow_shift_slides_up($slideshowid, $context->id, $position);
                 $sortorder = $position;
             }
         }
 
-        // Handle poster image upload
-        $storedImageFilename = '';
+        // Handle poster image upload.
+        $storedimagefilename = '';
         if ($slidetype === 'poster' && !empty($params['imagebase64']) && !empty($params['imagefilename'])) {
             $decoded = base64_decode($params['imagebase64'], true);
             if ($decoded !== false && strlen($decoded) <= 20 * 1024 * 1024) {
                 $safename = clean_filename($params['imagefilename']);
                 $fs = get_file_storage();
                 // Store in slideposterimages filearea
-                // Use a temp itemid = 0 first, then update after insert
-                $storedImageFilename = $safename;
+                // Use a temp itemid = 0 first, then update after insert.
+                $storedimagefilename = $safename;
             }
         }
 
-        // Save or update DB record
+        // Save or update DB record.
         if ($params['id'] > 0) {
             $record = $existing;
             $record->slidetype     = $slidetype;
@@ -135,9 +180,11 @@ class save_extra_slide extends ses_external_api {
             $record->videourl      = $slidetype === 'video' ? $videourl : '';
             $record->videominwatch = $slidetype === 'video' ? $videominwatch : 0;
             $record->timemodified  = $now;
-            if (!empty($storedImageFilename)) $record->imagefilename = $storedImageFilename;
+            if (!empty($storedimagefilename)) {
+                $record->imagefilename = $storedimagefilename;
+            }
             $DB->update_record('slideshow_extra_slides', $record);
-            $newId = $record->id;
+            $newid = $record->id;
         } else {
             $record = new \stdClass();
             $record->slideshowid   = $slideshowid;
@@ -147,25 +194,27 @@ class save_extra_slide extends ses_external_api {
             $record->videosource   = $slidetype === 'video' ? $videosource : '';
             $record->videourl      = $slidetype === 'video' ? $videourl : '';
             $record->videominwatch = $slidetype === 'video' ? $videominwatch : 0;
-            $record->imagefilename = $storedImageFilename;
+            $record->imagefilename = $storedimagefilename;
             $record->timecreated   = $now;
             $record->timemodified  = $now;
-            $newId = $DB->insert_record('slideshow_extra_slides', $record);
+            $newid = $DB->insert_record('slideshow_extra_slides', $record);
         }
 
-        // Save poster image file (now that we have the ID as itemid)
+        // Save poster image file (now that we have the ID as itemid).
         if ($slidetype === 'poster' && !empty($params['imagebase64']) && !empty($params['imagefilename'])) {
             $decoded = base64_decode($params['imagebase64'], true);
             if ($decoded !== false && strlen($decoded) <= 20 * 1024 * 1024) {
                 $safename = clean_filename($params['imagefilename']);
                 $fs = get_file_storage();
-                $existing_file = $fs->get_file($context->id, 'mod_slideshow', 'slideposterimages', $newId, '/', $safename);
-                if ($existing_file) $existing_file->delete();
+                $existingfile = $fs->get_file($context->id, 'mod_slideshow', 'slideposterimages', $newid, '/', $safename);
+                if ($existingfile) {
+                    $existingfile->delete();
+                }
                 $filerecord = (object)[
                     'contextid' => $context->id,
                     'component' => 'mod_slideshow',
                     'filearea'  => 'slideposterimages',
-                    'itemid'    => $newId,
+                    'itemid'    => $newid,
                     'filepath'  => '/',
                     'filename'  => $safename,
                     'userid'    => $USER->id,
@@ -174,20 +223,26 @@ class save_extra_slide extends ses_external_api {
                 ];
                 try {
                     $fs->create_file_from_string((array)$filerecord, $decoded);
-                    $DB->set_field('slideshow_extra_slides', 'imagefilename', $safename, ['id' => $newId]);
+                    $DB->set_field('slideshow_extra_slides', 'imagefilename', $safename, ['id' => $newid]);
                 } catch (\Exception $e) {
-                    // Image save failed — not fatal
+                    // Image save failed — not fatal.
+                    debugging('Extra slide image not saved: ' . $e->getMessage(), DEBUG_DEVELOPER);
                 }
             }
         }
 
-        return ['success' => true, 'id' => $newId, 'message' => ''];
+        return ['success' => true, 'id' => $newid, 'message' => ''];
     }
 
+    /**
+     * Describes the result of execute().
+     *
+     * @return ses_external_single_structure
+     */
     public static function execute_returns(): ses_external_single_structure {
         return new ses_external_single_structure([
             'success' => new ses_external_value(PARAM_BOOL, 'Success'),
-            'id'      => new ses_external_value(PARAM_INT,  'ID of the created/updated extra slide'),
+            'id'      => new ses_external_value(PARAM_INT, 'ID of the created/updated extra slide'),
             'message' => new ses_external_value(PARAM_TEXT, 'Error message if any', VALUE_DEFAULT, ''),
         ]);
     }

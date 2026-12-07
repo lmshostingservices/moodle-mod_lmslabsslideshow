@@ -56,17 +56,38 @@ use context_module;
 use context_course;
 use context_user;
 
+/**
+ * Web service: upload a file into a draft area.
+ */
 class upload_draft_file extends udf_external_api {
+    /**
+     * Describes the parameters of execute().
+     *
+     * @return udf_external_function_parameters
+     */
     public static function execute_parameters(): udf_external_function_parameters {
         return new udf_external_function_parameters([
             'cmid' => new udf_external_value(PARAM_INT, 'Course module ID (0 if creating new activity)', VALUE_DEFAULT, 0),
             'courseid' => new udf_external_value(PARAM_INT, 'Course ID (used when cmid is 0)', VALUE_DEFAULT, 0),
             'draftitemid' => new udf_external_value(PARAM_INT, 'Draft area item ID from the file manager'),
             'filename' => new udf_external_value(PARAM_FILE, 'Filename for the uploaded file'),
-            'filedata' => new udf_external_value(PARAM_RAW, 'Base64-encoded file content'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+            'filedata' => new udf_external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                'Base64-encoded file content'
+            ),
         ]);
     }
 
+    /**
+     * Uploads a file into the user's draft area.
+     *
+     * @param int $cmid Course module id
+     * @param int $courseid Course id
+     * @param int $draftitemid Draft item id
+     * @param string $filename File name
+     * @param string $filedata File content as base64
+     * @return array
+     */
     public static function execute(int $cmid, int $courseid, int $draftitemid, string $filename, string $filedata): array {
         global $USER, $CFG;
 
@@ -83,7 +104,7 @@ class upload_draft_file extends udf_external_api {
             $context = context_module::instance($cm->id);
             self::validate_context($context);
             require_capability('mod/slideshow:manage', $context);
-        } elseif ($params['courseid'] > 0) {
+        } else if ($params['courseid'] > 0) {
             $context = context_course::instance($params['courseid']);
             self::validate_context($context);
             require_capability('moodle/course:manageactivities', $context);
@@ -139,6 +160,11 @@ class upload_draft_file extends udf_external_api {
         return ['success' => true, 'error' => ''];
     }
 
+    /**
+     * Describes the result of execute().
+     *
+     * @return udf_external_single_structure
+     */
     public static function execute_returns(): udf_external_single_structure {
         return new udf_external_single_structure([
             'success' => new udf_external_value(PARAM_BOOL, 'Success status'),

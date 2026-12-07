@@ -20,8 +20,9 @@
  * @package     mod_slideshow
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot . '/mod/slideshow/backup/moodle2/restore_slideshow_stepslib.php');
@@ -49,9 +50,9 @@ class restore_slideshow_activity_task extends restore_activity_task {
      * processed by the link decoder
      */
     public static function define_decode_contents() {
-        $contents = array();
+        $contents = [];
 
-        $contents[] = new restore_decode_content('slideshow', array('intro'), 'slideshow');
+        $contents[] = new restore_decode_content('slideshow', ['intro'], 'slideshow');
 
         return $contents;
     }
@@ -61,6 +62,6 @@ class restore_slideshow_activity_task extends restore_activity_task {
      * to the activity to be executed by the link decoder
      */
     public static function define_decode_rules() {
-        return array();
+        return [];
     }
 }

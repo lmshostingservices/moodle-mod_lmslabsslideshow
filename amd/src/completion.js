@@ -18,78 +18,78 @@
  * Handles slideshow completion tracking via AJAX.
  * v1.3.0: Added voiceover-finished gating support.
  *
- * @package     mod_slideshow
+ * @package
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
  */
 
 define(["core/ajax", "core/notification", "jquery"], (ajax, notification, $) => {
-  const init = (cmid, slideinstance, initialviewed) => {
+    const init = (cmid, slideinstance, initialviewed) => {
 
-    const carouselElem = $("#nct-slideshow-carousel");
-    var slidecount = document.querySelector(".nct-slideshow-carousel").dataset.slidecount;
-    var activityRegion = '.activity-header[data-for="page-activity-header"]';
+        const carouselElem = $("#nct-slideshow-carousel");
+        var slidecount = document.querySelector(".nct-slideshow-carousel").dataset.slidecount;
+        var activityRegion = '.activity-header[data-for="page-activity-header"]';
 
-    slidecount = parseInt(slidecount, 10);
+        slidecount = parseInt(slidecount, 10);
 
-    if (!carouselElem.length) {
-      return;
-    }
+        if (!carouselElem.length) {
+            return;
+        }
 
-    if (isNaN(slidecount) || slidecount <= 0) {
-      return;
-    }
+        if (isNaN(slidecount) || slidecount <= 0) {
+            return;
+        }
 
-    carouselElem.on("slid.bs.carousel", (e) => {
-      if (!e.relatedTarget) {
-        return;
-      }
+        carouselElem.on("slid.bs.carousel", (e) => {
+            if (!e.relatedTarget) {
+                return;
+            }
 
-      const newSlideIndex = $(e.relatedTarget).data("slide-index");
-      const newSlideCount = newSlideIndex + 1;
+            const newSlideIndex = $(e.relatedTarget).data("slide-index");
+            const newSlideCount = newSlideIndex + 1;
 
-      if (newSlideCount > initialviewed) {
+            if (newSlideCount > initialviewed) {
 
-        ajax.call([
-          {
-            methodname: "mod_slideshow_view_slide",
-          args: {
-            slideinstance: slideinstance,
-            slideindex: newSlideIndex,
-          },
+                ajax.call([
+                    {
+                        methodname: "mod_slideshow_view_slide",
+                        args: {
+                            slideinstance: slideinstance,
+                            slideindex: newSlideIndex,
+                        },
 
-            done: (response) => {
-              if (response.status) {
-                initialviewed = response.viewed;
+                        done: (response) => {
+                            if (response.status) {
+                                initialviewed = response.viewed;
 
-                if (response.completed) {
-                  const region = document.querySelector(activityRegion);
+                                if (response.completed) {
+                                    const region = document.querySelector(activityRegion);
 
-                  if (region !== null) {
-                    var completionEvent = new CustomEvent("core_course:manualcompletiontoggled", {
-                      bubbles: true,
-                      detail: {
-                        cmid: cmid,
-                        completed: true,
-                      },
-                    });
+                                    if (region !== null) {
+                                        var completionEvent = new CustomEvent("core_course:manualcompletiontoggled", {
+                                            bubbles: true,
+                                            detail: {
+                                                cmid: cmid,
+                                                completed: true,
+                                            },
+                                        });
 
-                    region.dispatchEvent(completionEvent);
-                  }
-                }
-              }
-            },
+                                        region.dispatchEvent(completionEvent);
+                                    }
+                                }
+                            }
+                        },
 
-            fail: (error) => {
-              notification.exception(error);
-            },
-          },
-        ]);
-      }
-    });
-  };
+                        fail: (error) => {
+                            notification.exception(error);
+                        },
+                    },
+                ]);
+            }
+        });
+    };
 
-  return {
-    init: init,
-  };
+    return {
+        init: init,
+    };
 });

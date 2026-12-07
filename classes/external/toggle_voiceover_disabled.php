@@ -47,15 +47,34 @@ if (class_exists('\core_external\external_api')) {
 
 use context_module;
 
+/**
+ * Web service: turn the voiceover of one slide off or on.
+ */
 class toggle_voiceover_disabled extends tvd_external_api {
+    /**
+     * Describes the parameters of execute().
+     *
+     * @return tvd_external_function_parameters
+     */
     public static function execute_parameters(): tvd_external_function_parameters {
         return new tvd_external_function_parameters([
             'cmid'     => new tvd_external_value(PARAM_INT, 'Course module ID'),
-            'filename' => new tvd_external_value(PARAM_RAW, 'Slide image filename'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+            'filename' => new tvd_external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                'Slide image filename'
+            ),
             'disabled' => new tvd_external_value(PARAM_INT, '1 to disable voiceover for this slide, 0 to enable'),
         ]);
     }
 
+    /**
+     * Turns the voiceover of one slide off or on.
+     *
+     * @param int $cmid Course module id
+     * @param string $filename Slide image file name
+     * @param int $disabled 1 to turn the voiceover off, 0 to turn it on
+     * @return array
+     */
     public static function execute(int $cmid, string $filename, int $disabled): array {
         global $DB;
 
@@ -72,7 +91,7 @@ class toggle_voiceover_disabled extends tvd_external_api {
         \core\session\manager::write_close();
 
         $slideshow = $DB->get_record('slideshow', ['id' => $cm->instance], '*', MUST_EXIST);
-        $disabledVal = $params['disabled'] ? 1 : 0;
+        $disabledval = $params['disabled'] ? 1 : 0;
 
         $existing = $DB->get_record('slideshow_voiceovers', [
             'slideshowid' => $slideshow->id,
@@ -80,14 +99,14 @@ class toggle_voiceover_disabled extends tvd_external_api {
         ]);
 
         if ($existing) {
-            $existing->voiceover_disabled = $disabledVal;
+            $existing->voiceover_disabled = $disabledval;
             $existing->timemodified       = time();
             $DB->update_record('slideshow_voiceovers', $existing);
         } else {
             $record                    = new \stdClass();
             $record->slideshowid       = $slideshow->id;
             $record->filename          = $params['filename'];
-            $record->voiceover_disabled = $disabledVal;
+            $record->voiceover_disabled = $disabledval;
             $record->status            = 'pending';
             $record->creditscharged    = 0;
             $record->timecreated       = time();
@@ -95,9 +114,14 @@ class toggle_voiceover_disabled extends tvd_external_api {
             $DB->insert_record('slideshow_voiceovers', $record);
         }
 
-        return ['success' => true, 'disabled' => $disabledVal, 'error' => ''];
+        return ['success' => true, 'disabled' => $disabledval, 'error' => ''];
     }
 
+    /**
+     * Describes the result of execute().
+     *
+     * @return tvd_external_single_structure
+     */
     public static function execute_returns(): tvd_external_single_structure {
         return new tvd_external_single_structure([
             'success'  => new tvd_external_value(PARAM_BOOL, 'Success status'),

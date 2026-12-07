@@ -19,14 +19,23 @@
  *
  * @package    mod_slideshow
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mod_slideshow\completion;
 
 use core_completion\activity_custom_completion;
 
+/**
+ * Custom completion rules for the slideshow activity.
+ */
 class custom_completion extends activity_custom_completion {
+    /**
+     * Fetches the completion state for a custom rule.
+     *
+     * @param string $rule The completion rule
+     * @return int The completion state
+     */
     public function get_state(string $rule): int {
         global $DB, $USER;
 
@@ -40,9 +49,12 @@ class custom_completion extends activity_custom_completion {
                 }
 
                 $userid = $this->userid ?? $USER->id;
-                $progress = $DB->get_record('slideshow_completion',
+                $progress = $DB->get_record(
+                    'slideshow_completion',
                     ['instanceid' => $this->cm->instance, 'userid' => $userid],
-                    'viewed, slidecount, completion', IGNORE_MISSING);
+                    'viewed, slidecount, completion',
+                    IGNORE_MISSING
+                );
 
                 if (!$progress) {
                     return COMPLETION_INCOMPLETE;
@@ -59,16 +71,31 @@ class custom_completion extends activity_custom_completion {
     }
 
 
+    /**
+     * Custom rules this activity defines.
+     *
+     * @return array
+     */
     public static function get_defined_custom_rules(): array {
         return ['completionallslides'];
     }
 
+    /**
+     * Descriptions of the custom rules.
+     *
+     * @return array
+     */
     public function get_custom_rule_descriptions(): array {
         return [
             'completionallslides' => get_string('completiondetail:reachend', 'slideshow'),
         ];
     }
 
+    /**
+     * Order of completion conditions on the activity page.
+     *
+     * @return array
+     */
     public function get_sort_order(): array {
         return [
             'completionview',

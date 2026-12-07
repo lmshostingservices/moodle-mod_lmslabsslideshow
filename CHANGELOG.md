@@ -1,3 +1,16 @@
+## 1.7.1 - 2026-12-07
+
+### Changed
+- Code-quality release: passes Moodle's plugin checks (coding style, documentation comments, stylesheet, JavaScript
+  and templates). No changes to features or settings.
+- The slideshow player's arrow icons are now regular image files instead of inline data URLs, and the player's
+  colours and sizes no longer rely on `!important`.
+- The player template documents its data with an example, so Moodle can check it.
+
+### Fixed
+- If a poster image for a video or poster slide cannot be saved, the reason is now shown in developer debugging
+  instead of being silently ignored. Saving the slide itself still succeeds.
+
 ## [v1.7.0] - 2026-11-26
 
 ### Added

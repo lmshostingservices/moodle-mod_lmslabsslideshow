@@ -13,21 +13,81 @@
  * into the draft area via file_storage API  -  no repository ID discovery needed.
  *
  * @module     mod_slideshow/pptximport
- * @package    mod_slideshow
+ * @package
  * @copyright  2026 National Corporate Training Pty Ltd
  */
-define(['core/ajax'], function(Ajax) {
+define(['core/ajax', 'core/log'], function(Ajax, Log) {
+
+    /**
+     * Course module id of the form: from the container, the URL or the form.
+     *
+     * @param {HTMLElement} container The import container
+     * @param {URLSearchParams} urlParams Page URL parameters
+     * @returns {Number} The course module id, or 0 for a new activity
+     */
+    var findCmid = function(container, urlParams) {
+        var cmid = parseInt(container.dataset.cmid || '0', 10);
+        if (!cmid) {
+            cmid = parseInt(urlParams.get('update') || '0', 10);
+        }
+        if (!cmid) {
+            var cmInput = document.querySelector('input[name="coursemodule"]');
+            if (cmInput) {
+                cmid = parseInt(cmInput.value, 10) || 0;
+            }
+        }
+        return cmid;
+    };
+
+    /**
+     * Course id of the page: from the URL, M.cfg, the form or the body class.
+     *
+     * @param {URLSearchParams} urlParams Page URL parameters
+     * @returns {Number} The course id, or 0 if not found
+     */
+    var findCourseId = function(urlParams) {
+        var courseid = parseInt(urlParams.get('course') || '0', 10);
+
+        if (!courseid && typeof M !== 'undefined' && M.cfg && M.cfg.courseId) {
+            courseid = parseInt(M.cfg.courseId, 10) || 0;
+        }
+
+        if (!courseid) {
+            var courseInput = document.querySelector('input[name="course"]');
+            if (courseInput) {
+                courseid = parseInt(courseInput.value, 10) || 0;
+            }
+        }
+
+        if (!courseid) {
+            var bodyEl = document.querySelector('body[class*="course-"]');
+            if (bodyEl) {
+                var m = bodyEl.className.match(/course-(\d+)/);
+                if (m) {
+                    courseid = parseInt(m[1], 10) || 0;
+                }
+            }
+        }
+        return courseid;
+    };
+
     return {
         init: function() {
             var container = document.getElementById('slideshow-pptx-import');
-            if (!container) return;
+            if (!container) {
+                return;
+            }
 
             var fitemWrap = container.closest('.fitem, [id^="fitem_id_"]');
             if (fitemWrap) {
                 var labelCol = fitemWrap.querySelector('.col-md-3');
                 var contentCol = fitemWrap.querySelector('.col-md-9');
-                if (labelCol) { labelCol.style.display = 'none'; }
-                if (contentCol) { contentCol.style.flex = '0 0 100%'; contentCol.style.maxWidth = '100%'; }
+                if (labelCol) {
+                    labelCol.style.display = 'none';
+                }
+                if (contentCol) {
+                    contentCol.style.flex = '0 0 100%'; contentCol.style.maxWidth = '100%';
+                }
             }
 
             var dropzone = document.getElementById('slideshow-pptx-dropzone');
@@ -49,45 +109,17 @@ define(['core/ajax'], function(Ajax) {
             var serverUrl = container.dataset.serverurl || 'https://lms-labs.com';
             var urlParams = new URLSearchParams(window.location.search);
 
-            var cmid = parseInt(container.dataset.cmid || '0', 10);
-            if (!cmid) {
-                cmid = parseInt(urlParams.get('update') || '0', 10);
-            }
-            if (!cmid) {
-                var cmInput = document.querySelector('input[name="coursemodule"]');
-                if (cmInput) {
-                    cmid = parseInt(cmInput.value, 10) || 0;
-                }
-            }
-
-            var courseid = 0;
-            if (!cmid) {
-                courseid = parseInt(urlParams.get('course') || '0', 10);
-
-                if (!courseid && typeof M !== 'undefined' && M.cfg && M.cfg.courseId) {
-                    courseid = parseInt(M.cfg.courseId, 10) || 0;
-                }
-
-                if (!courseid) {
-                    var courseInput = document.querySelector('input[name="course"]');
-                    if (courseInput) {
-                        courseid = parseInt(courseInput.value, 10) || 0;
-                    }
-                }
-
-                if (!courseid) {
-                    var bodyEl = document.querySelector('body[class*="course-"]');
-                    if (bodyEl) {
-                        var m = bodyEl.className.match(/course-(\d+)/);
-                        if (m) {
-                            courseid = parseInt(m[1], 10) || 0;
-                        }
-                    }
-                }
-            }
+            var cmid = findCmid(container, urlParams);
+            var courseid = cmid ? 0 : findCourseId(urlParams);
 
             var resultHideTimer = null;
 
+            /**
+             * Show the progress bar with a message.
+             *
+             * @param {String} text Message
+             * @param {Number} pct Percentage complete
+             */
             function showProgress(text, pct) {
                 progressWrap.style.display = 'flex';
                 progressText.textContent = text;
@@ -96,11 +128,20 @@ define(['core/ajax'], function(Ajax) {
                 }
             }
 
+            /**
+             * Hide and reset the progress bar.
+             */
             function hideProgress() {
                 progressWrap.style.display = 'none';
                 progressBar.style.width = '0%';
             }
 
+            /**
+             * Show a result message under the drop zone.
+             *
+             * @param {String} msg Message
+             * @param {Boolean} isError True for an error message
+             */
             function showResult(msg, isError) {
                 if (resultHideTimer) {
                     clearTimeout(resultHideTimer);
@@ -117,6 +158,11 @@ define(['core/ajax'], function(Ajax) {
                 }, timeout);
             }
 
+            /**
+             * Draft item id of the slide images file manager.
+             *
+             * @returns {String|null} The draft item id, or null if the field is missing
+             */
             function getFileManagerDraftItemId() {
                 var el = document.querySelector('input[name="slideimages"]');
                 return el ? el.value : null;
@@ -137,7 +183,7 @@ define(['core/ajax'], function(Ajax) {
                     // Primary: keyed by integer draft item ID (Moodle 3.x / 4.x standard).
                     var fm = M.form_filemanager.instances[itemIdInt]
                           || M.form_filemanager.instances[String(itemIdInt)]
-                          || M.form_filemanager.instances['slideimages'];
+                          || M.form_filemanager.instances.slideimages;
                     if (fm && typeof fm.refresh === 'function') {
                         fm.refresh('/');
                         return;
@@ -156,10 +202,23 @@ define(['core/ajax'], function(Ajax) {
                 }
             }
 
+            /**
+             * Singular or plural word for a slide count.
+             *
+             * @param {Number} n Number of slides
+             * @returns {String} "slide" or "slides"
+             */
             function slideWord(n) {
                 return n === 1 ? 'slide' : 'slides';
             }
 
+            /**
+             * Upload one file into the file manager draft area.
+             *
+             * @param {String} filename File name
+             * @param {String} base64data File content as base64
+             * @returns {Promise} Resolves with the web service result
+             */
             function uploadViaDraftService(filename, base64data) {
                 var draftItemId = getFileManagerDraftItemId();
                 if (!draftItemId) {
@@ -179,13 +238,20 @@ define(['core/ajax'], function(Ajax) {
                         filedata: base64data
                     }
                 }])[0].then(function(result) {
-                    if (!result.success) {
-                        throw new Error(result.error || 'Upload failed');
+                    if (result.success) {
+                        return result;
                     }
-                    return result;
+                    var message = result.error || 'Upload failed';
+                    throw new Error(message);
                 });
             }
 
+            /**
+             * Read a File and upload it into the draft area.
+             *
+             * @param {File} file The file to upload
+             * @returns {Promise} Resolves with the web service result
+             */
             function uploadFileViaDraftService(file) {
                 return new Promise(function(resolve, reject) {
                     var reader = new FileReader();
@@ -200,19 +266,31 @@ define(['core/ajax'], function(Ajax) {
                 });
             }
 
+            /**
+             * Upload image files one by one into the draft area.
+             *
+             * @param {File[]} imageFiles Image files
+             */
             function addImageFilesToDraft(imageFiles) {
                 showProgress('Uploading images to file manager...', 0);
                 var total = imageFiles.length;
                 var done = 0;
                 var errors = 0;
 
+                /**
+                 * Upload the image at this position, then the next one.
+                 *
+                 * @param {Number} idx Position in the list
+                 */
                 function processNext(idx) {
                     if (idx >= total) {
                         hideProgress();
                         if (errors > 0) {
-                            showResult(done + ' of ' + total + ' ' + slideWord(total) + ' added (' + errors + ' failed) \u2014 scroll down to check Slideshow Images', errors === total);
+                            showResult(done + ' of ' + total + ' ' + slideWord(total) + ' added (' + errors + ' failed) ' +
+                                '\u2014 scroll down to check Slideshow Images', errors === total);
                         } else {
-                            showResult(total + ' image' + (total === 1 ? '' : 's') + ' added \u2014 scroll down to check Slideshow Images', false);
+                            showResult(total + ' image' + (total === 1 ? '' : 's') +
+                                ' added \u2014 scroll down to check Slideshow Images', false);
                         }
                         refreshFileManager();
                         return;
@@ -222,8 +300,10 @@ define(['core/ajax'], function(Ajax) {
                     uploadFileViaDraftService(imageFiles[idx]).then(function() {
                         done++;
                         processNext(idx + 1);
+                        return null;
                     }).catch(function(err) {
-                        console.error('[pptximport] Upload failed:', imageFiles[idx].name, err);
+                        Log.error('[pptximport] Upload failed: ' + imageFiles[idx].name);
+                        Log.error(err);
                         errors++;
                         done++;
                         processNext(idx + 1);
@@ -232,8 +312,67 @@ define(['core/ajax'], function(Ajax) {
                 processNext(0);
             }
 
+            /**
+             * Upload the converted slides one by one into the draft area.
+             *
+             * @param {Array} slides Converted slides: {filename, data}
+             */
+            function uploadConvertedSlides(slides) {
+                var total = slides.length;
+                var uploaded = 0;
+                var errors = 0;
+
+                showProgress('Conversion done \u2014 uploading ' + total + ' ' + slideWord(total) +
+                    ' to Slideshow Images...', 30);
+
+                /**
+                 * Upload the converted slide at this position, then the next one.
+                 *
+                 * @param {Number} idx Position in the list
+                 */
+                function uploadNext(idx) {
+                    if (idx >= total) {
+                        hideProgress();
+                        if (errors > 0) {
+                            var msg = uploaded + ' of ' + total + ' ' + slideWord(total) + ' uploaded';
+                            if (errors > 0) {
+                                msg += ' (' + errors + ' failed)';
+                            }
+                            msg += ' \u2014 scroll down to check Slideshow Images';
+                            showResult(msg, uploaded === 0);
+                        } else {
+                            showResult(total + ' ' + slideWord(total) +
+                                ' successfully added \u2014 scroll down to check Slideshow Images, then save', false);
+                        }
+                        refreshFileManager();
+                        return;
+                    }
+
+                    var slide = slides[idx];
+                    var pct = 30 + Math.round(((idx + 1) / total) * 70);
+                    showProgress('Uploading ' + slideWord(1) + ' ' + (idx + 1) + ' of ' + total + '...', pct);
+
+                    uploadViaDraftService(slide.filename, slide.data).then(function() {
+                        uploaded++;
+                        uploadNext(idx + 1);
+                        return null;
+                    }).catch(function(err) {
+                        Log.error('[pptximport] Failed to upload slide ' + slide.filename + ':');
+                        Log.error(err);
+                        errors++;
+                        uploadNext(idx + 1);
+                    });
+                }
+                uploadNext(0);
+            }
+
             var MAX_FILE_SIZE = 30 * 1024 * 1024;
 
+            /**
+             * Convert a presentation to slide images on the LMS Labs server and add them to the draft area.
+             *
+             * @param {File} file The presentation file
+             */
             function convertPptx(file) {
                 if (!siteId || !apiKey) {
                     showResult('Error: AI Grader Site ID and API Key not configured. Please configure in plugin settings.', true);
@@ -242,7 +381,9 @@ define(['core/ajax'], function(Ajax) {
 
                 if (file.size > MAX_FILE_SIZE) {
                     var sizeMB = (file.size / (1024 * 1024)).toFixed(1);
-                    showResult('Error: File is too large (' + sizeMB + ' MB). Maximum size is 30 MB. To reduce: in PowerPoint, click any image > Picture Format > Compress Pictures > uncheck "Apply only to this picture" > select Web (150 ppi) > OK, then save.', true);
+                    showResult('Error: File is too large (' + sizeMB + ' MB). Maximum size is 30 MB. ' +
+                        'To reduce: in PowerPoint, click any image > Picture Format > Compress Pictures > ' +
+                        'uncheck "Apply only to this picture" > select Web (150 ppi) > OK, then save.', true);
                     return;
                 }
 
@@ -262,51 +403,18 @@ define(['core/ajax'], function(Ajax) {
                     if (!data.success) {
                         hideProgress();
                         showResult('Error: ' + (data.error || 'Conversion failed'), true);
-                        return;
+                        return null;
                     }
 
                     var slides = data.slides;
                     if (!slides || !slides.length) {
                         hideProgress();
                         showResult('Error: Conversion returned no slides. Try a different file.', true);
-                        return;
+                        return null;
                     }
 
-                    var total = slides.length;
-                    var uploaded = 0;
-                    var errors = 0;
-
-                    showProgress('Conversion done \u2014 uploading ' + total + ' ' + slideWord(total) + ' to Slideshow Images...', 30);
-
-                    function uploadNext(idx) {
-                        if (idx >= total) {
-                            hideProgress();
-                            if (errors > 0) {
-                                var msg = uploaded + ' of ' + total + ' ' + slideWord(total) + ' uploaded';
-                                if (errors > 0) msg += ' (' + errors + ' failed)';
-                                msg += ' \u2014 scroll down to check Slideshow Images';
-                                showResult(msg, uploaded === 0);
-                            } else {
-                                showResult(total + ' ' + slideWord(total) + ' successfully added \u2014 scroll down to check Slideshow Images, then save', false);
-                            }
-                            refreshFileManager();
-                            return;
-                        }
-
-                        var slide = slides[idx];
-                        var pct = 30 + Math.round(((idx + 1) / total) * 70);
-                        showProgress('Uploading ' + slideWord(1) + ' ' + (idx + 1) + ' of ' + total + '...', pct);
-
-                        uploadViaDraftService(slide.filename, slide.data).then(function() {
-                            uploaded++;
-                            uploadNext(idx + 1);
-                        }).catch(function(err) {
-                            console.error('[pptximport] Failed to upload slide ' + slide.filename + ':', err);
-                            errors++;
-                            uploadNext(idx + 1);
-                        });
-                    }
-                    uploadNext(0);
+                    uploadConvertedSlides(slides);
+                    return null;
 
                 }).catch(function(err) {
                     hideProgress();
@@ -314,6 +422,11 @@ define(['core/ajax'], function(Ajax) {
                 });
             }
 
+            /**
+             * Sort dropped or chosen files into presentations and images and process them.
+             *
+             * @param {FileList|File[]} files The files
+             */
             function handleFiles(files) {
                 var pptxFiles = [];
                 var imageFiles = [];

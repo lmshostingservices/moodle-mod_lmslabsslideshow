@@ -21,7 +21,7 @@
  * @package     mod_slideshow
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 require_once('../../config.php');
@@ -57,21 +57,26 @@ $event->trigger();
 $completion = new completion_info($course);
 $completion->set_module_viewed($cm);
 
-$viewed_count = 0;
+$viewedcount = 0;
 if ($completiondata = $DB->get_record('slideshow_completion', ['instanceid' => $slideshow->id, 'userid' => $USER->id])) {
-    $viewed_count = (int)$completiondata->viewed;
+    $viewedcount = (int)$completiondata->viewed;
 }
 
 $completionenabled = ($cm->completion == COMPLETION_TRACKING_AUTOMATIC && $slideshow->completionallslides);
 
 $fs = get_file_storage();
 
-// ---- IMAGE FILES ----
+// Image files.
 $imagefiles = $fs->get_area_files(
-    $context->id, 'mod_slideshow', 'slideimages', $slideshow->id, 'sortorder, id', false
+    $context->id,
+    'mod_slideshow',
+    'slideimages',
+    $slideshow->id,
+    'sortorder, id',
+    false
 );
 
-// ---- VOICEOVERS ----
+// Voiceovers.
 $voiceovers = [];
 if (!empty($slideshow->enablevoiceover)) {
     $vorecords = $DB->get_records('slideshow_voiceovers', ['slideshowid' => $slideshow->id]);
@@ -80,48 +85,51 @@ if (!empty($slideshow->enablevoiceover)) {
     }
 }
 
-// ---- EXTRA SLIDES (video + poster) ----
-$extraslides_db = $DB->get_records('slideshow_extra_slides', ['slideshowid' => $slideshow->id], 'sortorder, id');
+// EXTRA SLIDES (video + poster).
+$extraslidesdb = $DB->get_records('slideshow_extra_slides', ['slideshowid' => $slideshow->id], 'sortorder, id');
 
-// ---- MERGE ALL SLIDES into one list sorted by sortorder ----
-$allslides_raw = [];
+// MERGE ALL SLIDES into one list sorted by sortorder.
+$allslidesraw = [];
 foreach ($imagefiles as $file) {
-    $allslides_raw[] = (object)[
+    $allslidesraw[] = (object)[
         'type'      => 'imagefile',
         'sortorder' => (int)$file->get_sortorder(),
         'data'      => $file,
     ];
 }
-foreach ($extraslides_db as $extra) {
-    $allslides_raw[] = (object)[
+foreach ($extraslidesdb as $extra) {
+    $allslidesraw[] = (object)[
         'type'      => 'extra',
         'sortorder' => (int)$extra->sortorder,
         'data'      => $extra,
     ];
 }
-usort($allslides_raw, function ($a, $b) {
+usort($allslidesraw, function ($a, $b) {
     if ($a->sortorder !== $b->sortorder) {
         return $a->sortorder - $b->sortorder;
     }
-    // Tiebreaker: image files before extra slides
+    // Tiebreaker: image files before extra slides.
     return ($a->type === 'imagefile') ? -1 : 1;
 });
 
-// ---- BUILD UNIFIED SLIDES ARRAY ----
+// Build unified slides array.
 $slides        = [];
 $slideindex    = 0;
 $imageslidecount = 0;
 
-foreach ($allslides_raw as $slideraw) {
-
-    // --- Image file slide ---
+foreach ($allslidesraw as $slideraw) {
+    // Image file slide.
     if ($slideraw->type === 'imagefile') {
         $file = $slideraw->data;
         $imageslidecount++;
 
         $url = \moodle_url::make_pluginfile_url(
-            $file->get_contextid(), $file->get_component(), $file->get_filearea(),
-            $file->get_itemid(), $file->get_filepath(), $file->get_filename()
+            $file->get_contextid(),
+            $file->get_component(),
+            $file->get_filearea(),
+            $file->get_itemid(),
+            $file->get_filepath(),
+            $file->get_filename()
         );
         $fname = $file->get_filename();
 
@@ -133,14 +141,14 @@ foreach ($allslides_raw as $slideraw) {
             'isvideo'         => false,
             'isvideoyt'       => false,
             'isvideodirect'   => false,
-            'videohaswatchreq'=> false,
+            'videohaswatchreq' => false,
             'showvoiceover'   => !empty($slideshow->enablevoiceover),
             'imageurl'        => $url->out(false),
             'alttext'         => get_string('slideimage_alt', 'slideshow') . ' - ' . $fname,
             'active'          => ($slideindex === 0),
             'index'           => $slideindex,
             'displayindex'    => $slideindex + 1,
-            'isviewed'        => ($slideindex + 1) <= $viewed_count,
+            'isviewed'        => ($slideindex + 1) <= $viewedcount,
             'hasvoiceover'    => false,
             'audiourl'        => '',
             'audioduration'   => 0,
@@ -153,7 +161,7 @@ foreach ($allslides_raw as $slideraw) {
             'videourl'        => '',
             'videomimetype'   => '',
             'videoembedurl'   => '',
-            'videowatchprompt'=> '',
+            'videowatchprompt' => '',
             'videotitle'      => '',
         ];
 
@@ -167,7 +175,12 @@ foreach ($allslides_raw as $slideraw) {
                 $audiofile = $fs->get_file($context->id, 'mod_slideshow', 'slidevoiceovers', $slideshow->id, '/', $fname . '.ogg');
                 if ($audiofile) {
                     $audiourl = \moodle_url::make_pluginfile_url(
-                        $context->id, 'mod_slideshow', 'slidevoiceovers', $slideshow->id, '/', $fname . '.ogg'
+                        $context->id,
+                        'mod_slideshow',
+                        'slidevoiceovers',
+                        $slideshow->id,
+                        '/',
+                        $fname . '.ogg'
                     );
                     $slidedata->hasvoiceover  = true;
                     $slidedata->audiourl      = $audiourl->out(false);
@@ -181,7 +194,7 @@ foreach ($allslides_raw as $slideraw) {
         continue;
     }
 
-    // --- Extra slide (video or poster) ---
+    // Extra slide (video or poster).
     $extra = $slideraw->data;
 
     if ($extra->slidetype === 'video') {
@@ -196,28 +209,35 @@ foreach ($allslides_raw as $slideraw) {
 
         if ($isyt) {
             $embedurl = slideshow_youtube_embed_url($extra->videourl ?? '');
-        } elseif ($isupload) {
-            // Uploaded file stored in slidevideofiles filearea
+        } else if ($isupload) {
+            // Uploaded file stored in slidevideofiles filearea.
             $vfile = null;
             if (!empty($extra->imagefilename)) {
                 $vfile = $fs->get_file($context->id, 'mod_slideshow', 'slidevideofiles', $extra->id, '/', $extra->imagefilename);
             }
             if ($vfile) {
-                $vurlobj  = \moodle_url::make_pluginfile_url($context->id, 'mod_slideshow', 'slidevideofiles', $extra->id, '/', $vfile->get_filename());
+                $vurlobj  = \moodle_url::make_pluginfile_url(
+                    $context->id,
+                    'mod_slideshow',
+                    'slidevideofiles',
+                    $extra->id,
+                    '/',
+                    $vfile->get_filename(),
+                );
                 $directurl = $vurlobj->out(false);
                 $mimetype  = slideshow_video_mime_type($vfile->get_filename());
             }
         } else {
-            // Direct external URL
+            // Direct external URL.
             $directurl = $extra->videourl ?? '';
-            // Guess mime from URL path
+            // Guess mime from URL path.
             $mimetype = slideshow_video_mime_type($extra->videourl ?? '');
         }
 
-        // Watch prompt text
+        // Watch prompt text.
         if ($videominwatch === 0) {
             $watchprompt = '';
-        } elseif ($videominwatch === -1) {
+        } else if ($videominwatch === -1) {
             $watchprompt = get_string('video_watchprompt_full', 'slideshow');
         } else {
             $watchprompt = get_string('video_watchprompt_seconds', 'slideshow', $videominwatch);
@@ -231,14 +251,14 @@ foreach ($allslides_raw as $slideraw) {
             'isvideo'         => true,
             'isvideoyt'       => $isyt,
             'isvideodirect'   => $isdirect,
-            'videohaswatchreq'=> ($videominwatch !== 0),
+            'videohaswatchreq' => ($videominwatch !== 0),
             'showvoiceover'   => false,
             'imageurl'        => '',
             'alttext'         => '',
             'active'          => ($slideindex === 0),
             'index'           => $slideindex,
             'displayindex'    => $slideindex + 1,
-            'isviewed'        => ($slideindex + 1) <= $viewed_count,
+            'isviewed'        => ($slideindex + 1) <= $viewedcount,
             'hasvoiceover'    => false,
             'audiourl'        => '',
             'audioduration'   => 0,
@@ -251,7 +271,7 @@ foreach ($allslides_raw as $slideraw) {
             'videourl'        => $directurl,
             'videomimetype'   => $mimetype,
             'videoembedurl'   => $embedurl,
-            'videowatchprompt'=> $watchprompt,
+            'videowatchprompt' => $watchprompt,
             'videotitle'      => $extra->title ?: '',
         ];
 
@@ -265,7 +285,14 @@ foreach ($allslides_raw as $slideraw) {
         if (!empty($extra->imagefilename)) {
             $posterfile = $fs->get_file($context->id, 'mod_slideshow', 'slideposterimages', $extra->id, '/', $extra->imagefilename);
             if ($posterfile) {
-                $purlobj   = \moodle_url::make_pluginfile_url($context->id, 'mod_slideshow', 'slideposterimages', $extra->id, '/', $extra->imagefilename);
+                $purlobj   = \moodle_url::make_pluginfile_url(
+                    $context->id,
+                    'mod_slideshow',
+                    'slideposterimages',
+                    $extra->id,
+                    '/',
+                    $extra->imagefilename,
+                );
                 $posterurl = $purlobj->out(false);
             }
         }
@@ -278,14 +305,14 @@ foreach ($allslides_raw as $slideraw) {
             'isvideo'         => false,
             'isvideoyt'       => false,
             'isvideodirect'   => false,
-            'videohaswatchreq'=> false,
+            'videohaswatchreq' => false,
             'showvoiceover'   => false,
             'imageurl'        => $posterurl,
             'alttext'         => $extra->title ?: ('Poster slide ' . ($slideindex + 1)),
             'active'          => ($slideindex === 0),
             'index'           => $slideindex,
             'displayindex'    => $slideindex + 1,
-            'isviewed'        => ($slideindex + 1) <= $viewed_count,
+            'isviewed'        => ($slideindex + 1) <= $viewedcount,
             'hasvoiceover'    => false,
             'audiourl'        => '',
             'audioduration'   => 0,
@@ -298,7 +325,7 @@ foreach ($allslides_raw as $slideraw) {
             'videourl'        => '',
             'videomimetype'   => '',
             'videoembedurl'   => '',
-            'videowatchprompt'=> '',
+            'videowatchprompt' => '',
             'videotitle'      => $extra->title ?: '',
         ];
 
@@ -308,8 +335,8 @@ foreach ($allslides_raw as $slideraw) {
     }
 }
 
-// ---- SINGLE-SLIDE COMPLETION SHORTCUT ----
-if (count($slides) == 1 && !$viewed_count && $completionenabled) {
+// Single-slide completion shortcut.
+if (count($slides) == 1 && !$viewedcount && $completionenabled) {
     $params = ['instanceid' => $slideshow->id, 'userid' => $USER->id];
     $completionrecord = $DB->get_record('slideshow_completion', $params);
 
@@ -333,29 +360,34 @@ if (count($slides) == 1 && !$viewed_count && $completionenabled) {
     }
 }
 
-// ---- ASPECT RATIO ----
+// Aspect ratio.
 $slideratio    = !empty($slideshow->slideratio) ? $slideshow->slideratio : '16:9';
 $allowedratios = ['16:9', '16:10', '4:3', '3:2', '1:1', '2:1', '21:9'];
 if (!in_array($slideratio, $allowedratios)) {
     $slideratio = '16:9';
 }
 $ratioparts  = explode(':', $slideratio);
-$ratioW      = (int)$ratioparts[0];
-$ratioH      = (int)$ratioparts[1];
-if ($ratioW <= 0 || $ratioH <= 0) { $ratioW = 16; $ratioH = 9; }
-$aspectvalue = $ratioW . ' / ' . $ratioH;
+$ratiow      = (int)$ratioparts[0];
+$ratioh      = (int)$ratioparts[1];
+if ($ratiow <= 0 || $ratioh <= 0) {
+    $ratiow = 16;
+    $ratioh = 9;
+}
+$aspectvalue = $ratiow . ' / ' . $ratioh;
 
-// ---- VOICEOVER STATUS ----
+// Voiceover status.
 $canmanage = has_capability('mod/slideshow:manage', $context);
 
 $voiceoverreadycount = 0;
 if (!empty($slideshow->enablevoiceover)) {
     foreach ($voiceovers as $vo) {
-        if ($vo->status === 'ready') $voiceoverreadycount++;
+        if ($vo->status === 'ready') {
+            $voiceoverreadycount++;
+        }
     }
 }
 
-// ---- TEMPLATE CONTEXT ----
+// Template context.
 $templatecontext = [
     'slides'              => $slides,
     'slidecount'          => count($slides),
@@ -391,7 +423,7 @@ $PAGE->requires->css('/mod/slideshow/styles.css');
 $PAGE->requires->js_call_amd('mod_slideshow/completion', 'init', [
     'cmid'          => $cm->id,
     'slideinstance' => $cm->instance,
-    'initialviewed' => $viewed_count,
+    'initialviewed' => $viewedcount,
 ]);
 
 echo $OUTPUT->header();

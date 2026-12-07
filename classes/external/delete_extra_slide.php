@@ -21,6 +21,7 @@
  * @copyright  2026 AI Grader
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace mod_slideshow\external;
 
 defined('MOODLE_INTERNAL') || die();
@@ -43,7 +44,15 @@ if (class_exists('\core_external\external_api')) {
     }
 }
 
+/**
+ * Web service: delete a video or poster slide.
+ */
 class delete_extra_slide extends des_external_api {
+    /**
+     * Describes the parameters of execute().
+     *
+     * @return des_external_function_parameters
+     */
     public static function execute_parameters(): des_external_function_parameters {
         return new des_external_function_parameters([
             'cmid' => new des_external_value(PARAM_INT, 'Course module ID'),
@@ -51,6 +60,13 @@ class delete_extra_slide extends des_external_api {
         ]);
     }
 
+    /**
+     * Deletes a video or poster slide.
+     *
+     * @param int $cmid Course module id
+     * @param int $id Extra slide id
+     * @return array
+     */
     public static function execute(int $cmid, int $id): array {
         global $DB;
 
@@ -64,23 +80,30 @@ class delete_extra_slide extends des_external_api {
         self::validate_context($context);
         require_capability('mod/slideshow:manage', $context);
 
-        $record = $DB->get_record('slideshow_extra_slides',
-            ['id' => $params['id'], 'slideshowid' => $cm->instance]);
+        $record = $DB->get_record(
+            'slideshow_extra_slides',
+            ['id' => $params['id'], 'slideshowid' => $cm->instance]
+        );
         if (!$record) {
             return ['success' => false, 'message' => 'Slide not found'];
         }
 
-        // Delete associated files
+        // Delete associated files.
         $fs = get_file_storage();
         $fs->delete_area_files($context->id, 'mod_slideshow', 'slideposterimages', $record->id);
         $fs->delete_area_files($context->id, 'mod_slideshow', 'slidevideofiles', $record->id);
 
-        // Delete DB record
+        // Delete DB record.
         $DB->delete_records('slideshow_extra_slides', ['id' => $record->id]);
 
         return ['success' => true, 'message' => ''];
     }
 
+    /**
+     * Describes the result of execute().
+     *
+     * @return des_external_single_structure
+     */
     public static function execute_returns(): des_external_single_structure {
         return new des_external_single_structure([
             'success' => new des_external_value(PARAM_BOOL, 'Success'),

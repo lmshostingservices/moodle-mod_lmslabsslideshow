@@ -20,9 +20,8 @@
  * @package     mod_slideshow
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * Get ordered image slides for a slideshow — by stored_file::sortorder, id.
@@ -55,32 +54,36 @@ function slideshow_apply_order_ids(int $contextid, int $slideshowid, array $ids)
     global $DB;
     $fs = get_file_storage();
 
-    // Separate extra_NNN keys from file keys, preserving full-array positions
-    $extraUpdates  = []; // extraId => position_in_full_array
-    $fileIdsByPos  = []; // position_in_full_array => key (hash or filename)
+    // Separate extra_NNN keys from file keys, preserving full-array positions.
+    $extraupdates  = []; // ExtraId => position_in_full_array.
+    $fileidsbypos  = []; // Position_in_full_array => key (hash or filename).
     foreach ($ids as $pos => $id) {
         if (!is_string($id) || $id === '') {
             continue;
         }
         if (strpos($id, 'extra_') === 0) {
-            $extraId = (int)substr($id, 6);
-            if ($extraId > 0) {
-                $extraUpdates[$extraId] = $pos;
+            $extraid = (int)substr($id, 6);
+            if ($extraid > 0) {
+                $extraupdates[$extraid] = $pos;
             }
         } else {
-            $fileIdsByPos[$pos] = $id;
+            $fileidsbypos[$pos] = $id;
         }
     }
 
-    // Update extra slide sortorders
-    if (!empty($extraUpdates)) {
-        foreach ($extraUpdates as $extraId => $sortorder) {
-            $DB->set_field('slideshow_extra_slides', 'sortorder', $sortorder,
-                ['id' => $extraId, 'slideshowid' => $slideshowid]);
+    // Update extra slide sortorders.
+    if (!empty($extraupdates)) {
+        foreach ($extraupdates as $extraid => $sortorder) {
+            $DB->set_field(
+                'slideshow_extra_slides',
+                'sortorder',
+                $sortorder,
+                ['id' => $extraid, 'slideshowid' => $slideshowid]
+            );
         }
     }
 
-    // Get all image files
+    // Get all image files.
     $files = $fs->get_area_files($contextid, 'mod_slideshow', 'slideimages', $slideshowid, 'sortorder, id', false);
     if (empty($files)) {
         return;
@@ -94,20 +97,20 @@ function slideshow_apply_order_ids(int $contextid, int $slideshowid, array $ids)
     }
 
     $seen          = [];
-    $positionedFiles = []; // full-array position => stored_file
-    foreach ($fileIdsByPos as $pos => $id) {
+    $positionedfiles = []; // Full-array position => stored_file.
+    foreach ($fileidsbypos as $pos => $id) {
         if (isset($byhash[$id])) {
             $sf = $byhash[$id];
             $h  = $sf->get_pathnamehash();
             if (!isset($seen[$h])) {
-                $positionedFiles[$pos] = $sf;
+                $positionedfiles[$pos] = $sf;
                 $seen[$h] = true;
             }
         } else if (isset($byname[$id]) && !empty($byname[$id])) {
             foreach ($byname[$id] as $sf) {
                 $h = $sf->get_pathnamehash();
                 if (!isset($seen[$h])) {
-                    $positionedFiles[$pos] = $sf;
+                    $positionedfiles[$pos] = $sf;
                     $seen[$h] = true;
                     break;
                 }
@@ -115,19 +118,19 @@ function slideshow_apply_order_ids(int $contextid, int $slideshowid, array $ids)
         }
     }
 
-    // Append unmentioned files at the end
-    $nextPos = count($ids);
+    // Append unmentioned files at the end.
+    $nextpos = count($ids);
     foreach ($files as $f) {
         $h = $f->get_pathnamehash();
         if (!isset($seen[$h])) {
-            $positionedFiles[$nextPos++] = $f;
+            $positionedfiles[$nextpos++] = $f;
             $seen[$h] = true;
         }
     }
 
-    // Apply sortorders using full-array positions
+    // Apply sortorders using full-array positions.
     $transaction = $DB->start_delegated_transaction();
-    foreach ($positionedFiles as $pos => $sf) {
+    foreach ($positionedfiles as $pos => $sf) {
         if ((int)$sf->get_sortorder() !== $pos) {
             $sf->set_sortorder($pos);
         }
@@ -173,7 +176,7 @@ function slideshow_shift_slides_up(int $slideshowid, int $contextid, int $atposi
     global $DB;
     $fs = get_file_storage();
 
-    // Shift image files
+    // Shift image files.
     $files = $fs->get_area_files($contextid, 'mod_slideshow', 'slideimages', $slideshowid, 'sortorder DESC, id', false);
     if (!empty($files)) {
         $tx = $DB->start_delegated_transaction();
@@ -185,7 +188,7 @@ function slideshow_shift_slides_up(int $slideshowid, int $contextid, int $atposi
         $tx->allow_commit();
     }
 
-    // Shift extra slides
+    // Shift extra slides.
     $DB->execute(
         'UPDATE {slideshow_extra_slides} SET sortorder = sortorder + 1 WHERE slideshowid = :sid AND sortorder >= :pos',
         ['sid' => $slideshowid, 'pos' => $atposition]
@@ -203,11 +206,11 @@ function slideshow_youtube_embed_url(string $url): string {
     $id = '';
     if (preg_match('/[?&]v=([a-zA-Z0-9_-]{11})/', $url, $m)) {
         $id = $m[1];
-    } elseif (preg_match('/youtu\.be\/([a-zA-Z0-9_-]{11})/', $url, $m)) {
+    } else if (preg_match('/youtu\.be\/([a-zA-Z0-9_-]{11})/', $url, $m)) {
         $id = $m[1];
-    } elseif (preg_match('/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/', $url, $m)) {
+    } else if (preg_match('/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/', $url, $m)) {
         $id = $m[1];
-    } elseif (preg_match('/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/', $url, $m)) {
+    } else if (preg_match('/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/', $url, $m)) {
         $id = $m[1];
     }
     if (empty($id)) {
@@ -235,6 +238,13 @@ function slideshow_video_mime_type(string $filename): string {
 }
 
 
+/**
+ * Adds a new slideshow instance.
+ *
+ * @param stdClass $slideshow Form data
+ * @param mod_slideshow_mod_form|null $mform The form
+ * @return int The new instance id
+ */
 function slideshow_add_instance(stdClass $slideshow, $mform) {
     global $DB;
 
@@ -284,6 +294,13 @@ function slideshow_add_instance(stdClass $slideshow, $mform) {
 }
 
 
+/**
+ * Updates an existing slideshow instance.
+ *
+ * @param stdClass $slideshow Form data
+ * @param mod_slideshow_mod_form|null $mform The form
+ * @return bool True on success
+ */
 function slideshow_update_instance(stdClass $slideshow, $mform) {
     global $DB;
     $slideshow->timemodified = time();
@@ -293,7 +310,12 @@ function slideshow_update_instance(stdClass $slideshow, $mform) {
     $fs = get_file_storage();
 
     $beforefiles = $fs->get_area_files(
-        $context->id, 'mod_slideshow', 'slideimages', $slideshow->id, 'sortorder, id', false
+        $context->id,
+        'mod_slideshow',
+        'slideimages',
+        $slideshow->id,
+        'sortorder, id',
+        false
     );
     $ajaxorder = array_map(static fn($f) => $f->get_filename(), $beforefiles);
 
@@ -314,7 +336,11 @@ function slideshow_update_instance(stdClass $slideshow, $mform) {
     if (!empty($slideshow->orderjson)) {
         $decoded = json_decode($slideshow->orderjson, true);
         if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-            foreach ($decoded as $k) { if (is_string($k) && $k !== '') $seq[] = $k; }
+            foreach ($decoded as $k) {
+                if (is_string($k) && $k !== '') {
+                    $seq[] = $k;
+                }
+            }
         }
     }
     if (empty($seq) && !empty($ajaxorder)) {
@@ -330,6 +356,12 @@ function slideshow_update_instance(stdClass $slideshow, $mform) {
 }
 
 
+/**
+ * Deletes a slideshow instance with its files and records.
+ *
+ * @param int $id Slideshow instance id
+ * @return bool True on success
+ */
 function slideshow_delete_instance($id) {
     global $DB;
     if (!$slideshow = $DB->get_record('slideshow', ['id' => $id])) {
@@ -339,11 +371,11 @@ function slideshow_delete_instance($id) {
     $context = context_module::instance($cm->id);
     $fs = get_file_storage();
 
-    // Delete image and voiceover files
+    // Delete image and voiceover files.
     $fs->delete_area_files($context->id, 'mod_slideshow', 'slideimages', $id);
     $fs->delete_area_files($context->id, 'mod_slideshow', 'slidevoiceovers', $id);
 
-    // Delete extra slide associated files
+    // Delete extra slide associated files.
     $extraslides = $DB->get_records('slideshow_extra_slides', ['slideshowid' => $id]);
     foreach ($extraslides as $extra) {
         $fs->delete_area_files($context->id, 'mod_slideshow', 'slideposterimages', $extra->id);
@@ -357,6 +389,18 @@ function slideshow_delete_instance($id) {
     return true;
 }
 
+/**
+ * Serves the slideshow's files.
+ *
+ * @param stdClass $course Course record
+ * @param stdClass $cm Course module record
+ * @param context $context Module context
+ * @param string $filearea File area
+ * @param array $args Remaining path arguments
+ * @param bool $forcedownload Whether to force download
+ * @param array $options Additional send_file options
+ * @return bool False if the file was not found, otherwise the file is sent
+ */
 function slideshow_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
 
     require_login();
@@ -377,7 +421,7 @@ function slideshow_pluginfile($course, $cm, $context, $filearea, $args, $forcedo
         return false;
     }
 
-    // For videos, allow byte-range requests so seeking works in browsers
+    // For videos, allow byte-range requests so seeking works in browsers.
     if ($filearea === 'slidevideofiles') {
         send_stored_file($file, 0, 0, false, $options);
     } else {
@@ -386,7 +430,10 @@ function slideshow_pluginfile($course, $cm, $context, $filearea, $args, $forcedo
 }
 
 /**
- * List of features supported in slideshow module
+ * List of features supported in slideshow module.
+ *
+ * @param string $feature FEATURE_xx constant
+ * @return mixed True or false, a purpose string, or null if unknown
  */
 function slideshow_supports($feature) {
     if (defined('FEATURE_MOD_PURPOSE') && $feature === FEATURE_MOD_PURPOSE) {
@@ -394,19 +441,35 @@ function slideshow_supports($feature) {
     }
 
     switch ($feature) {
-        case FEATURE_GROUPS:                    return false;
-        case FEATURE_GROUPINGS:                 return false;
-        case FEATURE_MOD_INTRO:                 return true;
-        case FEATURE_COMPLETION_TRACKS_VIEWS:   return true;
-        case FEATURE_COMPLETION_HAS_RULES:      return true;
-        case FEATURE_GRADE_HAS_GRADE:           return false;
-        case FEATURE_GRADE_OUTCOMES:            return false;
-        case FEATURE_BACKUP_MOODLE2:            return true;
-        case FEATURE_SHOW_DESCRIPTION:          return true;
-        default:                                return null;
+        case FEATURE_GROUPS:
+            return false;
+        case FEATURE_GROUPINGS:
+            return false;
+        case FEATURE_MOD_INTRO:
+            return true;
+        case FEATURE_COMPLETION_TRACKS_VIEWS:
+            return true;
+        case FEATURE_COMPLETION_HAS_RULES:
+            return true;
+        case FEATURE_GRADE_HAS_GRADE:
+            return false;
+        case FEATURE_GRADE_OUTCOMES:
+            return false;
+        case FEATURE_BACKUP_MOODLE2:
+            return true;
+        case FEATURE_SHOW_DESCRIPTION:
+            return true;
+        default:
+            return null;
     }
 }
 
+/**
+ * Adds completion rule details to the course module info.
+ *
+ * @param stdClass $coursemodule Course module record
+ * @return cached_cm_info|false
+ */
 function slideshow_get_coursemodule_info($coursemodule) {
     global $DB;
 
@@ -429,9 +492,17 @@ function slideshow_get_coursemodule_info($coursemodule) {
     return $result;
 }
 
+/**
+ * Describes the active custom completion rules for the course page.
+ *
+ * @param cm_info|stdClass $cm Course module with customdata
+ * @return array Rule descriptions
+ */
 function mod_slideshow_get_completion_active_rule_descriptions($cm) {
-    if (empty($cm->customdata['customcompletionrules']['completionallslides'])
-        || $cm->completion != COMPLETION_TRACKING_AUTOMATIC) {
+    if (
+        empty($cm->customdata['customcompletionrules']['completionallslides'])
+        || $cm->completion != COMPLETION_TRACKING_AUTOMATIC
+    ) {
         return [];
     }
 
@@ -442,6 +513,18 @@ function mod_slideshow_get_completion_active_rule_descriptions($cm) {
     return $descriptions;
 }
 
+/**
+ * Legacy completion state callback: the learner has viewed every slide.
+ *
+ * @param stdClass $course Course record
+ * @param cm_info|stdClass $cm Course module
+ * @param int $userid User id
+ * @param bool $type Type of comparison (or/and)
+ * @param stdClass|null $slideshow Slideshow record, unused
+ * @param completion_info|null $completion Completion info, unused
+ * @param course_modinfo|null $modinfo Course modinfo, unused
+ * @return bool Completion state
+ */
 function slideshow_get_completion_state($course, $cm, $userid, $type, $slideshow = null, $completion = null, $modinfo = null) {
     global $DB;
 
@@ -453,9 +536,12 @@ function slideshow_get_completion_state($course, $cm, $userid, $type, $slideshow
         return $type;
     }
 
-    $progress = $DB->get_record('slideshow_completion',
+    $progress = $DB->get_record(
+        'slideshow_completion',
         ['instanceid' => $slideshow->id, 'userid' => $userid],
-        'viewed, slidecount, completion', IGNORE_MISSING);
+        'viewed, slidecount, completion',
+        IGNORE_MISSING
+    );
 
     if (!$progress) {
         return false;
@@ -467,8 +553,19 @@ function slideshow_get_completion_state($course, $cm, $userid, $type, $slideshow
     return $complete;
 }
 
-function mod_slideshow_core_calendar_provide_event_action(calendar_event $event,
-        \core_calendar\action_factory $factory, $userid = 0) {
+/**
+ * Provides the dashboard action for a slideshow calendar event.
+ *
+ * @param calendar_event $event The event
+ * @param \core_calendar\action_factory $factory Action factory
+ * @param int $userid User id, 0 for the current user
+ * @return \core_calendar\local\event\entities\action_interface|null
+ */
+function mod_slideshow_core_calendar_provide_event_action(
+    calendar_event $event,
+    \core_calendar\action_factory $factory,
+    $userid = 0
+) {
     global $USER;
 
     if (empty($userid)) {

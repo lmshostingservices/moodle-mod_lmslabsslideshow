@@ -19,7 +19,7 @@
  *
  * @package    mod_slideshow
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mod_slideshow;
@@ -39,7 +39,15 @@ if (class_exists('\core_external\external_api')) {
     class_alias('\external_value', '\mod_slideshow\compat_external_value');
 }
 
+/**
+ * Web service: record slide views for completion.
+ */
 class external extends compat_external_api {
+    /**
+     * Describes the parameters of view_slide().
+     *
+     * @return compat_external_function_parameters
+     */
     public static function view_slide_parameters() {
         return new compat_external_function_parameters([
             'slideinstance' => new compat_external_value(PARAM_INT, 'Slideshow instance ID'),
@@ -47,6 +55,13 @@ class external extends compat_external_api {
         ]);
     }
 
+    /**
+     * Records the highest slide a user has viewed and updates completion.
+     *
+     * @param int $slideinstance Slideshow instance id
+     * @param int $slideindex Slide number viewed
+     * @return array
+     */
     public static function view_slide($slideinstance, $slideindex) {
         global $DB, $USER;
 
@@ -99,8 +114,8 @@ class external extends compat_external_api {
             ]);
         }
 
-        $completion_enabled = ($cm->completion == COMPLETION_TRACKING_AUTOMATIC && !empty($slideshow->completionallslides));
-        if ($iscompleted && $completion_enabled) {
+        $completionenabled = ($cm->completion == COMPLETION_TRACKING_AUTOMATIC && !empty($slideshow->completionallslides));
+        if ($iscompleted && $completionenabled) {
             $completion = new \completion_info($course);
             if ($completion->is_enabled() && $completion->is_enabled($cm)) {
                 $completion->update_state($cm, COMPLETION_COMPLETE, $USER->id);
@@ -114,6 +129,11 @@ class external extends compat_external_api {
         ];
     }
 
+    /**
+     * Describes the result of view_slide().
+     *
+     * @return compat_external_single_structure
+     */
     public static function view_slide_returns() {
         return new compat_external_single_structure([
             'status' => new compat_external_value(PARAM_BOOL, 'True if the state was updated'),

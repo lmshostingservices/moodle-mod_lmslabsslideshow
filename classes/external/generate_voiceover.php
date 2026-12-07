@@ -46,17 +46,44 @@ if (class_exists('\core_external\external_api')) {
 
 use context_module;
 
+/**
+ * Web service: generate the voiceover for one slide.
+ */
 class generate_voiceover extends vo_external_api {
+    /**
+     * @var int LMS Labs credits charged per generated voiceover.
+     */
     const CREDITS_PER_VOICEOVER = 5;
 
+    /**
+     * Describes the parameters of execute().
+     *
+     * @return vo_external_function_parameters
+     */
     public static function execute_parameters(): vo_external_function_parameters {
         return new vo_external_function_parameters([
             'cmid' => new vo_external_value(PARAM_INT, 'Course module ID'),
-            'filename' => new vo_external_value(PARAM_RAW, 'Slide image filename'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
-            'customtext' => new vo_external_value(PARAM_RAW, 'Custom voiceover text (optional, skips OCR if provided)', VALUE_DEFAULT, ''), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+            'filename' => new vo_external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                'Slide image filename'
+            ),
+            'customtext' => new vo_external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                'Custom voiceover text (optional, skips OCR if provided)',
+                VALUE_DEFAULT,
+                ''
+            ),
         ]);
     }
 
+    /**
+     * Generates the voiceover for one slide.
+     *
+     * @param int $cmid Course module id
+     * @param string $filename Slide image file name
+     * @param string $customtext Narration text to use instead of the slide's text
+     * @return array
+     */
     public static function execute(int $cmid, string $filename, string $customtext = ''): array {
         global $CFG, $DB;
 
@@ -74,7 +101,14 @@ class generate_voiceover extends vo_external_api {
         $slideshow = $DB->get_record('slideshow', ['id' => $cm->instance], '*', MUST_EXIST);
 
         if (empty($slideshow->enablevoiceover)) {
-            return ['success' => false, 'audioContent' => '', 'audioType' => '', 'duration' => 0, 'ocrtext' => '', 'error' => 'Voiceover is not enabled'];
+            return [
+                'success' => false,
+                'audioContent' => '',
+                'audioType' => '',
+                'duration' => 0,
+                'ocrtext' => '',
+                'error' => 'Voiceover is not enabled',
+            ];
         }
 
         $aiconfiglib = $CFG->dirroot . '/local/aiconfig/lib.php';
@@ -96,14 +130,28 @@ class generate_voiceover extends vo_external_api {
         // Bring your own AI: narration runs on the site's own AI, so LMS Labs credentials are optional.
         $byok = \mod_slideshow\byok::uses_voice();
         if ((empty($siteid) || empty($apikey)) && !$byok) {
-            return ['success' => false, 'audioContent' => '', 'audioType' => '', 'duration' => 0, 'ocrtext' => '',
-                'error' => 'API not configured. Please install AI Grader Central Config or configure Site ID and API Key in plugin settings.'];
+            return [
+                'success' => false,
+                'audioContent' => '',
+                'audioType' => '',
+                'duration' => 0,
+                'ocrtext' => '',
+                'error' => 'API not configured. Please install AI Grader Central Config or configure Site ID and API Key ' .
+                    'in plugin settings.',
+            ];
         }
 
         $fs = get_file_storage();
         $file = $fs->get_file($context->id, 'mod_slideshow', 'slideimages', $slideshow->id, '/', $params['filename']);
         if (!$file) {
-            return ['success' => false, 'audioContent' => '', 'audioType' => '', 'duration' => 0, 'ocrtext' => '', 'error' => 'Slide image not found'];
+            return [
+                'success' => false,
+                'audioContent' => '',
+                'audioType' => '',
+                'duration' => 0,
+                'ocrtext' => '',
+                'error' => 'Slide image not found',
+            ];
         }
 
         $existing = $DB->get_record('slideshow_voiceovers', [
@@ -120,7 +168,7 @@ class generate_voiceover extends vo_external_api {
             $usetext = trim($existing->customtext);
         }
 
-        $voiceid = self::getChirpVoiceId($slideshow->voicelanguage ?: 'en-AU', $slideshow->voicestyle ?: 'Aoede');
+        $voiceid = self::get_chirp_voice_id($slideshow->voicelanguage ?: 'en-AU', $slideshow->voicestyle ?: 'Aoede');
 
         $curl = new \curl();
         $curl->setopt(['CURLOPT_TIMEOUT' => 180, 'CURLOPT_RETURNTRANSFER' => true, 'CURLOPT_SSL_VERIFYPEER' => true]);
@@ -158,25 +206,75 @@ class generate_voiceover extends vo_external_api {
         if ($httpcode < 200 || $httpcode >= 300) {
             $data = json_decode($response, true);
             $error = $data['error'] ?? "API error: $httpcode";
-            self::upsertVoiceoverRecord($DB, $slideshow, $params['filename'], $file->get_contenthash(), '', $usetext, 'error', 0, $error);
-            return ['success' => false, 'audioContent' => '', 'audioType' => '', 'duration' => 0, 'ocrtext' => '', 'error' => $error];
+            self::upsert_voiceover_record(
+                $DB,
+                $slideshow,
+                $params['filename'],
+                $file->get_contenthash(),
+                '',
+                $usetext,
+                'error',
+                0,
+                $error,
+            );
+            return [
+                'success' => false,
+                'audioContent' => '',
+                'audioType' => '',
+                'duration' => 0,
+                'ocrtext' => '',
+                'error' => $error,
+            ];
         }
 
         $data = json_decode($response, true);
         if (!$data || !isset($data['success']) || !$data['success']) {
             $error = $data['error'] ?? 'Voiceover generation failed';
-            self::upsertVoiceoverRecord($DB, $slideshow, $params['filename'], $file->get_contenthash(), '', $usetext, 'error', 0, $error);
-            return ['success' => false, 'audioContent' => '', 'audioType' => '', 'duration' => 0, 'ocrtext' => '', 'error' => $error];
+            self::upsert_voiceover_record(
+                $DB,
+                $slideshow,
+                $params['filename'],
+                $file->get_contenthash(),
+                '',
+                $usetext,
+                'error',
+                0,
+                $error,
+            );
+            return [
+                'success' => false,
+                'audioContent' => '',
+                'audioType' => '',
+                'duration' => 0,
+                'ocrtext' => '',
+                'error' => $error,
+            ];
         }
 
         if (empty($data['hasText']) || empty($data['audioContent'])) {
             $ocrtext = $data['text'] ?? '';
-            self::upsertVoiceoverRecord($DB, $slideshow, $params['filename'], $file->get_contenthash(), $ocrtext, $usetext, 'skipped', 0);
-            return ['success' => true, 'audioContent' => '', 'audioType' => '', 'duration' => 0, 'ocrtext' => $ocrtext, 'error' => 'No text found on slide'];
+            self::upsert_voiceover_record(
+                $DB,
+                $slideshow,
+                $params['filename'],
+                $file->get_contenthash(),
+                $ocrtext,
+                $usetext,
+                'skipped',
+                0,
+            );
+            return [
+                'success' => true,
+                'audioContent' => '',
+                'audioType' => '',
+                'duration' => 0,
+                'ocrtext' => $ocrtext,
+                'error' => 'No text found on slide',
+            ];
         }
 
         $ocrtext = $data['text'] ?? '';
-        $audioContent = base64_decode($data['audioContent']);
+        $audiocontent = base64_decode($data['audioContent']);
         $duration = $data['duration'] ?? 0;
 
         $audiofilename = $params['filename'] . '.ogg';
@@ -195,13 +293,37 @@ class generate_voiceover extends vo_external_api {
             'timecreated' => time(),
             'timemodified' => time(),
         ];
-        $storedfile = $fs->create_file_from_string($filerecord, $audioContent);
+        $storedfile = $fs->create_file_from_string($filerecord, $audiocontent);
         $audiohash = $storedfile->get_contenthash();
 
         if (!empty($providedtext)) {
-            self::upsertVoiceoverRecord($DB, $slideshow, $params['filename'], $file->get_contenthash(), $ocrtext, $providedtext, 'ready', $duration, '', $byok ? 0 : 1, $audiohash);
+            self::upsert_voiceover_record(
+                $DB,
+                $slideshow,
+                $params['filename'],
+                $file->get_contenthash(),
+                $ocrtext,
+                $providedtext,
+                'ready',
+                $duration,
+                '',
+                $byok ? 0 : 1,
+                $audiohash,
+            );
         } else {
-            self::upsertVoiceoverRecord($DB, $slideshow, $params['filename'], $file->get_contenthash(), $ocrtext, '', 'ready', $duration, '', $byok ? 0 : 1, $audiohash);
+            self::upsert_voiceover_record(
+                $DB,
+                $slideshow,
+                $params['filename'],
+                $file->get_contenthash(),
+                $ocrtext,
+                '',
+                'ready',
+                $duration,
+                '',
+                $byok ? 0 : 1,
+                $audiohash,
+            );
         }
 
         return [
@@ -214,7 +336,35 @@ class generate_voiceover extends vo_external_api {
         ];
     }
 
-    private static function upsertVoiceoverRecord($DB, $slideshow, $filename, $contenthash, $ocrtext, $customtext, $status, $duration, $error = '', $credits = 0, $audiohash = '') {
+    /**
+     * Inserts or updates the voiceover record of a slide.
+     *
+     * @param \moodle_database $DB Database
+     * @param stdClass $slideshow Slideshow record
+     * @param string $filename Slide image file name
+     * @param string $contenthash Slide image content hash
+     * @param string $ocrtext Text read from the slide
+     * @param string $customtext Custom narration text
+     * @param string $status Voiceover status
+     * @param int|float $duration Audio duration in seconds
+     * @param string $error Error text
+     * @param int $credits Credits charged
+     * @param string $audiohash Audio content hash
+     * @return stdClass The saved record
+     */
+    private static function upsert_voiceover_record(
+        $DB,
+        $slideshow,
+        $filename,
+        $contenthash,
+        $ocrtext,
+        $customtext,
+        $status,
+        $duration,
+        $error = '',
+        $credits = 0,
+        $audiohash = '',
+    ) {
         $existing = $DB->get_record('slideshow_voiceovers', [
             'slideshowid' => $slideshow->id,
             'filename' => $filename,
@@ -248,8 +398,15 @@ class generate_voiceover extends vo_external_api {
         return $record;
     }
 
-    private static function getChirpVoiceId(string $languageCode, string $voiceName): string {
-        $languageMappings = [
+    /**
+     * Builds the Chirp 3 HD voice id for a language and voice.
+     *
+     * @param string $languagecode Language code
+     * @param string $voicename Voice name
+     * @return string
+     */
+    private static function get_chirp_voice_id(string $languagecode, string $voicename): string {
+        $languagemappings = [
             'zh-CN' => 'cmn-CN',
             'zh-TW' => 'cmn-TW',
             'zh-HK' => 'yue-HK',
@@ -257,17 +414,30 @@ class generate_voiceover extends vo_external_api {
             'fil-PH' => 'fil-PH',
         ];
 
-        $mappedCode = $languageMappings[$languageCode] ?? $languageCode;
-        return "{$mappedCode}-Chirp3-HD-{$voiceName}";
+        $mappedcode = $languagemappings[$languagecode] ?? $languagecode;
+        return "{$mappedcode}-Chirp3-HD-{$voicename}";
     }
 
+    /**
+     * Describes the result of execute().
+     *
+     * @return vo_external_single_structure
+     */
     public static function execute_returns(): vo_external_single_structure {
         return new vo_external_single_structure([
             'success' => new vo_external_value(PARAM_BOOL, 'Success status'),
-            'audioContent' => new vo_external_value(PARAM_RAW, 'Base64 encoded audio'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+            'audioContent' => new vo_external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                'Base64 encoded audio'
+            ),
             'audioType' => new vo_external_value(PARAM_TEXT, 'Audio MIME type'),
             'duration' => new vo_external_value(PARAM_FLOAT, 'Audio duration in seconds'),
-            'ocrtext' => new vo_external_value(PARAM_RAW, 'OCR extracted text from slide', VALUE_DEFAULT, ''), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+            'ocrtext' => new vo_external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                'OCR extracted text from slide',
+                VALUE_DEFAULT,
+                ''
+            ),
             'error' => new vo_external_value(PARAM_TEXT, 'Error message if any', VALUE_DEFAULT, ''),
         ]);
     }

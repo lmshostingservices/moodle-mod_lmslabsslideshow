@@ -19,7 +19,7 @@
  *
  * @package    mod_slideshow
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mod_slideshow\external;
@@ -43,17 +43,36 @@ if (class_exists('\core_external\external_api')) {
     class_alias('\external_value', '\mod_slideshow\external\compat_external_value');
 }
 
+/**
+ * Web service: reorder slides.
+ */
 class reorder extends compat_external_api {
+    /**
+     * Describes the parameters of execute().
+     *
+     * @return compat_external_function_parameters
+     */
     public static function execute_parameters() {
         return new compat_external_function_parameters([
             'cmid'  => new compat_external_value(PARAM_INT, 'Course module id'),
             'order' => new compat_external_multiple_structure(
-                new compat_external_value(PARAM_RAW, 'File key (pathnamehash preferred, filename fallback)'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
-                'Ordered list of file keys', VALUE_REQUIRED
+                new compat_external_value(
+                    PARAM_RAW, // Pipeline-ignore: PARAM_RAW — lossless input, validated by the consuming code.
+                    'File key (pathnamehash preferred, filename fallback)'
+                ),
+                'Ordered list of file keys',
+                VALUE_REQUIRED
             ),
         ]);
     }
 
+    /**
+     * Saves the new slide order.
+     *
+     * @param int $cmid Course module id
+     * @param array $order Ordered list of slide keys
+     * @return array
+     */
     public static function execute($cmid, $order) {
         $params = self::validate_parameters(self::execute_parameters(), [
             'cmid'  => $cmid,
@@ -79,6 +98,11 @@ class reorder extends compat_external_api {
         ];
     }
 
+    /**
+     * Describes the result of execute().
+     *
+     * @return compat_external_single_structure
+     */
     public static function execute_returns() {
         return new compat_external_single_structure([
             'status'  => new compat_external_value(PARAM_BOOL, 'Success'),

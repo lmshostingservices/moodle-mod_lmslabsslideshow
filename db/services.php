@@ -19,7 +19,7 @@
  *
  * @package    mod_slideshow
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
@@ -32,7 +32,7 @@ $functions = [
         'description' => 'Records the highest slide number a user has viewed and handles completion.',
         'type'        => 'write',
         'ajax'        => true,
-        'capabilities'=> 'mod/slideshow:view',
+        'capabilities' => 'mod/slideshow:view',
     ],
     'mod_slideshow_reorder' => [
         'classname'   => 'mod_slideshow\external\reorder',
@@ -41,7 +41,7 @@ $functions = [
         'description' => 'Reorder slideshow images and extra slides by key (pathnamehash, filename, or extra_NNN)',
         'type'        => 'write',
         'ajax'        => true,
-        'capabilities'=> 'mod/slideshow:manage',
+        'capabilities' => 'mod/slideshow:manage',
     ],
     'mod_slideshow_generate_voiceover' => [
         'classname'   => 'mod_slideshow\external\generate_voiceover',
@@ -50,7 +50,7 @@ $functions = [
         'description' => 'Generate AI voiceover for a single slide image using OCR + Chirp 3 HD TTS',
         'type'        => 'write',
         'ajax'        => true,
-        'capabilities'=> 'mod/slideshow:manage',
+        'capabilities' => 'mod/slideshow:manage',
     ],
     'mod_slideshow_generate_all_voiceovers' => [
         'classname'   => 'mod_slideshow\external\generate_all_voiceovers',
@@ -59,7 +59,7 @@ $functions = [
         'description' => 'Generate AI voiceovers for all slides in a slideshow',
         'type'        => 'write',
         'ajax'        => true,
-        'capabilities'=> 'mod/slideshow:manage',
+        'capabilities' => 'mod/slideshow:manage',
     ],
     'mod_slideshow_save_slide_text' => [
         'classname'   => 'mod_slideshow\external\save_slide_text',
@@ -68,7 +68,7 @@ $functions = [
         'description' => 'Save custom voiceover text for a single slide',
         'type'        => 'write',
         'ajax'        => true,
-        'capabilities'=> 'mod/slideshow:manage',
+        'capabilities' => 'mod/slideshow:manage',
     ],
     'mod_slideshow_upload_draft_file' => [
         'classname'   => 'mod_slideshow\external\upload_draft_file',
@@ -77,7 +77,7 @@ $functions = [
         'description' => 'Upload a file directly to user draft area (bypasses repository system)',
         'type'        => 'write',
         'ajax'        => true,
-        'capabilities'=> 'mod/slideshow:manage',
+        'capabilities' => 'mod/slideshow:manage',
     ],
     'mod_slideshow_toggle_voiceover_disabled' => [
         'classname'   => 'mod_slideshow\external\toggle_voiceover_disabled',
@@ -86,7 +86,7 @@ $functions = [
         'description' => 'Enable or disable voiceover for a single slide (skips generation and hides playback controls)',
         'type'        => 'write',
         'ajax'        => true,
-        'capabilities'=> 'mod/slideshow:manage',
+        'capabilities' => 'mod/slideshow:manage',
     ],
     'mod_slideshow_save_extra_slide' => [
         'classname'   => 'mod_slideshow\external\save_extra_slide',
@@ -95,7 +95,7 @@ $functions = [
         'description' => 'Create or update a video or poster extra slide and insert at the chosen position',
         'type'        => 'write',
         'ajax'        => true,
-        'capabilities'=> 'mod/slideshow:manage',
+        'capabilities' => 'mod/slideshow:manage',
     ],
     'mod_slideshow_delete_extra_slide' => [
         'classname'   => 'mod_slideshow\external\delete_extra_slide',
@@ -104,6 +104,6 @@ $functions = [
         'description' => 'Delete a video or poster extra slide and compact sortorders',
         'type'        => 'write',
         'ajax'        => true,
-        'capabilities'=> 'mod/slideshow:manage',
+        'capabilities' => 'mod/slideshow:manage',
     ],
 ];

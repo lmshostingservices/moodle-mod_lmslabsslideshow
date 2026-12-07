@@ -18,6 +18,9 @@ namespace mod_slideshow;
 
 use mod_slideshow\local\byok\engine;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(external\generate_voiceover::class)]
 /**
  * Tests for slide narration on the site's own AI.
  *
@@ -31,9 +34,6 @@ use mod_slideshow\local\byok\engine;
  * @covers     \mod_slideshow\local\byok\engine
  * @covers     \mod_slideshow\external\generate_voiceover
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(external\generate_voiceover::class)]
 final class byok_test extends \advanced_testcase {
     /** @var array Requests the mocked providers received: [url, body]. */
     protected $requests = [];
@@ -205,7 +205,13 @@ final class byok_test extends \advanced_testcase {
         $record = $DB->get_record('slideshow_voiceovers', ['slideshowid' => $slideshow->id, 'filename' => 'slide1.png']);
         $this->assertSame('ready', $record->status);
         $this->assertEquals(0, $record->creditscharged);
-        $this->assertNotFalse(get_file_storage()->get_file($context->id, 'mod_slideshow', 'slidevoiceovers', $slideshow->id,
-            '/', 'slide1.png.ogg'));
+        $this->assertNotFalse(get_file_storage()->get_file(
+            $context->id,
+            'mod_slideshow',
+            'slidevoiceovers',
+            $slideshow->id,
+            '/',
+            'slide1.png.ogg'
+        ));
     }
 }

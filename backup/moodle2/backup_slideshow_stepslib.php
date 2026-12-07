@@ -20,11 +20,18 @@
  * @package     mod_slideshow
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-defined('MOODLE_INTERNAL') || die();
 
+/**
+ * Defines the backup structure of a slideshow activity.
+ */
 class backup_slideshow_activity_structure_step extends backup_activity_structure_step {
+    /**
+     * Defines the backup structure.
+     *
+     * @return backup_nested_element
+     */
     protected function define_structure() {
 
         $userinfo = $this->get_setting_value('userinfo');
@@ -34,7 +41,7 @@ class backup_slideshow_activity_structure_step extends backup_activity_structure
             'completionallslides',
             'enablevoiceover', 'voicelanguage', 'voicegender', 'voicestyle',
             'requirevoiceover', 'voiceoverstatus',
-            'timemodified'
+            'timemodified',
         ]);
 
         $voiceovers = new backup_nested_element('voiceovers');
