@@ -585,7 +585,8 @@
       document.querySelectorAll('.lmslabsslideshow-vo-slide-textarea').forEach(function(ta) {
         var origVal = ta.value;
         ta.addEventListener('input', function() {
-          var saveBtn = document.querySelector('.lmslabsslideshow-vo-save-text-btn[data-slide-index="' + ta.dataset.slideIndex + '"]');
+          var saveBtn = document.querySelector(
+              '.lmslabsslideshow-vo-save-text-btn[data-slide-index="' + ta.dataset.slideIndex + '"]');
           if (saveBtn) {
             saveBtn.style.display = (ta.value !== origVal) ? 'inline-block' : 'none';
           }
@@ -598,7 +599,8 @@
               customtext: ta.value
             }).then(function() {
               origVal = ta.value;
-              var saveBtn = document.querySelector('.lmslabsslideshow-vo-save-text-btn[data-slide-index="' + ta.dataset.slideIndex + '"]');
+              var saveBtn = document.querySelector(
+                  '.lmslabsslideshow-vo-save-text-btn[data-slide-index="' + ta.dataset.slideIndex + '"]');
               if (saveBtn) {
                 saveBtn.style.display = 'none';
               }
@@ -695,7 +697,8 @@
                   panelStatus.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-ready">Ready (' +
                     generated + '/' + total + ' slides)</span>';
                 } else if (errors > 0) {
-                  panelStatus.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-error">' + errors + ' errors</span>';
+                  panelStatus.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-error">' +
+                      errors + ' errors</span>';
                 }
               }
               genAllBtn.textContent = 'Reload Page';
