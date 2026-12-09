@@ -1,3 +1,12 @@
+## [v2.0.0] - 2026-12-09
+
+### Changed
+- New name: AI Slideshow with Voiceover is now the component mod_lmslabsslideshow (was mod_slideshow), because another plugin on the Moodle Marketplace already uses the name mod_slideshow. It installs as a new activity in mod/lmslabsslideshow.
+- Moving from the old plugin: install this one on a site that has mod_slideshow and every existing slideshow becomes an activity of the new plugin in the same place, with the same course module id, so completion, links, logs and permission overrides stay. Slides, voiceovers, video and poster slides and learner progress move with it. Then uninstall the old AI Slideshow with Voiceover (mod_slideshow) from Site administration > Plugins > Plugins overview; it no longer holds any activities.
+- Backups made with mod_slideshow restore only on a site that still has mod_slideshow. Make new backups after moving.
+- The slideshow page no longer loads styles.css a second time without the theme (which broke the carousel arrow images).
+- The privacy provider now describes learner progress and what is sent to LMS Labs, and supports export and deletion.
+
 ## 1.7.1 - 2026-12-07
 
 ### Changed

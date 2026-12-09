@@ -17,12 +17,12 @@
 /**
  * Slideshow - Toggle voiceover disabled flag for a single slide
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2025 AI Grader
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_slideshow\external;
+namespace mod_lmslabsslideshow\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -30,18 +30,18 @@ global $CFG;
 require_once($CFG->libdir . '/externallib.php');
 
 if (class_exists('\core_external\external_api')) {
-    if (!class_exists('\mod_slideshow\external\tvd_external_api')) {
-        class_alias('\core_external\external_api', '\mod_slideshow\external\tvd_external_api');
-        class_alias('\core_external\external_function_parameters', '\mod_slideshow\external\tvd_external_function_parameters');
-        class_alias('\core_external\external_single_structure', '\mod_slideshow\external\tvd_external_single_structure');
-        class_alias('\core_external\external_value', '\mod_slideshow\external\tvd_external_value');
+    if (!class_exists('\mod_lmslabsslideshow\external\tvd_external_api')) {
+        class_alias('\core_external\external_api', '\mod_lmslabsslideshow\external\tvd_external_api');
+        class_alias('\core_external\external_function_parameters', '\mod_lmslabsslideshow\external\tvd_external_function_parameters');
+        class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\external\tvd_external_single_structure');
+        class_alias('\core_external\external_value', '\mod_lmslabsslideshow\external\tvd_external_value');
     }
 } else {
-    if (!class_exists('\mod_slideshow\external\tvd_external_api')) {
-        class_alias('\external_api', '\mod_slideshow\external\tvd_external_api');
-        class_alias('\external_function_parameters', '\mod_slideshow\external\tvd_external_function_parameters');
-        class_alias('\external_single_structure', '\mod_slideshow\external\tvd_external_single_structure');
-        class_alias('\external_value', '\mod_slideshow\external\tvd_external_value');
+    if (!class_exists('\mod_lmslabsslideshow\external\tvd_external_api')) {
+        class_alias('\external_api', '\mod_lmslabsslideshow\external\tvd_external_api');
+        class_alias('\external_function_parameters', '\mod_lmslabsslideshow\external\tvd_external_function_parameters');
+        class_alias('\external_single_structure', '\mod_lmslabsslideshow\external\tvd_external_single_structure');
+        class_alias('\external_value', '\mod_lmslabsslideshow\external\tvd_external_value');
     }
 }
 
@@ -84,34 +84,34 @@ class toggle_voiceover_disabled extends tvd_external_api {
             'disabled' => $disabled,
         ]);
 
-        $cm = get_coursemodule_from_id('slideshow', $params['cmid'], 0, false, MUST_EXIST);
+        $cm = get_coursemodule_from_id('lmslabsslideshow', $params['cmid'], 0, false, MUST_EXIST);
         $context = context_module::instance($cm->id);
         self::validate_context($context);
-        require_capability('mod/slideshow:manage', $context);
+        require_capability('mod/lmslabsslideshow:manage', $context);
         \core\session\manager::write_close();
 
-        $slideshow = $DB->get_record('slideshow', ['id' => $cm->instance], '*', MUST_EXIST);
+        $lmslabsslideshow = $DB->get_record('lmslabsslideshow', ['id' => $cm->instance], '*', MUST_EXIST);
         $disabledval = $params['disabled'] ? 1 : 0;
 
-        $existing = $DB->get_record('slideshow_voiceovers', [
-            'slideshowid' => $slideshow->id,
+        $existing = $DB->get_record('lmslabsslideshow_voiceovers', [
+            'lmslabsslideshowid' => $lmslabsslideshow->id,
             'filename'    => $params['filename'],
         ]);
 
         if ($existing) {
             $existing->voiceover_disabled = $disabledval;
             $existing->timemodified       = time();
-            $DB->update_record('slideshow_voiceovers', $existing);
+            $DB->update_record('lmslabsslideshow_voiceovers', $existing);
         } else {
             $record                    = new \stdClass();
-            $record->slideshowid       = $slideshow->id;
+            $record->lmslabsslideshowid       = $lmslabsslideshow->id;
             $record->filename          = $params['filename'];
             $record->voiceover_disabled = $disabledval;
             $record->status            = 'pending';
             $record->creditscharged    = 0;
             $record->timecreated       = time();
             $record->timemodified      = time();
-            $DB->insert_record('slideshow_voiceovers', $record);
+            $DB->insert_record('lmslabsslideshow_voiceovers', $record);
         }
 
         return ['success' => true, 'disabled' => $disabledval, 'error' => ''];

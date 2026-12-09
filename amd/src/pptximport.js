@@ -1,5 +1,5 @@
 /**
- * PowerPoint Import handler for mod_slideshow
+ * PowerPoint Import handler for mod_lmslabsslideshow
  *
  * v1.6.23: Fixed refreshFileManager()  -  was using wrong instance key ('f-slideimages'
  *          instead of integer draftItemId). File manager now refreshes after upload.
@@ -8,11 +8,11 @@
  *          Added "Scroll down to check Slideshow Images" guidance in success message.
  * v1.6.10: Course ID detection uses 4 fallbacks: URL param, M.cfg, form input, body class.
  * v1.6.9: Fixed missing closing brace in upload_draft_file.php + dropzone alignment fix.
- * v1.6.8: Rewrote file upload to use mod_slideshow_upload_draft_file web service
+ * v1.6.8: Rewrote file upload to use mod_lmslabsslideshow_upload_draft_file web service
  * instead of hacking into Moodle's repository system. Files are stored directly
  * into the draft area via file_storage API  -  no repository ID discovery needed.
  *
- * @module     mod_slideshow/pptximport
+ * @module     mod_lmslabsslideshow/pptximport
  * @package
  * @copyright  2026 National Corporate Training Pty Ltd
  */
@@ -73,7 +73,7 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
 
     return {
         init: function() {
-            var container = document.getElementById('slideshow-pptx-import');
+            var container = document.getElementById('lmslabsslideshow-pptx-import');
             if (!container) {
                 return;
             }
@@ -90,12 +90,12 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
                 }
             }
 
-            var dropzone = document.getElementById('slideshow-pptx-dropzone');
-            var fileInput = document.getElementById('slideshow-pptx-file-input');
-            var progressWrap = document.getElementById('slideshow-pptx-progress');
-            var progressBar = document.getElementById('slideshow-pptx-progress-bar');
-            var progressText = document.getElementById('slideshow-pptx-progress-text');
-            var resultDiv = document.getElementById('slideshow-pptx-result');
+            var dropzone = document.getElementById('lmslabsslideshow-pptx-dropzone');
+            var fileInput = document.getElementById('lmslabsslideshow-pptx-file-input');
+            var progressWrap = document.getElementById('lmslabsslideshow-pptx-progress');
+            var progressBar = document.getElementById('lmslabsslideshow-pptx-progress-bar');
+            var progressText = document.getElementById('lmslabsslideshow-pptx-progress-text');
+            var resultDiv = document.getElementById('lmslabsslideshow-pptx-result');
 
             // Allow progress text to grow freely so full messages are always readable.
             if (progressText) {
@@ -149,7 +149,7 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
                 }
                 resultDiv.style.display = 'block';
                 resultDiv.textContent = msg;
-                resultDiv.className = 'slideshow-pptx-result ' + (isError ? 'error' : 'success');
+                resultDiv.className = 'lmslabsslideshow-pptx-result ' + (isError ? 'error' : 'success');
                 // Success messages stay for 20s; error messages for 12s.
                 var timeout = isError ? 12000 : 20000;
                 resultHideTimer = setTimeout(function() {
@@ -229,7 +229,7 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
                 }
 
                 return Ajax.call([{
-                    methodname: 'mod_slideshow_upload_draft_file',
+                    methodname: 'mod_lmslabsslideshow_upload_draft_file',
                     args: {
                         cmid: cmid,
                         courseid: courseid,

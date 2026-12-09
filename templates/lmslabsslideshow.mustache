@@ -15,9 +15,9 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template mod_slideshow/slideshow
+    @template mod_lmslabsslideshow/lmslabsslideshow
 
-    The slideshow player, with the teacher's voiceover panel.
+    The lmslabsslideshow player, with the teacher's voiceover panel.
 
     Example context (json):
     {
@@ -32,7 +32,7 @@
                 "isvideodirect": false,
                 "videohaswatchreq": false,
                 "showvoiceover": false,
-                "imageurl": "https://moodle.example/pluginfile.php/1/mod_slideshow/slideimages/1/slide1.png",
+                "imageurl": "https://moodle.example/pluginfile.php/1/mod_lmslabsslideshow/slideimages/1/slide1.png",
                 "alttext": "Slide image - slide1.png",
                 "active": true,
                 "index": 0,
@@ -73,68 +73,68 @@
 
   {{#canmanage}}
   {{#enablevoiceover}}
-  <div class="slideshow-teacher-panel" id="slideshow-teacher-panel" data-cmid="{{cmid}}">
-    <div class="slideshow-teacher-panel-header">
+  <div class="lmslabsslideshow-teacher-panel" id="lmslabsslideshow-teacher-panel" data-cmid="{{cmid}}">
+    <div class="lmslabsslideshow-teacher-panel-header">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
       <strong>AI Voiceover</strong>
-      <span class="slideshow-teacher-panel-status" id="slideshow-vo-panel-status">
+      <span class="lmslabsslideshow-teacher-panel-status" id="lmslabsslideshow-vo-panel-status">
         {{#voiceoverhasready}}
-          <span class="slideshow-vo-badge slideshow-vo-badge-ready">Ready ({{voiceoverreadycount}}/{{slidecount}} slides)</span>
+          <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-ready">Ready ({{voiceoverreadycount}}/{{slidecount}} slides)</span>
         {{/voiceoverhasready}}
         {{^voiceoverhasready}}
-          <span class="slideshow-vo-badge slideshow-vo-badge-pending">Not generated</span>
+          <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-pending">Not generated</span>
         {{/voiceoverhasready}}
       </span>
     </div>
-    <div class="slideshow-teacher-panel-body">
-      <p class="slideshow-teacher-panel-desc" id="slideshow-vo-panel-desc">
+    <div class="lmslabsslideshow-teacher-panel-body">
+      <p class="lmslabsslideshow-teacher-panel-desc" id="lmslabsslideshow-vo-panel-desc">
         Add voiceover text for each slide below. You can paste your own text or leave blank to extract text from the image automatically.{{^ownvoice}} Each slide costs 5 credits.{{/ownvoice}}
       </p>
       {{#ownvoice}}
-      <p class="slideshow-ownai-badge" data-region="ownai"><i class="fa fa-microchip" aria-hidden="true"></i> {{ownvoicetext}}</p>
+      <p class="lmslabsslideshow-ownai-badge" data-region="ownai"><i class="fa fa-microchip" aria-hidden="true"></i> {{ownvoicetext}}</p>
       {{/ownvoice}}
-      <div class="slideshow-teacher-panel-actions">
-        <button type="button" class="btn btn-primary" id="slideshow-generate-all-vo-btn">
+      <div class="lmslabsslideshow-teacher-panel-actions">
+        <button type="button" class="btn btn-primary" id="lmslabsslideshow-generate-all-vo-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           Generate All Voiceovers ({{slidecount}} slides)
         </button>
-        <div class="slideshow-vo-progress-wrap" id="slideshow-vo-gen-progress" style="display:none">
-          <div class="slideshow-vo-gen-bar-bg">
-            <div class="slideshow-vo-gen-bar" id="slideshow-vo-gen-bar"></div>
+        <div class="lmslabsslideshow-vo-progress-wrap" id="lmslabsslideshow-vo-gen-progress" style="display:none">
+          <div class="lmslabsslideshow-vo-gen-bar-bg">
+            <div class="lmslabsslideshow-vo-gen-bar" id="lmslabsslideshow-vo-gen-bar"></div>
           </div>
-          <span class="slideshow-vo-gen-text" id="slideshow-vo-gen-text">Generating...</span>
+          <span class="lmslabsslideshow-vo-gen-text" id="lmslabsslideshow-vo-gen-text">Generating...</span>
         </div>
       </div>
-      <div class="slideshow-vo-slides-list" id="slideshow-vo-slides-list">
+      <div class="lmslabsslideshow-vo-slides-list" id="lmslabsslideshow-vo-slides-list">
         {{#slides}}
         {{#showvoiceover}}
-        <div class="slideshow-vo-slide-row{{#vodisabled}} vo-disabled{{/vodisabled}}" data-slide-index="{{index}}" data-filename="{{filename}}" data-vo-disabled="{{#vodisabled}}1{{/vodisabled}}{{^vodisabled}}0{{/vodisabled}}">
-          <div class="slideshow-vo-slide-header">
-            <div class="slideshow-vo-slide-thumb-wrap">
-              <img src="{{{imageurl}}}" class="slideshow-vo-slide-thumb" alt="Slide {{displayindex}}">
-              <img src="{{{imageurl}}}" class="slideshow-vo-slide-thumb-expanded" alt="Slide {{displayindex}} preview">
+        <div class="lmslabsslideshow-vo-slide-row{{#vodisabled}} vo-disabled{{/vodisabled}}" data-slide-index="{{index}}" data-filename="{{filename}}" data-vo-disabled="{{#vodisabled}}1{{/vodisabled}}{{^vodisabled}}0{{/vodisabled}}">
+          <div class="lmslabsslideshow-vo-slide-header">
+            <div class="lmslabsslideshow-vo-slide-thumb-wrap">
+              <img src="{{{imageurl}}}" class="lmslabsslideshow-vo-slide-thumb" alt="Slide {{displayindex}}">
+              <img src="{{{imageurl}}}" class="lmslabsslideshow-vo-slide-thumb-expanded" alt="Slide {{displayindex}} preview">
             </div>
-            <div class="slideshow-vo-slide-info">
-              <span class="slideshow-vo-slide-label">Slide {{displayindex}}</span>
-              <span class="slideshow-vo-slide-status" id="slideshow-vo-slide-status-{{index}}">
+            <div class="lmslabsslideshow-vo-slide-info">
+              <span class="lmslabsslideshow-vo-slide-label">Slide {{displayindex}}</span>
+              <span class="lmslabsslideshow-vo-slide-status" id="lmslabsslideshow-vo-slide-status-{{index}}">
                 {{#vodisabled}}
-                  <span class="slideshow-vo-badge slideshow-vo-badge-disabled">Skipped</span>
+                  <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-disabled">Skipped</span>
                 {{/vodisabled}}
                 {{^vodisabled}}
                   {{#hasvoiceover}}
-                    <span class="slideshow-vo-badge slideshow-vo-badge-ready">Ready</span>
+                    <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-ready">Ready</span>
                   {{/hasvoiceover}}
                   {{^hasvoiceover}}
-                    <span class="slideshow-vo-badge slideshow-vo-badge-pending">Pending</span>
+                    <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-pending">Pending</span>
                   {{/hasvoiceover}}
                 {{/vodisabled}}
               </span>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-primary slideshow-vo-slide-gen-btn" data-slide-index="{{index}}" data-filename="{{filename}}"{{#vodisabled}} disabled{{/vodisabled}}>
+            <button type="button" class="btn btn-sm btn-outline-primary lmslabsslideshow-vo-slide-gen-btn" data-slide-index="{{index}}" data-filename="{{filename}}"{{#vodisabled}} disabled{{/vodisabled}}>
               {{#hasvoiceover}}Regenerate{{/hasvoiceover}}
               {{^hasvoiceover}}Generate{{/hasvoiceover}}
             </button>
-            <button type="button" class="slideshow-vo-toggle-btn{{#vodisabled}} is-disabled{{/vodisabled}}" data-slide-index="{{index}}" data-filename="{{filename}}" data-disabled="{{#vodisabled}}1{{/vodisabled}}{{^vodisabled}}0{{/vodisabled}}" title="{{#vodisabled}}Voiceover skipped - click to enable{{/vodisabled}}{{^vodisabled}}Click to skip voiceover for this slide{{/vodisabled}}">
+            <button type="button" class="lmslabsslideshow-vo-toggle-btn{{#vodisabled}} is-disabled{{/vodisabled}}" data-slide-index="{{index}}" data-filename="{{filename}}" data-disabled="{{#vodisabled}}1{{/vodisabled}}{{^vodisabled}}0{{/vodisabled}}" title="{{#vodisabled}}Voiceover skipped - click to enable{{/vodisabled}}{{^vodisabled}}Click to skip voiceover for this slide{{/vodisabled}}">
               {{#vodisabled}}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
               {{/vodisabled}}
@@ -143,10 +143,10 @@
               {{/vodisabled}}
             </button>
           </div>
-          <div class="slideshow-vo-slide-text-wrap">
-            <textarea class="form-control slideshow-vo-slide-textarea" data-slide-index="{{index}}" data-filename="{{filename}}" rows="3" placeholder="Paste or type voiceover text for this slide. Leave blank to use OCR (auto-extract text from image)."{{#vodisabled}} disabled{{/vodisabled}}>{{votext}}</textarea>
-            <div class="slideshow-vo-slide-text-actions">
-              <button type="button" class="btn btn-sm btn-link slideshow-vo-save-text-btn" data-slide-index="{{index}}" data-filename="{{filename}}" style="display:none">Save text</button>
+          <div class="lmslabsslideshow-vo-slide-text-wrap">
+            <textarea class="form-control lmslabsslideshow-vo-slide-textarea" data-slide-index="{{index}}" data-filename="{{filename}}" rows="3" placeholder="Paste or type voiceover text for this slide. Leave blank to use OCR (auto-extract text from image)."{{#vodisabled}} disabled{{/vodisabled}}>{{votext}}</textarea>
+            <div class="lmslabsslideshow-vo-slide-text-actions">
+              <button type="button" class="btn btn-sm btn-link lmslabsslideshow-vo-save-text-btn" data-slide-index="{{index}}" data-filename="{{filename}}" style="display:none">Save text</button>
             </div>
           </div>
         </div>
@@ -158,10 +158,10 @@
   {{/enablevoiceover}}
   {{/canmanage}}
 
-  <div class="slideshow-player-area">
+  <div class="lmslabsslideshow-player-area">
 
-    <div class="nct-slideshow-carousel carousel slide"
-         id="nct-slideshow-carousel"
+    <div class="nct-lmslabsslideshow-carousel carousel slide"
+         id="nct-lmslabsslideshow-carousel"
          data-bs-wrap="false"
          data-bs-interval="false"
          data-slidecount="{{slidecount}}"
@@ -172,7 +172,7 @@
          style="aspect-ratio: {{aspectvalue}};{{#containerheight}} max-height: {{containerheight}}px;{{/containerheight}}">
 
       {{#displaynav}}
-      <div class="slideshow-pagination-counter">
+      <div class="lmslabsslideshow-pagination-counter">
         <span class="current-slide">1</span>
         <span class="pagination-separator">/</span>
         <span class="total-slides">{{slidecount}}</span>
@@ -188,39 +188,39 @@
              data-videominwatch="{{videominwatch}}"
              data-videosource="{{videosource}}">
           {{#isimage}}
-          <div class="slideshow-image-only-wrapper">
+          <div class="lmslabsslideshow-image-only-wrapper">
             {{#imageurl}}
-            <img src="{{{imageurl}}}" class="d-block slideshow-image" alt="{{alttext}}">
+            <img src="{{{imageurl}}}" class="d-block lmslabsslideshow-image" alt="{{alttext}}">
             {{/imageurl}}
             {{#hasvoiceover}}
-            <div class="slideshow-voiceover-controls" data-slide-index="{{index}}">
-              <audio class="slideshow-audio" data-slide-index="{{index}}" preload="auto">
+            <div class="lmslabsslideshow-voiceover-controls" data-slide-index="{{index}}">
+              <audio class="lmslabsslideshow-audio" data-slide-index="{{index}}" preload="auto">
                 <source src="{{{audiourl}}}" type="audio/ogg">
               </audio>
-              <button type="button" class="slideshow-vo-btn slideshow-vo-play" data-slide-index="{{index}}" aria-label="Play voiceover">
+              <button type="button" class="lmslabsslideshow-vo-btn lmslabsslideshow-vo-play" data-slide-index="{{index}}" aria-label="Play voiceover">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
               </button>
-              <div class="slideshow-vo-progress">
-                <div class="slideshow-vo-progress-bar" data-slide-index="{{index}}"></div>
+              <div class="lmslabsslideshow-vo-progress">
+                <div class="lmslabsslideshow-vo-progress-bar" data-slide-index="{{index}}"></div>
               </div>
-              <span class="slideshow-vo-status" data-slide-index="{{index}}"></span>
+              <span class="lmslabsslideshow-vo-status" data-slide-index="{{index}}"></span>
             </div>
             {{/hasvoiceover}}
           </div>
           {{/isimage}}
           {{#isposter}}
-          <div class="slideshow-image-only-wrapper">
+          <div class="lmslabsslideshow-image-only-wrapper">
             {{#imageurl}}
-            <img src="{{{imageurl}}}" class="d-block slideshow-image" alt="{{alttext}}">
+            <img src="{{{imageurl}}}" class="d-block lmslabsslideshow-image" alt="{{alttext}}">
             {{/imageurl}}
-            {{#videotitle}}<div class="slideshow-slide-title">{{videotitle}}</div>{{/videotitle}}
+            {{#videotitle}}<div class="lmslabsslideshow-slide-title">{{videotitle}}</div>{{/videotitle}}
           </div>
           {{/isposter}}
           {{#isvideo}}
-          <div class="slideshow-video-wrapper">
+          <div class="lmslabsslideshow-video-wrapper">
             {{#isvideoyt}}
-            <div class="slideshow-video-ratio-box">
-              <iframe class="slideshow-video-frame"
+            <div class="lmslabsslideshow-video-ratio-box">
+              <iframe class="lmslabsslideshow-video-frame"
                       id="yt-player-{{index}}"
                       data-slide-index="{{index}}"
                       src="{{{videoembedurl}}}"
@@ -230,8 +230,8 @@
             </div>
             {{/isvideoyt}}
             {{#isvideodirect}}
-            <div class="slideshow-video-ratio-box">
-              <video class="slideshow-video-element"
+            <div class="lmslabsslideshow-video-ratio-box">
+              <video class="lmslabsslideshow-video-element"
                      id="ss-video-{{index}}"
                      data-slide-index="{{index}}"
                      controls
@@ -241,22 +241,22 @@
             </div>
             {{/isvideodirect}}
             {{#videohaswatchreq}}
-            <div class="slideshow-video-watch-bar" id="video-watch-bar-{{index}}" style="display:none">
-              <div class="slideshow-video-watch-inner">
+            <div class="lmslabsslideshow-video-watch-bar" id="video-watch-bar-{{index}}" style="display:none">
+              <div class="lmslabsslideshow-video-watch-inner">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 <span>{{videowatchprompt}}</span>
               </div>
             </div>
             {{/videohaswatchreq}}
-            {{#videotitle}}<div class="slideshow-slide-title">{{videotitle}}</div>{{/videotitle}}
+            {{#videotitle}}<div class="lmslabsslideshow-slide-title">{{videotitle}}</div>{{/videotitle}}
           </div>
           {{/isvideo}}
         </div>
         {{/slides}}
 
         {{^slides}}
-        <div class="slideshow-progress-indicators">
-          <div class="slideshow-image-only-wrapper d-flex align-items-center justify-content-center text-muted">
+        <div class="lmslabsslideshow-progress-indicators">
+          <div class="lmslabsslideshow-image-only-wrapper d-flex align-items-center justify-content-center text-muted">
             <p>{{str.noimages}}</p>
           </div>
         </div>
@@ -266,16 +266,16 @@
     </div>
 
     {{#displaynav}}
-    <div class="slideshow-navigation">
+    <div class="lmslabsslideshow-navigation">
       <div class="carousel-control">
         <button class="carousel-control-prev" type="button"
-                data-bs-target="#nct-slideshow-carousel" data-bs-slide="prev" aria-label="{{str.previous}}">
+                data-bs-target="#nct-lmslabsslideshow-carousel" data-bs-slide="prev" aria-label="{{str.previous}}">
           <span class="carousel-control-prev-icon" aria-hidden="true"></span>
           <span class="visually-hidden">{{str.previous}}</span>
         </button>
 
         <button class="carousel-control-next" type="button"
-                data-bs-target="#nct-slideshow-carousel" data-bs-slide="next" aria-label="{{str.next}}">
+                data-bs-target="#nct-lmslabsslideshow-carousel" data-bs-slide="next" aria-label="{{str.next}}">
           <span class="carousel-control-next-icon" aria-hidden="true"></span>
           <span class="visually-hidden">{{str.next}}</span>
         </button>
@@ -400,7 +400,7 @@
     }
 
     /* === Teacher Voiceover Panel === */
-    var genPanel = document.getElementById('slideshow-teacher-panel');
+    var genPanel = document.getElementById('lmslabsslideshow-teacher-panel');
     if (genPanel) {
       var cmid = genPanel.dataset.cmid;
       var ajaxUrl = M.cfg.wwwroot + '/lib/ajax/service.php?sesskey=' + M.cfg.sesskey;
@@ -423,23 +423,23 @@
       };
 
       var updateSlideStatus = function(idx, status, text) {
-        var el = document.getElementById('slideshow-vo-slide-status-' + idx);
+        var el = document.getElementById('lmslabsslideshow-vo-slide-status-' + idx);
         if (!el) {
           return;
         }
-        var cls = 'slideshow-vo-badge-pending';
+        var cls = 'lmslabsslideshow-vo-badge-pending';
         var label = status === 'generating' ? 'Generating...' : 'Pending';
         if (status === 'ready') {
-          cls = 'slideshow-vo-badge-ready';
+          cls = 'lmslabsslideshow-vo-badge-ready';
           label = 'Ready';
         } else if (status === 'error') {
-          cls = 'slideshow-vo-badge-error';
+          cls = 'lmslabsslideshow-vo-badge-error';
           label = 'Error';
         }
         if (text) {
           label = text;
         }
-        el.innerHTML = '<span class="slideshow-vo-badge ' + cls + '">' + label + '</span>';
+        el.innerHTML = '<span class="lmslabsslideshow-vo-badge ' + cls + '">' + label + '</span>';
       };
 
       var reloadHintShown = false;
@@ -448,18 +448,18 @@
           return;
         }
         reloadHintShown = true;
-        var desc = document.getElementById('slideshow-vo-panel-desc');
+        var desc = document.getElementById('lmslabsslideshow-vo-panel-desc');
         if (desc) {
           var hint = document.createElement('div');
-          hint.className = 'slideshow-vo-reload-hint';
+          hint.className = 'lmslabsslideshow-vo-reload-hint';
           hint.innerHTML = '<button type="button" class="btn btn-sm btn-outline-success" ' +
-            'onclick="window.location.reload()">Reload page to play voiceovers in slideshow</button>';
+            'onclick="window.location.reload()">Reload page to play voiceovers in lmslabsslideshow</button>';
           desc.parentNode.insertBefore(hint, desc.nextSibling);
         }
       };
 
       var generateSlide = function(filename, idx, customtext) {
-        var btn = document.querySelector('.slideshow-vo-slide-gen-btn[data-slide-index="' + idx + '"]');
+        var btn = document.querySelector('.lmslabsslideshow-vo-slide-gen-btn[data-slide-index="' + idx + '"]');
         if (btn) {
           btn.disabled = true; btn.textContent = 'Generating...';
         }
@@ -472,14 +472,14 @@
           args.customtext = '';
         }
 
-        return callAjax('mod_slideshow_generate_voiceover', args).then(function(d) {
+        return callAjax('mod_lmslabsslideshow_generate_voiceover', args).then(function(d) {
           if (d.success) {
             updateSlideStatus(idx, 'ready');
             if (btn) {
               btn.disabled = false; btn.textContent = 'Regenerate';
             }
             if (d.ocrtext) {
-              var ta = document.querySelector('.slideshow-vo-slide-textarea[data-slide-index="' + idx + '"]');
+              var ta = document.querySelector('.lmslabsslideshow-vo-slide-textarea[data-slide-index="' + idx + '"]');
               if (ta && !ta.value.trim()) {
                 ta.value = d.ocrtext;
               }
@@ -502,7 +502,7 @@
       };
 
       /* Per-slide voiceover disable toggles */
-      document.querySelectorAll('.slideshow-vo-toggle-btn').forEach(function(btn) {
+      document.querySelectorAll('.lmslabsslideshow-vo-toggle-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
           var idx = btn.dataset.slideIndex;
           var filename = btn.dataset.filename;
@@ -510,16 +510,16 @@
           var newDisabled = currentlyDisabled ? 0 : 1;
 
           btn.disabled = true;
-          callAjax('mod_slideshow_toggle_voiceover_disabled', {
+          callAjax('mod_lmslabsslideshow_toggle_voiceover_disabled', {
             cmid: parseInt(cmid, 10),
             filename: filename,
             disabled: newDisabled
           }).then(function(d) {
             btn.disabled = false;
-            var row = document.querySelector('.slideshow-vo-slide-row[data-slide-index="' + idx + '"]');
-            var genBtn = document.querySelector('.slideshow-vo-slide-gen-btn[data-slide-index="' + idx + '"]');
-            var ta = document.querySelector('.slideshow-vo-slide-textarea[data-slide-index="' + idx + '"]');
-            var statusEl = document.getElementById('slideshow-vo-slide-status-' + idx);
+            var row = document.querySelector('.lmslabsslideshow-vo-slide-row[data-slide-index="' + idx + '"]');
+            var genBtn = document.querySelector('.lmslabsslideshow-vo-slide-gen-btn[data-slide-index="' + idx + '"]');
+            var ta = document.querySelector('.lmslabsslideshow-vo-slide-textarea[data-slide-index="' + idx + '"]');
+            var statusEl = document.getElementById('lmslabsslideshow-vo-slide-status-' + idx);
 
             if (d.disabled) {
               btn.dataset.disabled = '1';
@@ -540,7 +540,7 @@
                 ta.disabled = true;
               }
               if (statusEl) {
-                statusEl.innerHTML = '<span class="slideshow-vo-badge slideshow-vo-badge-disabled">Skipped</span>';
+                statusEl.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-disabled">Skipped</span>';
               }
             } else {
               btn.dataset.disabled = '0';
@@ -560,7 +560,7 @@
                 ta.disabled = false;
               }
               if (statusEl) {
-                statusEl.innerHTML = '<span class="slideshow-vo-badge slideshow-vo-badge-pending">Pending</span>';
+                statusEl.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-pending">Pending</span>';
               }
             }
             return d;
@@ -571,34 +571,34 @@
       });
 
       /* Per-slide generate buttons */
-      document.querySelectorAll('.slideshow-vo-slide-gen-btn').forEach(function(btn) {
+      document.querySelectorAll('.lmslabsslideshow-vo-slide-gen-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
           var idx = btn.dataset.slideIndex;
           var filename = btn.dataset.filename;
-          var ta = document.querySelector('.slideshow-vo-slide-textarea[data-slide-index="' + idx + '"]');
+          var ta = document.querySelector('.lmslabsslideshow-vo-slide-textarea[data-slide-index="' + idx + '"]');
           var text = ta ? ta.value : '';
           generateSlide(filename, idx, text);
         });
       });
 
       /* Save text on blur */
-      document.querySelectorAll('.slideshow-vo-slide-textarea').forEach(function(ta) {
+      document.querySelectorAll('.lmslabsslideshow-vo-slide-textarea').forEach(function(ta) {
         var origVal = ta.value;
         ta.addEventListener('input', function() {
-          var saveBtn = document.querySelector('.slideshow-vo-save-text-btn[data-slide-index="' + ta.dataset.slideIndex + '"]');
+          var saveBtn = document.querySelector('.lmslabsslideshow-vo-save-text-btn[data-slide-index="' + ta.dataset.slideIndex + '"]');
           if (saveBtn) {
             saveBtn.style.display = (ta.value !== origVal) ? 'inline-block' : 'none';
           }
         });
         ta.addEventListener('blur', function() {
           if (ta.value !== origVal) {
-            callAjax('mod_slideshow_save_slide_text', {
+            callAjax('mod_lmslabsslideshow_save_slide_text', {
               cmid: parseInt(cmid, 10),
               filename: ta.dataset.filename,
               customtext: ta.value
             }).then(function() {
               origVal = ta.value;
-              var saveBtn = document.querySelector('.slideshow-vo-save-text-btn[data-slide-index="' + ta.dataset.slideIndex + '"]');
+              var saveBtn = document.querySelector('.lmslabsslideshow-vo-save-text-btn[data-slide-index="' + ta.dataset.slideIndex + '"]');
               if (saveBtn) {
                 saveBtn.style.display = 'none';
               }
@@ -611,11 +611,11 @@
       });
 
       /* Save text buttons */
-      document.querySelectorAll('.slideshow-vo-save-text-btn').forEach(function(btn) {
+      document.querySelectorAll('.lmslabsslideshow-vo-save-text-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
-          var ta = document.querySelector('.slideshow-vo-slide-textarea[data-slide-index="' + btn.dataset.slideIndex + '"]');
+          var ta = document.querySelector('.lmslabsslideshow-vo-slide-textarea[data-slide-index="' + btn.dataset.slideIndex + '"]');
           if (ta) {
-            callAjax('mod_slideshow_save_slide_text', {
+            callAjax('mod_lmslabsslideshow_save_slide_text', {
               cmid: parseInt(cmid, 10),
               filename: btn.dataset.filename,
               customtext: ta.value
@@ -630,8 +630,8 @@
       });
 
       /* Slide thumbnail hover-to-expand preview */
-      document.querySelectorAll('.slideshow-vo-slide-thumb-wrap').forEach(function(wrap) {
-        var expanded = wrap.querySelector('.slideshow-vo-slide-thumb-expanded');
+      document.querySelectorAll('.lmslabsslideshow-vo-slide-thumb-wrap').forEach(function(wrap) {
+        var expanded = wrap.querySelector('.lmslabsslideshow-vo-slide-thumb-expanded');
         if (!expanded) {
           return;
         }
@@ -661,13 +661,13 @@
       });
 
       /* Generate All button - sequential per-slide from browser */
-      var genAllBtn = document.getElementById('slideshow-generate-all-vo-btn');
+      var genAllBtn = document.getElementById('lmslabsslideshow-generate-all-vo-btn');
       if (genAllBtn) {
         genAllBtn.addEventListener('click', function() {
           genAllBtn.disabled = true;
-          var progressWrap = document.getElementById('slideshow-vo-gen-progress');
-          var progressBar = document.getElementById('slideshow-vo-gen-bar');
-          var progressText = document.getElementById('slideshow-vo-gen-text');
+          var progressWrap = document.getElementById('lmslabsslideshow-vo-gen-progress');
+          var progressBar = document.getElementById('lmslabsslideshow-vo-gen-bar');
+          var progressText = document.getElementById('lmslabsslideshow-vo-gen-text');
           if (progressWrap) {
             progressWrap.style.display = 'flex';
           }
@@ -675,7 +675,7 @@
             progressBar.style.animation = 'none'; progressBar.style.width = '0%';
           }
 
-          var rows = Array.from(document.querySelectorAll('.slideshow-vo-slide-row'));
+          var rows = Array.from(document.querySelectorAll('.lmslabsslideshow-vo-slide-row'));
           var total = rows.length;
           var done = 0;
           var generated = 0;
@@ -689,13 +689,13 @@
               if (progressText) {
                 progressText.textContent = 'Done! ' + generated + ' generated, ' + errors + ' errors.';
               }
-              var panelStatus = document.getElementById('slideshow-vo-panel-status');
+              var panelStatus = document.getElementById('lmslabsslideshow-vo-panel-status');
               if (panelStatus) {
                 if (generated > 0) {
-                  panelStatus.innerHTML = '<span class="slideshow-vo-badge slideshow-vo-badge-ready">Ready (' +
+                  panelStatus.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-ready">Ready (' +
                     generated + '/' + total + ' slides)</span>';
                 } else if (errors > 0) {
-                  panelStatus.innerHTML = '<span class="slideshow-vo-badge slideshow-vo-badge-error">' + errors + ' errors</span>';
+                  panelStatus.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-error">' + errors + ' errors</span>';
                 }
               }
               genAllBtn.textContent = 'Reload Page';
@@ -708,7 +708,7 @@
             var row = rows[i];
             var filename = row.dataset.filename;
             var idx = row.dataset.slideIndex;
-            var ta = row.querySelector('.slideshow-vo-slide-textarea');
+            var ta = row.querySelector('.lmslabsslideshow-vo-slide-textarea');
             var text = ta ? ta.value : '';
 
             if (progressText) {
@@ -737,7 +737,7 @@
     }
 
     /* === Slideshow Carousel === */
-    var el = document.getElementById('nct-slideshow-carousel');
+    var el = document.getElementById('nct-lmslabsslideshow-carousel');
     if (!el) {
       return;
     }
@@ -757,10 +757,10 @@
       });
     }
 
-    var prevBtn = document.querySelector('[data-bs-target="#nct-slideshow-carousel"][data-bs-slide="prev"], ' +
-      '.carousel-control-prev[data-bs-target="#nct-slideshow-carousel"]');
-    var nextBtn = document.querySelector('[data-bs-target="#nct-slideshow-carousel"][data-bs-slide="next"], ' +
-      '.carousel-control-next[data-bs-target="#nct-slideshow-carousel"]');
+    var prevBtn = document.querySelector('[data-bs-target="#nct-lmslabsslideshow-carousel"][data-bs-slide="prev"], ' +
+      '.carousel-control-prev[data-bs-target="#nct-lmslabsslideshow-carousel"]');
+    var nextBtn = document.querySelector('[data-bs-target="#nct-lmslabsslideshow-carousel"][data-bs-slide="next"], ' +
+      '.carousel-control-next[data-bs-target="#nct-lmslabsslideshow-carousel"]');
 
     var requireVO = el.dataset.requirevoiceover === '1';
     var voiceoverFinished = {};
@@ -771,7 +771,7 @@
       var cur = el.querySelector('.carousel-item.active'); return cur ? items.indexOf(cur) : -1;
     }
     function updateCounter(i) {
-      var currentEl = document.querySelector('.slideshow-pagination-counter .current-slide');
+      var currentEl = document.querySelector('.lmslabsslideshow-pagination-counter .current-slide');
       if (currentEl && typeof i === 'number') {
         currentEl.textContent = (i + 1);
       }
@@ -855,10 +855,10 @@
     }
 
     function setupVoiceoverForSlide(slideItem) {
-      var audio = slideItem.querySelector('.slideshow-audio');
-      var playBtn = slideItem.querySelector('.slideshow-vo-play');
-      var progressBar = slideItem.querySelector('.slideshow-vo-progress-bar');
-      var statusEl = slideItem.querySelector('.slideshow-vo-status');
+      var audio = slideItem.querySelector('.lmslabsslideshow-audio');
+      var playBtn = slideItem.querySelector('.lmslabsslideshow-vo-play');
+      var progressBar = slideItem.querySelector('.lmslabsslideshow-vo-progress-bar');
+      var statusEl = slideItem.querySelector('.lmslabsslideshow-vo-status');
       var slideIdx = parseInt(slideItem.dataset.slideIndex, 10);
 
       if (!audio || !playBtn) {
@@ -867,7 +867,7 @@
 
       playBtn.addEventListener('click', function() {
         if (audio.paused) {
-          document.querySelectorAll('.slideshow-audio').forEach(function(a) {
+          document.querySelectorAll('.lmslabsslideshow-audio').forEach(function(a) {
             if (a !== audio) {
               a.pause(); a.currentTime = 0;
             }
@@ -932,7 +932,7 @@
       if (!data || !data.event) {
         return;
       }
-      document.querySelectorAll('iframe.slideshow-video-frame').forEach(function(frame) {
+      document.querySelectorAll('iframe.lmslabsslideshow-video-frame').forEach(function(frame) {
         if (e.source !== frame.contentWindow) {
           return;
         }
@@ -956,7 +956,7 @@
     });
 
     /* === Video watch gating — HTML5 video listeners === */
-    document.querySelectorAll('.slideshow-video-element').forEach(function(video) {
+    document.querySelectorAll('.lmslabsslideshow-video-element').forEach(function(video) {
       var ii = parseInt(video.dataset.slideIndex, 10);
       if (isNaN(ii)) {
         return;
@@ -982,10 +982,10 @@
       if (slideItem.dataset.hasVoiceover !== '1') {
         return;
       }
-      var audio = slideItem.querySelector('.slideshow-audio');
-      var playBtn = slideItem.querySelector('.slideshow-vo-play');
+      var audio = slideItem.querySelector('.lmslabsslideshow-audio');
+      var playBtn = slideItem.querySelector('.lmslabsslideshow-vo-play');
       if (audio && playBtn) {
-        document.querySelectorAll('.slideshow-audio').forEach(function(a) {
+        document.querySelectorAll('.lmslabsslideshow-audio').forEach(function(a) {
           if (a !== audio) {
             a.pause(); a.currentTime = 0;
           }
@@ -1002,12 +1002,12 @@
 
     document.addEventListener('visibilitychange', function() {
       if (document.hidden) {
-        document.querySelectorAll('.slideshow-audio').forEach(function(a) {
+        document.querySelectorAll('.lmslabsslideshow-audio').forEach(function(a) {
           if (!a.paused) {
             a.pause();
             var si = a.closest('.carousel-item');
             if (si) {
-              var pb = si.querySelector('.slideshow-vo-play');
+              var pb = si.querySelector('.lmslabsslideshow-vo-play');
               if (pb) {
                 pb.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">' +
                   '<path d="M8 5v14l11-7z"/></svg>';

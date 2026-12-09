@@ -18,7 +18,7 @@
  * Slideshow v1.6.26 - Main view page
  * Supports image slides, video slides (YouTube / direct URL) and poster image slides.
  *
- * @package     mod_slideshow
+ * @package     mod_lmslabsslideshow
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -29,64 +29,64 @@ require_once('lib.php');
 
 $id = required_param('id', PARAM_INT);
 
-if (!$cm = get_coursemodule_from_id('slideshow', $id)) {
-    throw new moodle_exception('invalidcoursemodule', 'slideshow');
+if (!$cm = get_coursemodule_from_id('lmslabsslideshow', $id)) {
+    throw new moodle_exception('invalidcoursemodule', 'lmslabsslideshow');
 }
 
 if (!$course = $DB->get_record('course', ['id' => $cm->course])) {
     throw new moodle_exception('invalidcourse', 'core');
 }
 
-$slideshow = $DB->get_record('slideshow', ['id' => $cm->instance]);
-if (!$slideshow) {
-    throw new moodle_exception('moduleinstancemissing', 'slideshow');
+$lmslabsslideshow = $DB->get_record('lmslabsslideshow', ['id' => $cm->instance]);
+if (!$lmslabsslideshow) {
+    throw new moodle_exception('moduleinstancemissing', 'lmslabsslideshow');
 }
 
 require_login($course, true, $cm);
 $context = context_module::instance($cm->id);
-require_capability('mod/slideshow:view', $context);
+require_capability('mod/lmslabsslideshow:view', $context);
 
-$event = \mod_slideshow\event\course_module_viewed::create([
-    'objectid' => $slideshow->id,
+$event = \mod_lmslabsslideshow\event\course_module_viewed::create([
+    'objectid' => $lmslabsslideshow->id,
     'context' => $context,
 ]);
 $event->add_record_snapshot('course', $course);
-$event->add_record_snapshot('slideshow', $slideshow);
+$event->add_record_snapshot('lmslabsslideshow', $lmslabsslideshow);
 $event->trigger();
 
 $completion = new completion_info($course);
 $completion->set_module_viewed($cm);
 
 $viewedcount = 0;
-if ($completiondata = $DB->get_record('slideshow_completion', ['instanceid' => $slideshow->id, 'userid' => $USER->id])) {
+if ($completiondata = $DB->get_record('lmslabsslideshow_completion', ['instanceid' => $lmslabsslideshow->id, 'userid' => $USER->id])) {
     $viewedcount = (int)$completiondata->viewed;
 }
 
-$completionenabled = ($cm->completion == COMPLETION_TRACKING_AUTOMATIC && $slideshow->completionallslides);
+$completionenabled = ($cm->completion == COMPLETION_TRACKING_AUTOMATIC && $lmslabsslideshow->completionallslides);
 
 $fs = get_file_storage();
 
 // Image files.
 $imagefiles = $fs->get_area_files(
     $context->id,
-    'mod_slideshow',
+    'mod_lmslabsslideshow',
     'slideimages',
-    $slideshow->id,
+    $lmslabsslideshow->id,
     'sortorder, id',
     false
 );
 
 // Voiceovers.
 $voiceovers = [];
-if (!empty($slideshow->enablevoiceover)) {
-    $vorecords = $DB->get_records('slideshow_voiceovers', ['slideshowid' => $slideshow->id]);
+if (!empty($lmslabsslideshow->enablevoiceover)) {
+    $vorecords = $DB->get_records('lmslabsslideshow_voiceovers', ['lmslabsslideshowid' => $lmslabsslideshow->id]);
     foreach ($vorecords as $vor) {
         $voiceovers[$vor->filename] = $vor;
     }
 }
 
 // EXTRA SLIDES (video + poster).
-$extraslidesdb = $DB->get_records('slideshow_extra_slides', ['slideshowid' => $slideshow->id], 'sortorder, id');
+$extraslidesdb = $DB->get_records('lmslabsslideshow_extra_slides', ['lmslabsslideshowid' => $lmslabsslideshow->id], 'sortorder, id');
 
 // MERGE ALL SLIDES into one list sorted by sortorder.
 $allslidesraw = [];
@@ -142,9 +142,9 @@ foreach ($allslidesraw as $slideraw) {
             'isvideoyt'       => false,
             'isvideodirect'   => false,
             'videohaswatchreq' => false,
-            'showvoiceover'   => !empty($slideshow->enablevoiceover),
+            'showvoiceover'   => !empty($lmslabsslideshow->enablevoiceover),
             'imageurl'        => $url->out(false),
-            'alttext'         => get_string('slideimage_alt', 'slideshow') . ' - ' . $fname,
+            'alttext'         => get_string('slideimage_alt', 'lmslabsslideshow') . ' - ' . $fname,
             'active'          => ($slideindex === 0),
             'index'           => $slideindex,
             'displayindex'    => $slideindex + 1,
@@ -165,20 +165,20 @@ foreach ($allslidesraw as $slideraw) {
             'videotitle'      => '',
         ];
 
-        if (!empty($slideshow->enablevoiceover) && isset($voiceovers[$fname])) {
+        if (!empty($lmslabsslideshow->enablevoiceover) && isset($voiceovers[$fname])) {
             $vo = $voiceovers[$fname];
             $slidedata->vostatus  = $vo->status;
             $slidedata->votext    = !empty($vo->customtext) ? $vo->customtext : ($vo->ocrtext ?? '');
             $slidedata->vodisabled = !empty($vo->voiceover_disabled);
 
             if (!$slidedata->vodisabled && $vo->status === 'ready') {
-                $audiofile = $fs->get_file($context->id, 'mod_slideshow', 'slidevoiceovers', $slideshow->id, '/', $fname . '.ogg');
+                $audiofile = $fs->get_file($context->id, 'mod_lmslabsslideshow', 'slidevoiceovers', $lmslabsslideshow->id, '/', $fname . '.ogg');
                 if ($audiofile) {
                     $audiourl = \moodle_url::make_pluginfile_url(
                         $context->id,
-                        'mod_slideshow',
+                        'mod_lmslabsslideshow',
                         'slidevoiceovers',
-                        $slideshow->id,
+                        $lmslabsslideshow->id,
                         '/',
                         $fname . '.ogg'
                     );
@@ -208,39 +208,39 @@ foreach ($allslidesraw as $slideraw) {
         $mimetype   = 'video/mp4';
 
         if ($isyt) {
-            $embedurl = slideshow_youtube_embed_url($extra->videourl ?? '');
+            $embedurl = lmslabsslideshow_youtube_embed_url($extra->videourl ?? '');
         } else if ($isupload) {
             // Uploaded file stored in slidevideofiles filearea.
             $vfile = null;
             if (!empty($extra->imagefilename)) {
-                $vfile = $fs->get_file($context->id, 'mod_slideshow', 'slidevideofiles', $extra->id, '/', $extra->imagefilename);
+                $vfile = $fs->get_file($context->id, 'mod_lmslabsslideshow', 'slidevideofiles', $extra->id, '/', $extra->imagefilename);
             }
             if ($vfile) {
                 $vurlobj  = \moodle_url::make_pluginfile_url(
                     $context->id,
-                    'mod_slideshow',
+                    'mod_lmslabsslideshow',
                     'slidevideofiles',
                     $extra->id,
                     '/',
                     $vfile->get_filename(),
                 );
                 $directurl = $vurlobj->out(false);
-                $mimetype  = slideshow_video_mime_type($vfile->get_filename());
+                $mimetype  = lmslabsslideshow_video_mime_type($vfile->get_filename());
             }
         } else {
             // Direct external URL.
             $directurl = $extra->videourl ?? '';
             // Guess mime from URL path.
-            $mimetype = slideshow_video_mime_type($extra->videourl ?? '');
+            $mimetype = lmslabsslideshow_video_mime_type($extra->videourl ?? '');
         }
 
         // Watch prompt text.
         if ($videominwatch === 0) {
             $watchprompt = '';
         } else if ($videominwatch === -1) {
-            $watchprompt = get_string('video_watchprompt_full', 'slideshow');
+            $watchprompt = get_string('video_watchprompt_full', 'lmslabsslideshow');
         } else {
-            $watchprompt = get_string('video_watchprompt_seconds', 'slideshow', $videominwatch);
+            $watchprompt = get_string('video_watchprompt_seconds', 'lmslabsslideshow', $videominwatch);
         }
 
         $slidedata = (object)[
@@ -283,11 +283,11 @@ foreach ($allslidesraw as $slideraw) {
     if ($extra->slidetype === 'poster') {
         $posterurl = '';
         if (!empty($extra->imagefilename)) {
-            $posterfile = $fs->get_file($context->id, 'mod_slideshow', 'slideposterimages', $extra->id, '/', $extra->imagefilename);
+            $posterfile = $fs->get_file($context->id, 'mod_lmslabsslideshow', 'slideposterimages', $extra->id, '/', $extra->imagefilename);
             if ($posterfile) {
                 $purlobj   = \moodle_url::make_pluginfile_url(
                     $context->id,
-                    'mod_slideshow',
+                    'mod_lmslabsslideshow',
                     'slideposterimages',
                     $extra->id,
                     '/',
@@ -337,14 +337,14 @@ foreach ($allslidesraw as $slideraw) {
 
 // Single-slide completion shortcut.
 if (count($slides) == 1 && !$viewedcount && $completionenabled) {
-    $params = ['instanceid' => $slideshow->id, 'userid' => $USER->id];
-    $completionrecord = $DB->get_record('slideshow_completion', $params);
+    $params = ['instanceid' => $lmslabsslideshow->id, 'userid' => $USER->id];
+    $completionrecord = $DB->get_record('lmslabsslideshow_completion', $params);
 
     if ($completionrecord) {
         $completionrecord->viewed      = 1;
         $completionrecord->completion  = 1;
         $completionrecord->timemodified = time();
-        $DB->update_record('slideshow_completion', $completionrecord);
+        $DB->update_record('lmslabsslideshow_completion', $completionrecord);
     } else {
         $record             = (object)$params;
         $record->viewed     = 1;
@@ -352,7 +352,7 @@ if (count($slides) == 1 && !$viewedcount && $completionenabled) {
         $record->slidecount = 1;
         $record->timecreated  = time();
         $record->timemodified = time();
-        $DB->insert_record('slideshow_completion', $record);
+        $DB->insert_record('lmslabsslideshow_completion', $record);
     }
 
     if ($completion->is_enabled() && $completion->is_enabled($cm)) {
@@ -361,7 +361,7 @@ if (count($slides) == 1 && !$viewedcount && $completionenabled) {
 }
 
 // Aspect ratio.
-$slideratio    = !empty($slideshow->slideratio) ? $slideshow->slideratio : '16:9';
+$slideratio    = !empty($lmslabsslideshow->slideratio) ? $lmslabsslideshow->slideratio : '16:9';
 $allowedratios = ['16:9', '16:10', '4:3', '3:2', '1:1', '2:1', '21:9'];
 if (!in_array($slideratio, $allowedratios)) {
     $slideratio = '16:9';
@@ -376,10 +376,10 @@ if ($ratiow <= 0 || $ratioh <= 0) {
 $aspectvalue = $ratiow . ' / ' . $ratioh;
 
 // Voiceover status.
-$canmanage = has_capability('mod/slideshow:manage', $context);
+$canmanage = has_capability('mod/lmslabsslideshow:manage', $context);
 
 $voiceoverreadycount = 0;
-if (!empty($slideshow->enablevoiceover)) {
+if (!empty($lmslabsslideshow->enablevoiceover)) {
     foreach ($voiceovers as $vo) {
         if ($vo->status === 'ready') {
             $voiceoverreadycount++;
@@ -394,33 +394,32 @@ $templatecontext = [
     'imageslidecount'     => $imageslidecount,
     'displaynav'          => count($slides) > 1,
     'str'                 => [
-        'previous' => get_string('previous', 'slideshow'),
-        'next'     => get_string('next', 'slideshow'),
-        'noimages' => get_string('noimages', 'slideshow'),
+        'previous' => get_string('previous', 'lmslabsslideshow'),
+        'next'     => get_string('next', 'lmslabsslideshow'),
+        'noimages' => get_string('noimages', 'lmslabsslideshow'),
     ],
     'completionstatus'    => $completionenabled,
-    'containerheight'     => $slideshow->containerheight ?: 0,
+    'containerheight'     => $lmslabsslideshow->containerheight ?: 0,
     'slideratio'          => $slideratio,
     'aspectvalue'         => $aspectvalue,
-    'enablevoiceover'     => !empty($slideshow->enablevoiceover),
-    'requirevoiceover'    => !empty($slideshow->requirevoiceover),
+    'enablevoiceover'     => !empty($lmslabsslideshow->enablevoiceover),
+    'requirevoiceover'    => !empty($lmslabsslideshow->requirevoiceover),
     'canmanage'           => $canmanage,
     'cmid'                => $cm->id,
-    'voiceoverstatus'     => $slideshow->voiceoverstatus ?? 'none',
+    'voiceoverstatus'     => $lmslabsslideshow->voiceoverstatus ?? 'none',
     'voiceoverreadycount' => $voiceoverreadycount,
-    'voiceoverhasready'   => ($slideshow->voiceoverstatus ?? 'none') === 'ready',
+    'voiceoverhasready'   => ($lmslabsslideshow->voiceoverstatus ?? 'none') === 'ready',
     // Bring your own AI: narration runs on the site's own AI, so no credits are charged.
-    'ownvoice'            => \mod_slideshow\byok::uses_voice(),
-    'ownvoicetext'        => get_string('byokownvoice', 'slideshow'),
+    'ownvoice'            => \mod_lmslabsslideshow\byok::uses_voice(),
+    'ownvoicetext'        => get_string('byokownvoice', 'lmslabsslideshow'),
 ];
 
-$PAGE->set_url('/mod/slideshow/view.php', ['id' => $cm->id]);
-$PAGE->set_title(format_string($slideshow->name));
+$PAGE->set_url('/mod/lmslabsslideshow/view.php', ['id' => $cm->id]);
+$PAGE->set_title(format_string($lmslabsslideshow->name));
 $PAGE->set_heading(format_string($course->fullname));
 
-$PAGE->requires->css('/mod/slideshow/styles.css');
 
-$PAGE->requires->js_call_amd('mod_slideshow/completion', 'init', [
+$PAGE->requires->js_call_amd('mod_lmslabsslideshow/completion', 'init', [
     'cmid'          => $cm->id,
     'slideinstance' => $cm->instance,
     'initialviewed' => $viewedcount,
@@ -429,9 +428,9 @@ $PAGE->requires->js_call_amd('mod_slideshow/completion', 'init', [
 echo $OUTPUT->header();
 
 if (empty($slides)) {
-    echo $OUTPUT->notification(get_string('noimages', 'slideshow'));
+    echo $OUTPUT->notification(get_string('noimages', 'lmslabsslideshow'));
 } else {
-    echo $OUTPUT->render_from_template('mod_slideshow/slideshow', $templatecontext);
+    echo $OUTPUT->render_from_template('mod_lmslabsslideshow/lmslabsslideshow', $templatecontext);
 }
 
 echo $OUTPUT->footer();

@@ -20,7 +20,7 @@ defined('MOODLE_INTERNAL') || die();
  * Slideshow v1.6.26 - Activity settings form
  * Adds Video slide and Poster image slide management (AJAX-based, position-selectable).
  *
- * @package     mod_slideshow
+ * @package     mod_lmslabsslideshow
  * @copyright   2025 National Corporate Training Pty Ltd
  * @author      LMSACE
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -29,9 +29,9 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/course/moodleform_mod.php');
 
 /**
- * Settings form for the slideshow activity.
+ * Settings form for the lmslabsslideshow activity.
  */
-class mod_slideshow_mod_form extends moodleform_mod {
+class mod_lmslabsslideshow_mod_form extends moodleform_mod {
     /**
      * Defines the form fields.
      *
@@ -55,7 +55,7 @@ class mod_slideshow_mod_form extends moodleform_mod {
         $this->standard_intro_elements();
 
         // Images / PPTX import.
-        $mform->addElement('header', 'contentheader', get_string('images', 'slideshow'));
+        $mform->addElement('header', 'contentheader', get_string('images', 'lmslabsslideshow'));
 
         $siteid    = '';
         $apikey    = '';
@@ -64,10 +64,10 @@ class mod_slideshow_mod_form extends moodleform_mod {
             $apikey = get_config('local_aiconfig', 'apikey') ?: '';
         }
         if (empty($siteid)) {
-            $siteid = get_config('mod_slideshow', 'siteid') ?: '';
+            $siteid = get_config('mod_lmslabsslideshow', 'siteid') ?: '';
         }
         if (empty($apikey)) {
-            $apikey = get_config('mod_slideshow', 'apikey') ?: '';
+            $apikey = get_config('mod_lmslabsslideshow', 'apikey') ?: '';
         }
         $serverurl = rtrim(get_config('local_aiconfig', 'serverurl') ?: 'https://lms-labs.com', '/');
 
@@ -78,43 +78,43 @@ class mod_slideshow_mod_form extends moodleform_mod {
             $pptxcmid = (int)$this->_cm->id;
         }
 
-        $pptxhtml = '<div id="slideshow-pptx-import" class="slideshow-pptx-import" '
+        $pptxhtml = '<div id="lmslabsslideshow-pptx-import" class="lmslabsslideshow-pptx-import" '
             . 'data-siteid="' . s($siteid) . '" '
             . 'data-apikey="' . s($apikey) . '" '
             . 'data-serverurl="' . s($serverurl) . '" '
             . 'data-cmid="' . $pptxcmid . '">'
-            . '<div class="slideshow-pptx-dropzone" id="slideshow-pptx-dropzone">'
-            . '<div class="slideshow-pptx-dropzone-inner">'
+            . '<div class="lmslabsslideshow-pptx-dropzone" id="lmslabsslideshow-pptx-dropzone">'
+            . '<div class="lmslabsslideshow-pptx-dropzone-inner">'
             . '<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" '
             . 'stroke-linecap="round" stroke-linejoin="round">'
             . '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>'
             . '<polyline points="14 2 14 8 20 8"/>'
             . '<path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>'
             . '</svg>'
-            . '<p class="slideshow-pptx-dropzone-text">' . get_string('importpptxdrag', 'slideshow') . '</p>'
-            . '<p class="slideshow-pptx-dropzone-formats">' . get_string('importpptxformats', 'slideshow') . '</p>'
-            . '<p class="slideshow-pptx-dropzone-sizelimit">' . get_string('importpptxsizelimit', 'slideshow') . '</p>'
-            . '<p class="slideshow-pptx-dropzone-compress">' . get_string('importpptxcompress', 'slideshow') . '</p>'
-            . '<input type="file" id="slideshow-pptx-file-input" accept=".pptx,.ppt,.png,.jpg,.jpeg,.gif,.webp,.svg" '
+            . '<p class="lmslabsslideshow-pptx-dropzone-text">' . get_string('importpptxdrag', 'lmslabsslideshow') . '</p>'
+            . '<p class="lmslabsslideshow-pptx-dropzone-formats">' . get_string('importpptxformats', 'lmslabsslideshow') . '</p>'
+            . '<p class="lmslabsslideshow-pptx-dropzone-sizelimit">' . get_string('importpptxsizelimit', 'lmslabsslideshow') . '</p>'
+            . '<p class="lmslabsslideshow-pptx-dropzone-compress">' . get_string('importpptxcompress', 'lmslabsslideshow') . '</p>'
+            . '<input type="file" id="lmslabsslideshow-pptx-file-input" accept=".pptx,.ppt,.png,.jpg,.jpeg,.gif,.webp,.svg" '
             . 'multiple style="display:none">'
             . '</div>'
             . '</div>'
-            . '<div class="slideshow-pptx-progress" id="slideshow-pptx-progress" style="display:none">'
-            . '<div class="slideshow-pptx-progress-bar-bg">'
-            . '<div class="slideshow-pptx-progress-bar" id="slideshow-pptx-progress-bar"></div>'
+            . '<div class="lmslabsslideshow-pptx-progress" id="lmslabsslideshow-pptx-progress" style="display:none">'
+            . '<div class="lmslabsslideshow-pptx-progress-bar-bg">'
+            . '<div class="lmslabsslideshow-pptx-progress-bar" id="lmslabsslideshow-pptx-progress-bar"></div>'
             . '</div>'
-            . '<span class="slideshow-pptx-progress-text" id="slideshow-pptx-progress-text"></span>'
+            . '<span class="lmslabsslideshow-pptx-progress-text" id="lmslabsslideshow-pptx-progress-text"></span>'
             . '</div>'
-            . '<div class="slideshow-pptx-result" id="slideshow-pptx-result" style="display:none"></div>'
+            . '<div class="lmslabsslideshow-pptx-result" id="lmslabsslideshow-pptx-result" style="display:none"></div>'
             . '</div>';
 
-        $mform->addElement('static', 'pptximport', get_string('importpptx', 'slideshow'), $pptxhtml);
-        $mform->addHelpButton('pptximport', 'importpptx', 'slideshow');
+        $mform->addElement('static', 'pptximport', get_string('importpptx', 'lmslabsslideshow'), $pptxhtml);
+        $mform->addHelpButton('pptximport', 'importpptx', 'lmslabsslideshow');
 
         $mform->addElement(
             'filemanager',
             'slideimages',
-            get_string('images', 'slideshow'),
+            get_string('images', 'lmslabsslideshow'),
             null,
             [
                 'subdirs' => 0,
@@ -124,14 +124,14 @@ class mod_slideshow_mod_form extends moodleform_mod {
                 'preservetimestamps' => true,
             ]
         );
-        $mform->addHelpButton('slideimages', 'images', 'slideshow');
+        $mform->addHelpButton('slideimages', 'images', 'lmslabsslideshow');
         $mform->addRule('slideimages', get_string('required'), 'required', null, 'client');
 
         // Slide reorder sorter.
         $mform->addElement(
             'header',
             'reorderheader',
-            get_string('reorderslides', 'slideshow', $this->current->name ?? '')
+            get_string('reorderslides', 'lmslabsslideshow', $this->current->name ?? '')
         );
 
         $mform->addElement('hidden', 'orderjson', '');
@@ -142,12 +142,12 @@ class mod_slideshow_mod_form extends moodleform_mod {
         $totalslidecount = 0; // Used below for position dropdown.
 
         if (empty($this->current->id)) {
-            $mform->addElement('static', 'reorderhint', '', get_string('noimages', 'slideshow'));
+            $mform->addElement('static', 'reorderhint', '', get_string('noimages', 'lmslabsslideshow'));
         } else {
             $fs = get_file_storage();
             $files = $fs->get_area_files(
                 $this->context->id,
-                'mod_slideshow',
+                'mod_lmslabsslideshow',
                 'slideimages',
                 $this->current->id,
                 'sortorder, id',
@@ -156,8 +156,8 @@ class mod_slideshow_mod_form extends moodleform_mod {
 
             // Get extra slides (video + poster) for merged sorter.
             $extraslidesform = array_values($DB->get_records(
-                'slideshow_extra_slides',
-                ['slideshowid' => $this->current->id],
+                'lmslabsslideshow_extra_slides',
+                ['lmslabsslideshowid' => $this->current->id],
                 'sortorder, id'
             ));
 
@@ -178,20 +178,20 @@ class mod_slideshow_mod_form extends moodleform_mod {
             $totalslidecount = count($allitems);
 
             if (empty($files) && empty($extraslidesform)) {
-                $mform->addElement('static', 'reorderhint', '', get_string('noimages', 'slideshow'));
+                $mform->addElement('static', 'reorderhint', '', get_string('noimages', 'lmslabsslideshow'));
             } else {
-                $html = html_writer::start_div('slideshow-sorter-wrapper');
+                $html = html_writer::start_div('lmslabsslideshow-sorter-wrapper');
                 $html .= html_writer::tag(
                     'p',
-                    get_string('dragreorderhelp', 'slideshow'),
-                    ['class' => 'slideshow-sorter-help']
+                    get_string('dragreorderhelp', 'lmslabsslideshow'),
+                    ['class' => 'lmslabsslideshow-sorter-help']
                 );
 
-                $cm = get_coursemodule_from_instance('slideshow', $this->current->id);
+                $cm = get_coursemodule_from_instance('lmslabsslideshow', $this->current->id);
 
                 $html .= html_writer::start_tag('ul', [
-                    'id'         => 'slideshow-sorter',
-                    'class'      => 'slideshow-sorter',
+                    'id'         => 'lmslabsslideshow-sorter',
+                    'class'      => 'lmslabsslideshow-sorter',
                     'data-input' => 'id_orderjson',
                     'data-cmid'  => $cm->id,
                 ]);
@@ -202,7 +202,7 @@ class mod_slideshow_mod_form extends moodleform_mod {
                         $filename = $file->get_filename();
                         $imgurl   = moodle_url::make_pluginfile_url(
                             $this->context->id,
-                            'mod_slideshow',
+                            'mod_lmslabsslideshow',
                             'slideimages',
                             $this->current->id,
                             '/',
@@ -231,14 +231,14 @@ class mod_slideshow_mod_form extends moodleform_mod {
                             html_writer::tag('button', '&#10514;', [
                                 'type' => 'button',
                                 'class' => 'ss-move ss-top',
-                                'title' => get_string('movetotop', 'slideshow'),
+                                'title' => get_string('movetotop', 'lmslabsslideshow'),
                             ]) .
                             html_writer::tag('button', '&#10515;', [
                                 'type' => 'button',
                                 'class' => 'ss-move ss-bottom',
-                                'title' => get_string('movetobottom', 'slideshow'),
+                                'title' => get_string('movetobottom', 'lmslabsslideshow'),
                             ]),
-                            'slideshow-sorter-controls'
+                            'lmslabsslideshow-sorter-controls'
                         );
 
                         $handle = html_writer::tag('span', '', [
@@ -250,13 +250,13 @@ class mod_slideshow_mod_form extends moodleform_mod {
                         $inner = html_writer::div(
                             $handle .
                             $thumb .
-                            html_writer::tag('span', s($filename), ['class' => 'slideshow-sorter-name']) .
+                            html_writer::tag('span', s($filename), ['class' => 'lmslabsslideshow-sorter-name']) .
                             $controls,
-                            'slideshow-sorter-item-inner'
+                            'lmslabsslideshow-sorter-item-inner'
                         );
 
                         $html .= html_writer::tag('li', $inner, [
-                            'class'       => 'slideshow-sorter-item',
+                            'class'       => 'lmslabsslideshow-sorter-item',
                             'data-key'    => $file->get_pathnamehash(),
                             'data-filename' => $filename,
                             'aria-grabbed'  => 'false',
@@ -327,15 +327,15 @@ class mod_slideshow_mod_form extends moodleform_mod {
                             html_writer::tag('button', '&#10514;', [
                                 'type' => 'button',
                                 'class' => 'ss-move ss-top',
-                                'title' => get_string('movetotop', 'slideshow'),
+                                'title' => get_string('movetotop', 'lmslabsslideshow'),
                             ]) .
                             html_writer::tag('button', '&#10515;', [
                                 'type' => 'button',
                                 'class' => 'ss-move ss-bottom',
-                                'title' => get_string('movetobottom', 'slideshow'),
+                                'title' => get_string('movetobottom', 'lmslabsslideshow'),
                             ]) .
                             '&nbsp;' . $editbtn . '&nbsp;' . $deletebtn,
-                            'slideshow-sorter-controls'
+                            'lmslabsslideshow-sorter-controls'
                         );
 
                         $handle = html_writer::tag('span', '', [
@@ -347,13 +347,13 @@ class mod_slideshow_mod_form extends moodleform_mod {
                         $inner = html_writer::div(
                             $handle .
                             $typebadge .
-                            html_writer::tag('span', s($labeltext), ['class' => 'slideshow-sorter-name ss-extra-name']) .
+                            html_writer::tag('span', s($labeltext), ['class' => 'lmslabsslideshow-sorter-name ss-extra-name']) .
                             $controls,
-                            'slideshow-sorter-item-inner slideshow-sorter-extra-inner'
+                            'lmslabsslideshow-sorter-item-inner lmslabsslideshow-sorter-extra-inner'
                         );
 
                         $html .= html_writer::tag('li', $inner, [
-                            'class'         => 'slideshow-sorter-item ss-extra-sorter-item ss-extra-' . s($extra->slidetype),
+                            'class'         => 'lmslabsslideshow-sorter-item ss-extra-sorter-item ss-extra-' . s($extra->slidetype),
                             'data-key'      => 'extra_' . $extraid,
                             'data-filename' => 'extra_' . $extraid,
                             'aria-grabbed'  => 'false',
@@ -368,30 +368,30 @@ class mod_slideshow_mod_form extends moodleform_mod {
             }
         }
 
-        $PAGE->requires->js_call_amd('mod_slideshow/sorter', 'init');
-        $PAGE->requires->js_call_amd('mod_slideshow/pptximport', 'init');
+        $PAGE->requires->js_call_amd('mod_lmslabsslideshow/sorter', 'init');
+        $PAGE->requires->js_call_amd('mod_lmslabsslideshow/pptximport', 'init');
 
         // Video & poster slides manager.
-        $mform->addElement('header', 'extraslideheader', get_string('extraslideheader', 'slideshow'));
+        $mform->addElement('header', 'extraslideheader', get_string('extraslideheader', 'lmslabsslideshow'));
 
         if (empty($this->current->id)) {
             $mform->addElement(
                 'static',
                 'extraslidehintnew',
                 '',
-                '<div class="alert alert-info mb-0">' . get_string('extraslide_savenewfirst', 'slideshow') . '</div>'
+                '<div class="alert alert-info mb-0">' . get_string('extraslide_savenewfirst', 'lmslabsslideshow') . '</div>'
             );
         } else {
-            $cm = get_coursemodule_from_instance('slideshow', $this->current->id);
+            $cm = get_coursemodule_from_instance('lmslabsslideshow', $this->current->id);
             $ajaxurl = (new moodle_url('/lib/ajax/service.php', ['sesskey' => sesskey()]))->out(false);
 
             // Build position dropdown options.
-            $positionopts = '<option value="-1">' . htmlspecialchars(get_string('extraslide_position_end', 'slideshow')) .
+            $positionopts = '<option value="-1">' . htmlspecialchars(get_string('extraslide_position_end', 'lmslabsslideshow')) .
                 '</option>' .
-                '<option value="0">' . htmlspecialchars(get_string('extraslide_position_beginning', 'slideshow')) . '</option>';
+                '<option value="0">' . htmlspecialchars(get_string('extraslide_position_beginning', 'lmslabsslideshow')) . '</option>';
             for ($pos = 1; $pos <= $totalslidecount; $pos++) {
                 $positionopts .= '<option value="' . $pos . '">' .
-                    htmlspecialchars(get_string('extraslide_position_after', 'slideshow', $pos)) . '</option>';
+                    htmlspecialchars(get_string('extraslide_position_after', 'lmslabsslideshow', $pos)) . '</option>';
             }
 
             $extrahtml = '<div class="ss-extra-manager" id="ss-extra-manager">'
@@ -402,21 +402,21 @@ class mod_slideshow_mod_form extends moodleform_mod {
             . '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
             . 'style="margin-right:5px"><polygon points="23 7 16 12 23 17 23 7"/>'
             . '<rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>'
-            . htmlspecialchars(get_string('extraslide_addvideo', 'slideshow')) . '</button>&nbsp;'
+            . htmlspecialchars(get_string('extraslide_addvideo', 'lmslabsslideshow')) . '</button>&nbsp;'
             . '<button type="button" class="btn btn-outline-secondary" onclick="ssShowPanel(\'poster\')">'
             . '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
             . 'style="margin-right:5px"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>'
             . '<circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
-            . htmlspecialchars(get_string('extraslide_addposter', 'slideshow')) . '</button>'
+            . htmlspecialchars(get_string('extraslide_addposter', 'lmslabsslideshow')) . '</button>'
             . '</div>'
 
             // Add Video panel.
             . '<div class="ss-add-panel" id="ss-add-video-panel" style="display:none">'
-            . '<h5 class="ss-panel-title">' . htmlspecialchars(get_string('extraslide_addvideo', 'slideshow')) . '</h5>'
+            . '<h5 class="ss-panel-title">' . htmlspecialchars(get_string('extraslide_addvideo', 'lmslabsslideshow')) . '</h5>'
             . '<div class="ss-form-row"><label class="ss-form-label">Video Source</label>'
             . '<select class="form-select" id="ss-video-source" onchange="ssUpdateVideoSourceUI()">'
-            . '<option value="youtube">' . htmlspecialchars(get_string('extraslide_source_youtube', 'slideshow')) . '</option>'
-            . '<option value="url">' . htmlspecialchars(get_string('extraslide_source_url', 'slideshow')) . '</option>'
+            . '<option value="youtube">' . htmlspecialchars(get_string('extraslide_source_youtube', 'lmslabsslideshow')) . '</option>'
+            . '<option value="url">' . htmlspecialchars(get_string('extraslide_source_url', 'lmslabsslideshow')) . '</option>'
             . '</select></div>'
             . '<div class="ss-form-row"><label class="ss-form-label" id="ss-video-url-label">YouTube URL</label>'
             . '<input type="text" class="form-control" id="ss-video-url" placeholder="https://youtube.com/watch?v=..."></div>'
@@ -446,7 +446,7 @@ class mod_slideshow_mod_form extends moodleform_mod {
 
             // Add Poster panel.
             . '<div class="ss-add-panel" id="ss-add-poster-panel" style="display:none">'
-            . '<h5 class="ss-panel-title">' . htmlspecialchars(get_string('extraslide_addposter', 'slideshow')) . '</h5>'
+            . '<h5 class="ss-panel-title">' . htmlspecialchars(get_string('extraslide_addposter', 'lmslabsslideshow')) . '</h5>'
             . '<div class="ss-form-row"><label class="ss-form-label">Image File <small class="text-muted">'
             . '(PNG/JPG/WebP, max 10MB)</small></label>'
             . '<input type="file" class="form-control" id="ss-poster-file" '
@@ -474,7 +474,7 @@ class mod_slideshow_mod_form extends moodleform_mod {
             . 'window.ssDeleteExtraSlide=function (extraId,cmid){'
             . 'if(!confirm("Delete this slide? This cannot be undone."))return;'
             . 'fetch(ssAjaxUrl,{method:"POST",headers:{"Content-Type":"application/json"},'
-            . 'body:JSON.stringify([{index:0,methodname:"mod_slideshow_delete_extra_slide",args:{cmid:cmid,id:extraId}}])})'
+            . 'body:JSON.stringify([{index:0,methodname:"mod_lmslabsslideshow_delete_extra_slide",args:{cmid:cmid,id:extraId}}])})'
             . '.then(function (r){return r.json();}).then(function (d){'
             . 'var res=d[0];if(res.error)throw new Error(res.error.message||"Error");'
             . 'if(res.data&&res.data.success)window.location.reload();'
@@ -549,7 +549,7 @@ class mod_slideshow_mod_form extends moodleform_mod {
             . 'var pos=parseInt(document.getElementById("ss-video-position").value,10);'
             . 'if(!url){ssSetStatus("video","Please enter a URL.",true);return;}'
             . 'var btn=document.getElementById("ss-add-video-btn");if(btn)btn.disabled=true;'
-            . 'ssCallAjax("mod_slideshow_save_extra_slide",{'
+            . 'ssCallAjax("mod_lmslabsslideshow_save_extra_slide",{'
             . 'cmid:ssCmid,id:ssEditingId,slidetype:"video",title:title,videosource:src,videourl:url,'
             . 'videominwatch:mw,position:pos,imagebase64:"",imagefilename:""})'
             . '.then(function (d){if(d.success){ssSetStatus("video",(ssEditingId?"Saved":"Added")+"! Reloading...",false);'
@@ -562,7 +562,7 @@ class mod_slideshow_mod_form extends moodleform_mod {
             . 'var pos2=parseInt(document.getElementById("ss-poster-position").value,10);'
             . 'var btn2=document.getElementById("ss-add-poster-btn");if(btn2)btn2.disabled=true;'
             . 'if(ssEditingId&&!file){'
-            . 'ssCallAjax("mod_slideshow_save_extra_slide",{'
+            . 'ssCallAjax("mod_lmslabsslideshow_save_extra_slide",{'
             . 'cmid:ssCmid,id:ssEditingId,slidetype:"poster",title:title2,videosource:"",videourl:"",'
             . 'videominwatch:0,position:pos2,imagebase64:"",imagefilename:""})'
             . '.then(function (d){if(d.success){ssSetStatus("poster","Saved! Reloading...",false);'
@@ -575,7 +575,7 @@ class mod_slideshow_mod_form extends moodleform_mod {
             . 'if(btn2)btn2.disabled=false;return;}'
             . 'var rdr=new FileReader();rdr.onload=function (e){'
             . 'var b64=e.target.result.split(",")[1];'
-            . 'ssCallAjax("mod_slideshow_save_extra_slide",{'
+            . 'ssCallAjax("mod_lmslabsslideshow_save_extra_slide",{'
             . 'cmid:ssCmid,id:ssEditingId,slidetype:"poster",title:title2,videosource:"",videourl:"",'
             . 'videominwatch:0,position:pos2,imagebase64:b64,imagefilename:file.name})'
             . '.then(function (d){if(d.success){ssSetStatus("poster",(ssEditingId?"Saved":"Added")+"! Reloading...",false);'
@@ -591,10 +591,10 @@ class mod_slideshow_mod_form extends moodleform_mod {
         }
 
         // Voiceover settings.
-        $mform->addElement('header', 'voiceoverheading', get_string('voiceoverheading', 'slideshow'));
+        $mform->addElement('header', 'voiceoverheading', get_string('voiceoverheading', 'lmslabsslideshow'));
 
-        $mform->addElement('selectyesno', 'enablevoiceover', get_string('enablevoiceover', 'slideshow'));
-        $mform->addHelpButton('enablevoiceover', 'enablevoiceover', 'slideshow');
+        $mform->addElement('selectyesno', 'enablevoiceover', get_string('enablevoiceover', 'lmslabsslideshow'));
+        $mform->addHelpButton('enablevoiceover', 'enablevoiceover', 'lmslabsslideshow');
         $mform->setDefault('enablevoiceover', 0);
 
         $languages = [
@@ -652,17 +652,17 @@ class mod_slideshow_mod_form extends moodleform_mod {
             'fil-PH' => 'Filipino',
         ];
 
-        $mform->addElement('select', 'voicelanguage', get_string('voicelanguage', 'slideshow'), $languages);
-        $mform->addHelpButton('voicelanguage', 'voicelanguage', 'slideshow');
+        $mform->addElement('select', 'voicelanguage', get_string('voicelanguage', 'lmslabsslideshow'), $languages);
+        $mform->addHelpButton('voicelanguage', 'voicelanguage', 'lmslabsslideshow');
         $mform->setDefault('voicelanguage', 'en-AU');
         $mform->hideIf('voicelanguage', 'enablevoiceover', 'eq', 0);
 
         $genders = [
-            'female' => get_string('voicefemale', 'slideshow'),
-            'male'   => get_string('voicemale', 'slideshow'),
+            'female' => get_string('voicefemale', 'lmslabsslideshow'),
+            'male'   => get_string('voicemale', 'lmslabsslideshow'),
         ];
-        $mform->addElement('select', 'voicegender', get_string('voicegender', 'slideshow'), $genders);
-        $mform->addHelpButton('voicegender', 'voicegender', 'slideshow');
+        $mform->addElement('select', 'voicegender', get_string('voicegender', 'lmslabsslideshow'), $genders);
+        $mform->addHelpButton('voicegender', 'voicegender', 'lmslabsslideshow');
         $mform->setDefault('voicegender', 'female');
         $mform->hideIf('voicegender', 'enablevoiceover', 'eq', 0);
 
@@ -676,13 +676,13 @@ class mod_slideshow_mod_form extends moodleform_mod {
             'Orus'   => 'Orus (smooth, male)',
             'Puck'   => 'Puck (friendly, male)',
         ];
-        $mform->addElement('select', 'voicestyle', get_string('voicestyle', 'slideshow'), $voices);
-        $mform->addHelpButton('voicestyle', 'voicestyle', 'slideshow');
+        $mform->addElement('select', 'voicestyle', get_string('voicestyle', 'lmslabsslideshow'), $voices);
+        $mform->addHelpButton('voicestyle', 'voicestyle', 'lmslabsslideshow');
         $mform->setDefault('voicestyle', 'Aoede');
         $mform->hideIf('voicestyle', 'enablevoiceover', 'eq', 0);
 
-        $mform->addElement('selectyesno', 'requirevoiceover', get_string('requirevoiceover', 'slideshow'));
-        $mform->addHelpButton('requirevoiceover', 'requirevoiceover', 'slideshow');
+        $mform->addElement('selectyesno', 'requirevoiceover', get_string('requirevoiceover', 'lmslabsslideshow'));
+        $mform->addHelpButton('requirevoiceover', 'requirevoiceover', 'lmslabsslideshow');
         $mform->setDefault('requirevoiceover', 0);
         $mform->hideIf('requirevoiceover', 'enablevoiceover', 'eq', 0);
 
@@ -690,22 +690,22 @@ class mod_slideshow_mod_form extends moodleform_mod {
             $fs = get_file_storage();
             $slidecount = count($fs->get_area_files(
                 $this->context->id,
-                'mod_slideshow',
+                'mod_lmslabsslideshow',
                 'slideimages',
                 $this->current->id,
                 'sortorder, id',
                 false
             ));
-            $creditinfo = get_string('voiceovercreditinfo', 'slideshow', (object)[
+            $creditinfo = get_string('voiceovercreditinfo', 'lmslabsslideshow', (object)[
                 'slidecount'   => $slidecount,
-                'totalcredits' => $slidecount * \mod_slideshow\external\generate_voiceover::CREDITS_PER_VOICEOVER,
+                'totalcredits' => $slidecount * \mod_lmslabsslideshow\external\generate_voiceover::CREDITS_PER_VOICEOVER,
             ]);
         } else {
-            $creditinfo = get_string('voiceovercreditinfo_new', 'slideshow');
+            $creditinfo = get_string('voiceovercreditinfo_new', 'lmslabsslideshow');
         }
-        if (\mod_slideshow\byok::uses_voice()) {
+        if (\mod_lmslabsslideshow\byok::uses_voice()) {
             // Bring your own AI: narration runs on the site's own AI.
-            $creditinfo = get_string('byokformnote', 'slideshow');
+            $creditinfo = get_string('byokformnote', 'lmslabsslideshow');
         }
 
         $credithtml = '<div style="padding:10px;background:#eff6ff;border:1px solid #3b82f6;border-radius:8px;margin-top:8px;">'
@@ -714,7 +714,7 @@ class mod_slideshow_mod_form extends moodleform_mod {
         $mform->hideIf('voiceovercreditdesc', 'enablevoiceover', 'eq', 0);
 
         // Display settings.
-        $mform->addElement('header', 'displayheader', get_string('displaysettings', 'slideshow'));
+        $mform->addElement('header', 'displayheader', get_string('displaysettings', 'lmslabsslideshow'));
 
         $ratios = [
             '16:9'  => '16:9 — Widescreen (PowerPoint default)',
@@ -725,14 +725,14 @@ class mod_slideshow_mod_form extends moodleform_mod {
             '2:1'   => '2:1 — Ultra-wide panoramic',
             '21:9'  => '21:9 — Cinematic ultra-wide',
         ];
-        $mform->addElement('select', 'slideratio', get_string('slideratio', 'slideshow'), $ratios);
-        $mform->addHelpButton('slideratio', 'slideratio', 'slideshow');
+        $mform->addElement('select', 'slideratio', get_string('slideratio', 'lmslabsslideshow'), $ratios);
+        $mform->addHelpButton('slideratio', 'slideratio', 'lmslabsslideshow');
         $mform->setDefault('slideratio', '16:9');
         $mform->setType('slideratio', PARAM_TEXT);
 
-        $mform->addElement('text', 'containerheight', get_string('containerheight', 'slideshow'), ['size' => '48']);
+        $mform->addElement('text', 'containerheight', get_string('containerheight', 'lmslabsslideshow'), ['size' => '48']);
         $mform->addRule('containerheight', null, 'numeric', null, 'client');
-        $mform->addHelpButton('containerheight', 'containerheight', 'slideshow');
+        $mform->addHelpButton('containerheight', 'containerheight', 'lmslabsslideshow');
         $mform->setType('containerheight', PARAM_INT);
 
         $this->standard_coursemodule_elements();
@@ -751,11 +751,11 @@ class mod_slideshow_mod_form extends moodleform_mod {
         $mform->addElement(
             'checkbox',
             'completionallslides' . $suffix,
-            get_string('completionallslides', 'slideshow')
+            get_string('completionallslides', 'lmslabsslideshow')
         );
         $mform->setType('completionallslides' . $suffix, PARAM_INT);
         $mform->setDefault('completionallslides' . $suffix, 0);
-        $mform->addHelpButton('completionallslides' . $suffix, 'completionallslides', 'slideshow');
+        $mform->addHelpButton('completionallslides' . $suffix, 'completionallslides', 'lmslabsslideshow');
 
         return ['completionallslides' . $suffix];
     }
@@ -801,7 +801,7 @@ class mod_slideshow_mod_form extends moodleform_mod {
             file_prepare_draft_area(
                 $draftitemid,
                 $this->context->id,
-                'mod_slideshow',
+                'mod_lmslabsslideshow',
                 'slideimages',
                 $this->current->instance,
                 ['subdirs' => 0, 'maxfiles' => -1, 'preservetimestamps' => true]
@@ -882,7 +882,7 @@ class mod_slideshow_mod_form extends moodleform_mod {
                 $fs = get_file_storage();
                 $currentfiles = $fs->get_area_files(
                     $this->context->id,
-                    'mod_slideshow',
+                    'mod_lmslabsslideshow',
                     'slideimages',
                     $this->current->id,
                     'filename',

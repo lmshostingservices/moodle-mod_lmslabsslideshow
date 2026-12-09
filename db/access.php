@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * mod_slideshow file.
+ * mod_lmslabsslideshow file.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,8 +26,8 @@ defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
 
-    // View the slideshow (students and above).
-    'mod/slideshow:view' => [
+    // View the lmslabsslideshow (students and above).
+    'mod/lmslabsslideshow:view' => [
         'captype'      => 'read',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes'   => [
@@ -39,8 +39,8 @@ $capabilities = [
         ],
     ],
 
-    // Create a new slideshow activity.
-    'mod/slideshow:addinstance' => [
+    // Create a new lmslabsslideshow activity.
+    'mod/lmslabsslideshow:addinstance' => [
         'riskbitmask'   => RISK_XSS,
         'captype'       => 'write',
         'contextlevel'  => CONTEXT_COURSE,
@@ -51,8 +51,8 @@ $capabilities = [
         'clonepermissionsfrom' => 'moodle/course:manageactivities',
     ],
 
-    // NEW: Manage slideshow (required for AJAX reorder).
-    'mod/slideshow:manage' => [
+    // NEW: Manage lmslabsslideshow (required for AJAX reorder).
+    'mod/lmslabsslideshow:manage' => [
         'captype'      => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes'   => [

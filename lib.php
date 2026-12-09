@@ -15,29 +15,29 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Library of functions for the slideshow module.
+ * Library of functions for the lmslabsslideshow module.
  *
- * @package     mod_slideshow
+ * @package     mod_lmslabsslideshow
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 /**
- * Get ordered image slides for a slideshow — by stored_file::sortorder, id.
+ * Get ordered image slides for a lmslabsslideshow — by stored_file::sortorder, id.
  *
- * @param int $slideshowid
+ * @param int $lmslabsslideshowid
  * @param int $contextid
  * @return stored_file[]
  */
-function slideshow_get_ordered_slides($slideshowid, $contextid) {
+function lmslabsslideshow_get_ordered_slides($lmslabsslideshowid, $contextid) {
     $fs = get_file_storage();
-    $files = $fs->get_area_files($contextid, 'mod_slideshow', 'slideimages', $slideshowid, 'sortorder, id', false);
+    $files = $fs->get_area_files($contextid, 'mod_lmslabsslideshow', 'slideimages', $lmslabsslideshowid, 'sortorder, id', false);
     return $files ?: [];
 }
 
 /**
- * Apply an ordered list of identifiers to the slideshow filearea and extra slides table.
+ * Apply an ordered list of identifiers to the lmslabsslideshow filearea and extra slides table.
  *
  * Accepts a mixed array containing:
  *   - pathnamehash or filename strings for image files
@@ -47,10 +47,10 @@ function slideshow_get_ordered_slides($slideshowid, $contextid) {
  * Unmentioned image files are appended preserving current order.
  *
  * @param int   $contextid   Module context id
- * @param int   $slideshowid Slideshow instance id (filearea itemid)
+ * @param int   $lmslabsslideshowid Slideshow instance id (filearea itemid)
  * @param array $ids         Ordered list of keys
  */
-function slideshow_apply_order_ids(int $contextid, int $slideshowid, array $ids): void {
+function lmslabsslideshow_apply_order_ids(int $contextid, int $lmslabsslideshowid, array $ids): void {
     global $DB;
     $fs = get_file_storage();
 
@@ -75,16 +75,16 @@ function slideshow_apply_order_ids(int $contextid, int $slideshowid, array $ids)
     if (!empty($extraupdates)) {
         foreach ($extraupdates as $extraid => $sortorder) {
             $DB->set_field(
-                'slideshow_extra_slides',
+                'lmslabsslideshow_extra_slides',
                 'sortorder',
                 $sortorder,
-                ['id' => $extraid, 'slideshowid' => $slideshowid]
+                ['id' => $extraid, 'lmslabsslideshowid' => $lmslabsslideshowid]
             );
         }
     }
 
     // Get all image files.
-    $files = $fs->get_area_files($contextid, 'mod_slideshow', 'slideimages', $slideshowid, 'sortorder, id', false);
+    $files = $fs->get_area_files($contextid, 'mod_lmslabsslideshow', 'slideimages', $lmslabsslideshowid, 'sortorder, id', false);
     if (empty($files)) {
         return;
     }
@@ -141,24 +141,24 @@ function slideshow_apply_order_ids(int $contextid, int $slideshowid, array $ids)
 /**
  * Return the next available sortorder for a new slide (max + 1 across all slide types).
  *
- * @param int $slideshowid
+ * @param int $lmslabsslideshowid
  * @param int $contextid
  * @return int
  */
-function slideshow_get_next_sortorder(int $slideshowid, int $contextid): int {
+function lmslabsslideshow_get_next_sortorder(int $lmslabsslideshowid, int $contextid): int {
     global $DB;
     $fs = get_file_storage();
 
     $maxfile = -1;
-    $files = $fs->get_area_files($contextid, 'mod_slideshow', 'slideimages', $slideshowid, 'sortorder DESC', false);
+    $files = $fs->get_area_files($contextid, 'mod_lmslabsslideshow', 'slideimages', $lmslabsslideshowid, 'sortorder DESC', false);
     if (!empty($files)) {
         $first   = reset($files);
         $maxfile = (int)$first->get_sortorder();
     }
 
     $maxextra = (int)$DB->get_field_sql(
-        'SELECT COALESCE(MAX(sortorder), -1) FROM {slideshow_extra_slides} WHERE slideshowid = :sid',
-        ['sid' => $slideshowid]
+        'SELECT COALESCE(MAX(sortorder), -1) FROM {lmslabsslideshow_extra_slides} WHERE lmslabsslideshowid = :sid',
+        ['sid' => $lmslabsslideshowid]
     );
 
     return max($maxfile, $maxextra) + 1;
@@ -168,16 +168,16 @@ function slideshow_get_next_sortorder(int $slideshowid, int $contextid): int {
  * Shift all slides (image files + extra slides) at sortorder >= $atposition up by 1.
  * Call before inserting a new slide at $atposition.
  *
- * @param int $slideshowid
+ * @param int $lmslabsslideshowid
  * @param int $contextid
  * @param int $atposition   Slides at this sortorder and above get incremented
  */
-function slideshow_shift_slides_up(int $slideshowid, int $contextid, int $atposition): void {
+function lmslabsslideshow_shift_slides_up(int $lmslabsslideshowid, int $contextid, int $atposition): void {
     global $DB;
     $fs = get_file_storage();
 
     // Shift image files.
-    $files = $fs->get_area_files($contextid, 'mod_slideshow', 'slideimages', $slideshowid, 'sortorder DESC, id', false);
+    $files = $fs->get_area_files($contextid, 'mod_lmslabsslideshow', 'slideimages', $lmslabsslideshowid, 'sortorder DESC, id', false);
     if (!empty($files)) {
         $tx = $DB->start_delegated_transaction();
         foreach ($files as $f) {
@@ -190,8 +190,8 @@ function slideshow_shift_slides_up(int $slideshowid, int $contextid, int $atposi
 
     // Shift extra slides.
     $DB->execute(
-        'UPDATE {slideshow_extra_slides} SET sortorder = sortorder + 1 WHERE slideshowid = :sid AND sortorder >= :pos',
-        ['sid' => $slideshowid, 'pos' => $atposition]
+        'UPDATE {lmslabsslideshow_extra_slides} SET sortorder = sortorder + 1 WHERE lmslabsslideshowid = :sid AND sortorder >= :pos',
+        ['sid' => $lmslabsslideshowid, 'pos' => $atposition]
     );
 }
 
@@ -202,7 +202,7 @@ function slideshow_shift_slides_up(int $slideshowid, int $contextid, int $atposi
  * @param string $url
  * @return string
  */
-function slideshow_youtube_embed_url(string $url): string {
+function lmslabsslideshow_youtube_embed_url(string $url): string {
     $id = '';
     if (preg_match('/[?&]v=([a-zA-Z0-9_-]{11})/', $url, $m)) {
         $id = $m[1];
@@ -225,7 +225,7 @@ function slideshow_youtube_embed_url(string $url): string {
  * @param string $filename
  * @return string
  */
-function slideshow_video_mime_type(string $filename): string {
+function lmslabsslideshow_video_mime_type(string $filename): string {
     $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
     $types = [
         'mp4'  => 'video/mp4',
@@ -239,37 +239,37 @@ function slideshow_video_mime_type(string $filename): string {
 
 
 /**
- * Adds a new slideshow instance.
+ * Adds a new lmslabsslideshow instance.
  *
- * @param stdClass $slideshow Form data
- * @param mod_slideshow_mod_form|null $mform The form
+ * @param stdClass $lmslabsslideshow Form data
+ * @param mod_lmslabsslideshow_mod_form|null $mform The form
  * @return int The new instance id
  */
-function slideshow_add_instance(stdClass $slideshow, $mform) {
+function lmslabsslideshow_add_instance(stdClass $lmslabsslideshow, $mform) {
     global $DB;
 
-    $slideshow->timemodified = time();
+    $lmslabsslideshow->timemodified = time();
 
-    $slideshow->id = $DB->insert_record('slideshow', $slideshow);
+    $lmslabsslideshow->id = $DB->insert_record('lmslabsslideshow', $lmslabsslideshow);
 
-    $context = \context_module::instance($slideshow->coursemodule);
+    $context = \context_module::instance($lmslabsslideshow->coursemodule);
 
     // Slide images arrive as a draft area from the edit form. Activities created another way
     // (web services, generators, course copy tools) have none, so leave the file area as it is.
-    if (!empty($slideshow->slideimages)) {
+    if (!empty($lmslabsslideshow->slideimages)) {
         file_save_draft_area_files(
-            $slideshow->slideimages,
+            $lmslabsslideshow->slideimages,
             $context->id,
-            'mod_slideshow',
+            'mod_lmslabsslideshow',
             'slideimages',
-            $slideshow->id,
+            $lmslabsslideshow->id,
             ['subdirs' => 0, 'maxfiles' => -1, 'preservetimestamps' => true]
         );
     }
 
     $ids = [];
-    if (!empty($slideshow->orderjson)) {
-        $raw = json_decode($slideshow->orderjson, true);
+    if (!empty($lmslabsslideshow->orderjson)) {
+        $raw = json_decode($lmslabsslideshow->orderjson, true);
         if (json_last_error() === JSON_ERROR_NONE && is_array($raw)) {
             foreach ($raw as $entry) {
                 if (is_array($entry) && !empty($entry['filename'])) {
@@ -281,39 +281,39 @@ function slideshow_add_instance(stdClass $slideshow, $mform) {
         }
     }
 
-    if (empty($ids) && !empty($slideshow->slideseq) && is_array($slideshow->slideseq)) {
-        asort($slideshow->slideseq, SORT_NUMERIC);
-        $ids = array_keys($slideshow->slideseq);
+    if (empty($ids) && !empty($lmslabsslideshow->slideseq) && is_array($lmslabsslideshow->slideseq)) {
+        asort($lmslabsslideshow->slideseq, SORT_NUMERIC);
+        $ids = array_keys($lmslabsslideshow->slideseq);
     }
 
     if (!empty($ids)) {
-        slideshow_apply_order_ids($context->id, $slideshow->id, $ids);
+        lmslabsslideshow_apply_order_ids($context->id, $lmslabsslideshow->id, $ids);
     }
 
-    return $slideshow->id;
+    return $lmslabsslideshow->id;
 }
 
 
 /**
- * Updates an existing slideshow instance.
+ * Updates an existing lmslabsslideshow instance.
  *
- * @param stdClass $slideshow Form data
- * @param mod_slideshow_mod_form|null $mform The form
+ * @param stdClass $lmslabsslideshow Form data
+ * @param mod_lmslabsslideshow_mod_form|null $mform The form
  * @return bool True on success
  */
-function slideshow_update_instance(stdClass $slideshow, $mform) {
+function lmslabsslideshow_update_instance(stdClass $lmslabsslideshow, $mform) {
     global $DB;
-    $slideshow->timemodified = time();
-    $slideshow->id = (int)$slideshow->instance;
+    $lmslabsslideshow->timemodified = time();
+    $lmslabsslideshow->id = (int)$lmslabsslideshow->instance;
 
-    $context = \context_module::instance($slideshow->coursemodule);
+    $context = \context_module::instance($lmslabsslideshow->coursemodule);
     $fs = get_file_storage();
 
     $beforefiles = $fs->get_area_files(
         $context->id,
-        'mod_slideshow',
+        'mod_lmslabsslideshow',
         'slideimages',
-        $slideshow->id,
+        $lmslabsslideshow->id,
         'sortorder, id',
         false
     );
@@ -321,20 +321,20 @@ function slideshow_update_instance(stdClass $slideshow, $mform) {
 
     // Slide images arrive as a draft area from the edit form. Activities created another way
     // (web services, generators, course copy tools) have none, so leave the file area as it is.
-    if (!empty($slideshow->slideimages)) {
+    if (!empty($lmslabsslideshow->slideimages)) {
         file_save_draft_area_files(
-            $slideshow->slideimages,
+            $lmslabsslideshow->slideimages,
             $context->id,
-            'mod_slideshow',
+            'mod_lmslabsslideshow',
             'slideimages',
-            $slideshow->id,
+            $lmslabsslideshow->id,
             ['subdirs' => 0, 'maxfiles' => -1, 'preservetimestamps' => true]
         );
     }
 
     $seq = [];
-    if (!empty($slideshow->orderjson)) {
-        $decoded = json_decode($slideshow->orderjson, true);
+    if (!empty($lmslabsslideshow->orderjson)) {
+        $decoded = json_decode($lmslabsslideshow->orderjson, true);
         if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
             foreach ($decoded as $k) {
                 if (is_string($k) && $k !== '') {
@@ -348,49 +348,49 @@ function slideshow_update_instance(stdClass $slideshow, $mform) {
     }
 
     if (!empty($seq)) {
-        slideshow_apply_order_ids($context->id, $slideshow->id, $seq);
+        lmslabsslideshow_apply_order_ids($context->id, $lmslabsslideshow->id, $seq);
     }
 
-    $DB->update_record('slideshow', $slideshow);
+    $DB->update_record('lmslabsslideshow', $lmslabsslideshow);
     return true;
 }
 
 
 /**
- * Deletes a slideshow instance with its files and records.
+ * Deletes a lmslabsslideshow instance with its files and records.
  *
  * @param int $id Slideshow instance id
  * @return bool True on success
  */
-function slideshow_delete_instance($id) {
+function lmslabsslideshow_delete_instance($id) {
     global $DB;
-    if (!$slideshow = $DB->get_record('slideshow', ['id' => $id])) {
+    if (!$lmslabsslideshow = $DB->get_record('lmslabsslideshow', ['id' => $id])) {
         return false;
     }
-    $cm = get_coursemodule_from_instance('slideshow', $id, $slideshow->course, false, MUST_EXIST);
+    $cm = get_coursemodule_from_instance('lmslabsslideshow', $id, $lmslabsslideshow->course, false, MUST_EXIST);
     $context = context_module::instance($cm->id);
     $fs = get_file_storage();
 
     // Delete image and voiceover files.
-    $fs->delete_area_files($context->id, 'mod_slideshow', 'slideimages', $id);
-    $fs->delete_area_files($context->id, 'mod_slideshow', 'slidevoiceovers', $id);
+    $fs->delete_area_files($context->id, 'mod_lmslabsslideshow', 'slideimages', $id);
+    $fs->delete_area_files($context->id, 'mod_lmslabsslideshow', 'slidevoiceovers', $id);
 
     // Delete extra slide associated files.
-    $extraslides = $DB->get_records('slideshow_extra_slides', ['slideshowid' => $id]);
+    $extraslides = $DB->get_records('lmslabsslideshow_extra_slides', ['lmslabsslideshowid' => $id]);
     foreach ($extraslides as $extra) {
-        $fs->delete_area_files($context->id, 'mod_slideshow', 'slideposterimages', $extra->id);
-        $fs->delete_area_files($context->id, 'mod_slideshow', 'slidevideofiles', $extra->id);
+        $fs->delete_area_files($context->id, 'mod_lmslabsslideshow', 'slideposterimages', $extra->id);
+        $fs->delete_area_files($context->id, 'mod_lmslabsslideshow', 'slidevideofiles', $extra->id);
     }
 
-    $DB->delete_records('slideshow_extra_slides', ['slideshowid' => $id]);
-    $DB->delete_records('slideshow_voiceovers', ['slideshowid' => $id]);
-    $DB->delete_records('slideshow_completion', ['instanceid' => $id]);
-    $DB->delete_records('slideshow', ['id' => $id]);
+    $DB->delete_records('lmslabsslideshow_extra_slides', ['lmslabsslideshowid' => $id]);
+    $DB->delete_records('lmslabsslideshow_voiceovers', ['lmslabsslideshowid' => $id]);
+    $DB->delete_records('lmslabsslideshow_completion', ['instanceid' => $id]);
+    $DB->delete_records('lmslabsslideshow', ['id' => $id]);
     return true;
 }
 
 /**
- * Serves the slideshow's files.
+ * Serves the lmslabsslideshow's files.
  *
  * @param stdClass $course Course record
  * @param stdClass $cm Course module record
@@ -401,7 +401,7 @@ function slideshow_delete_instance($id) {
  * @param array $options Additional send_file options
  * @return bool False if the file was not found, otherwise the file is sent
  */
-function slideshow_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+function lmslabsslideshow_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
 
     require_login();
 
@@ -415,7 +415,7 @@ function slideshow_pluginfile($course, $cm, $context, $filearea, $args, $forcedo
     }
 
     $fs   = get_file_storage();
-    $file = $fs->get_file($context->id, 'mod_slideshow', $filearea, $args[0], '/', $args[1]);
+    $file = $fs->get_file($context->id, 'mod_lmslabsslideshow', $filearea, $args[0], '/', $args[1]);
 
     if (!$file) {
         return false;
@@ -430,12 +430,12 @@ function slideshow_pluginfile($course, $cm, $context, $filearea, $args, $forcedo
 }
 
 /**
- * List of features supported in slideshow module.
+ * List of features supported in lmslabsslideshow module.
  *
  * @param string $feature FEATURE_xx constant
  * @return mixed True or false, a purpose string, or null if unknown
  */
-function slideshow_supports($feature) {
+function lmslabsslideshow_supports($feature) {
     if (defined('FEATURE_MOD_PURPOSE') && $feature === FEATURE_MOD_PURPOSE) {
         return MOD_PURPOSE_CONTENT;
     }
@@ -470,24 +470,24 @@ function slideshow_supports($feature) {
  * @param stdClass $coursemodule Course module record
  * @return cached_cm_info|false
  */
-function slideshow_get_coursemodule_info($coursemodule) {
+function lmslabsslideshow_get_coursemodule_info($coursemodule) {
     global $DB;
 
     $dbparams = ['id' => $coursemodule->instance];
     $fields = 'id, name, intro, introformat, containerheight, completionallslides, enablevoiceover, requirevoiceover, timemodified';
-    if (!$slideshow = $DB->get_record('slideshow', $dbparams, $fields)) {
+    if (!$lmslabsslideshow = $DB->get_record('lmslabsslideshow', $dbparams, $fields)) {
         return false;
     }
 
     $result = new cached_cm_info();
-    $result->name = $slideshow->name;
+    $result->name = $lmslabsslideshow->name;
 
     if ($coursemodule->showdescription) {
-        $result->content = format_module_intro('slideshow', $slideshow, $coursemodule->id, false);
+        $result->content = format_module_intro('lmslabsslideshow', $lmslabsslideshow, $coursemodule->id, false);
     }
 
     if ($coursemodule->completion == COMPLETION_TRACKING_AUTOMATIC) {
-        $result->customdata['customcompletionrules']['completionallslides'] = $slideshow->completionallslides;
+        $result->customdata['customcompletionrules']['completionallslides'] = $lmslabsslideshow->completionallslides;
     }
     return $result;
 }
@@ -498,7 +498,7 @@ function slideshow_get_coursemodule_info($coursemodule) {
  * @param cm_info|stdClass $cm Course module with customdata
  * @return array Rule descriptions
  */
-function mod_slideshow_get_completion_active_rule_descriptions($cm) {
+function mod_lmslabsslideshow_get_completion_active_rule_descriptions($cm) {
     if (
         empty($cm->customdata['customcompletionrules']['completionallslides'])
         || $cm->completion != COMPLETION_TRACKING_AUTOMATIC
@@ -508,7 +508,7 @@ function mod_slideshow_get_completion_active_rule_descriptions($cm) {
 
     $descriptions = [];
     if (!empty($cm->customdata['customcompletionrules']['completionallslides'])) {
-        $descriptions[] = get_string('completionallslides', 'slideshow');
+        $descriptions[] = get_string('completionallslides', 'lmslabsslideshow');
     }
     return $descriptions;
 }
@@ -520,25 +520,25 @@ function mod_slideshow_get_completion_active_rule_descriptions($cm) {
  * @param cm_info|stdClass $cm Course module
  * @param int $userid User id
  * @param bool $type Type of comparison (or/and)
- * @param stdClass|null $slideshow Slideshow record, unused
+ * @param stdClass|null $lmslabsslideshow Slideshow record, unused
  * @param completion_info|null $completion Completion info, unused
  * @param course_modinfo|null $modinfo Course modinfo, unused
  * @return bool Completion state
  */
-function slideshow_get_completion_state($course, $cm, $userid, $type, $slideshow = null, $completion = null, $modinfo = null) {
+function lmslabsslideshow_get_completion_state($course, $cm, $userid, $type, $lmslabsslideshow = null, $completion = null, $modinfo = null) {
     global $DB;
 
-    if ($slideshow === null) {
-        $slideshow = $DB->get_record('slideshow', ['id' => $cm->instance], '*', MUST_EXIST);
+    if ($lmslabsslideshow === null) {
+        $lmslabsslideshow = $DB->get_record('lmslabsslideshow', ['id' => $cm->instance], '*', MUST_EXIST);
     }
 
-    if (empty($slideshow->completionallslides)) {
+    if (empty($lmslabsslideshow->completionallslides)) {
         return $type;
     }
 
     $progress = $DB->get_record(
-        'slideshow_completion',
-        ['instanceid' => $slideshow->id, 'userid' => $userid],
+        'lmslabsslideshow_completion',
+        ['instanceid' => $lmslabsslideshow->id, 'userid' => $userid],
         'viewed, slidecount, completion',
         IGNORE_MISSING
     );
@@ -554,14 +554,14 @@ function slideshow_get_completion_state($course, $cm, $userid, $type, $slideshow
 }
 
 /**
- * Provides the dashboard action for a slideshow calendar event.
+ * Provides the dashboard action for a lmslabsslideshow calendar event.
  *
  * @param calendar_event $event The event
  * @param \core_calendar\action_factory $factory Action factory
  * @param int $userid User id, 0 for the current user
  * @return \core_calendar\local\event\entities\action_interface|null
  */
-function mod_slideshow_core_calendar_provide_event_action(
+function mod_lmslabsslideshow_core_calendar_provide_event_action(
     calendar_event $event,
     \core_calendar\action_factory $factory,
     $userid = 0
@@ -572,7 +572,7 @@ function mod_slideshow_core_calendar_provide_event_action(
         $userid = $USER->id;
     }
 
-    $cm = get_fast_modinfo($event->courseid, $userid)->instances['slideshow'][$event->instance];
+    $cm = get_fast_modinfo($event->courseid, $userid)->instances['lmslabsslideshow'][$event->instance];
 
     $completion = new \completion_info($cm->get_course());
     $cdata = $completion->get_data($cm, false, $userid);
@@ -583,7 +583,7 @@ function mod_slideshow_core_calendar_provide_event_action(
 
     return $factory->create_instance(
         get_string('view'),
-        new \moodle_url('/mod/slideshow/view.php', ['id' => $cm->id]),
+        new \moodle_url('/mod/lmslabsslideshow/view.php', ['id' => $cm->id]),
         1,
         true
     );

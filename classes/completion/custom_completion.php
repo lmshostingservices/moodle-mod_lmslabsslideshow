@@ -15,19 +15,19 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * mod_slideshow file.
+ * mod_lmslabsslideshow file.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_slideshow\completion;
+namespace mod_lmslabsslideshow\completion;
 
 use core_completion\activity_custom_completion;
 
 /**
- * Custom completion rules for the slideshow activity.
+ * Custom completion rules for the lmslabsslideshow activity.
  */
 class custom_completion extends activity_custom_completion {
     /**
@@ -50,7 +50,7 @@ class custom_completion extends activity_custom_completion {
 
                 $userid = $this->userid ?? $USER->id;
                 $progress = $DB->get_record(
-                    'slideshow_completion',
+                    'lmslabsslideshow_completion',
                     ['instanceid' => $this->cm->instance, 'userid' => $userid],
                     'viewed, slidecount, completion',
                     IGNORE_MISSING
@@ -87,7 +87,7 @@ class custom_completion extends activity_custom_completion {
      */
     public function get_custom_rule_descriptions(): array {
         return [
-            'completionallslides' => get_string('completiondetail:reachend', 'slideshow'),
+            'completionallslides' => get_string('completiondetail:reachend', 'lmslabsslideshow'),
         ];
     }
 

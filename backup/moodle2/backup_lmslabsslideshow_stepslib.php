@@ -15,18 +15,18 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Defines the structure of the slideshow activity backup steps.
+ * Defines the structure of the lmslabsslideshow activity backup steps.
  *
- * @package     mod_slideshow
+ * @package     mod_lmslabsslideshow
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 /**
- * Defines the backup structure of a slideshow activity.
+ * Defines the backup structure of a lmslabsslideshow activity.
  */
-class backup_slideshow_activity_structure_step extends backup_activity_structure_step {
+class backup_lmslabsslideshow_activity_structure_step extends backup_activity_structure_step {
     /**
      * Defines the backup structure.
      *
@@ -36,7 +36,7 @@ class backup_slideshow_activity_structure_step extends backup_activity_structure
 
         $userinfo = $this->get_setting_value('userinfo');
 
-        $slideshow = new backup_nested_element('slideshow', ['id'], [
+        $lmslabsslideshow = new backup_nested_element('lmslabsslideshow', ['id'], [
             'name', 'intro', 'introformat', 'containerheight', 'slideratio',
             'completionallslides',
             'enablevoiceover', 'voicelanguage', 'voicegender', 'voicestyle',
@@ -46,57 +46,57 @@ class backup_slideshow_activity_structure_step extends backup_activity_structure
 
         $voiceovers = new backup_nested_element('voiceovers');
         $voiceover = new backup_nested_element('voiceover', ['id'], [
-            'slideshowid', 'filename', 'contenthash', 'ocrtext', 'customtext',
+            'lmslabsslideshowid', 'filename', 'contenthash', 'ocrtext', 'customtext',
             'voicelanguage', 'voicegender', 'voicestyle',
             'duration', 'audiohash', 'status', 'errortext', 'creditscharged',
             'timecreated', 'timemodified',
         ]);
 
-        $slideshow->add_child($voiceovers);
+        $lmslabsslideshow->add_child($voiceovers);
         $voiceovers->add_child($voiceover);
 
         // Extra slides: video slides (YouTube / direct URL / uploaded file) and poster image slides.
         $extraslides = new backup_nested_element('extra_slides');
         $extraslide = new backup_nested_element('extra_slide', ['id'], [
-            'slideshowid', 'sortorder', 'slidetype', 'title',
+            'lmslabsslideshowid', 'sortorder', 'slidetype', 'title',
             'videosource', 'videourl', 'videominwatch',
             'imagefilename', 'timecreated', 'timemodified',
         ]);
 
-        $slideshow->add_child($extraslides);
+        $lmslabsslideshow->add_child($extraslides);
         $extraslides->add_child($extraslide);
 
-        $slideshowviews = new backup_nested_element('slideshowviews');
-        $slideshowviewscompletion = new backup_nested_element('slideshow_completion', ['id'], [
+        $lmslabsslideshowviews = new backup_nested_element('lmslabsslideshowviews');
+        $lmslabsslideshowviewscompletion = new backup_nested_element('lmslabsslideshow_completion', ['id'], [
             'instanceid', 'userid', 'slidecount', 'viewed', 'completion',
             'timecreated', 'timemodified',
         ]);
 
-        $slideshow->add_child($slideshowviews);
-        $slideshowviews->add_child($slideshowviewscompletion);
+        $lmslabsslideshow->add_child($lmslabsslideshowviews);
+        $lmslabsslideshowviews->add_child($lmslabsslideshowviewscompletion);
 
-        $slideshow->set_source_table('slideshow', ['id' => backup::VAR_ACTIVITYID]);
+        $lmslabsslideshow->set_source_table('lmslabsslideshow', ['id' => backup::VAR_ACTIVITYID]);
 
-        $voiceover->set_source_table('slideshow_voiceovers', ['slideshowid' => backup::VAR_PARENTID]);
+        $voiceover->set_source_table('lmslabsslideshow_voiceovers', ['lmslabsslideshowid' => backup::VAR_PARENTID]);
 
-        $extraslide->set_source_table('slideshow_extra_slides', ['slideshowid' => backup::VAR_PARENTID]);
+        $extraslide->set_source_table('lmslabsslideshow_extra_slides', ['lmslabsslideshowid' => backup::VAR_PARENTID]);
 
         if ($userinfo) {
-            $sql = 'SELECT co.* FROM {slideshow} cc
-            JOIN {slideshow_completion} co ON co.instanceid=cc.id
+            $sql = 'SELECT co.* FROM {lmslabsslideshow} cc
+            JOIN {lmslabsslideshow_completion} co ON co.instanceid=cc.id
             WHERE cc.id=:id';
 
-            $slideshowviewscompletion->set_source_sql($sql, ['id' => backup::VAR_PARENTID]);
-            $slideshowviewscompletion->annotate_ids('user', 'userid');
+            $lmslabsslideshowviewscompletion->set_source_sql($sql, ['id' => backup::VAR_PARENTID]);
+            $lmslabsslideshowviewscompletion->annotate_ids('user', 'userid');
         }
 
-        $slideshow->annotate_files('mod_slideshow', 'intro', null);
-        $slideshow->annotate_files('mod_slideshow', 'slideimages', null);
-        $slideshow->annotate_files('mod_slideshow', 'slidevoiceovers', null);
+        $lmslabsslideshow->annotate_files('mod_lmslabsslideshow', 'intro', null);
+        $lmslabsslideshow->annotate_files('mod_lmslabsslideshow', 'slideimages', null);
+        $lmslabsslideshow->annotate_files('mod_lmslabsslideshow', 'slidevoiceovers', null);
         // Poster images and uploaded video files are stored per extra_slide row (itemid = extra_slide.id).
-        $extraslide->annotate_files('mod_slideshow', 'slideposterimages', 'id');
-        $extraslide->annotate_files('mod_slideshow', 'slidevideofiles', 'id');
+        $extraslide->annotate_files('mod_lmslabsslideshow', 'slideposterimages', 'id');
+        $extraslide->annotate_files('mod_lmslabsslideshow', 'slidevideofiles', 'id');
 
-        return $this->prepare_activity_structure($slideshow);
+        return $this->prepare_activity_structure($lmslabsslideshow);
     }
 }

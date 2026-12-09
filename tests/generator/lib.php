@@ -15,15 +15,15 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Data generator for mod_slideshow.
+ * Data generator for mod_lmslabsslideshow.
  *
  * Lets automated tests (and tools such as the Completion Coach demo builder) create
  * AI Slideshow with Voiceover activities with the standard Moodle data generator.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @category   test
  * @copyright  2026 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class mod_slideshow_generator extends testing_module_generator {
+class mod_lmslabsslideshow_generator extends testing_module_generator {
 }

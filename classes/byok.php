@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace mod_slideshow;
+namespace mod_lmslabsslideshow;
 
-use mod_slideshow\local\byok\engine;
+use mod_lmslabsslideshow\local\byok\engine;
 
 /**
  * Bring your own AI: slide narration on the site's own AI instead of LMS Labs credits.
@@ -25,7 +25,7 @@ use mod_slideshow\local\byok\engine;
  * text is read by the site's own Vision AI when that is set up too; otherwise LMS Labs reads it, free of credits, as
  * long as the site has LMS Labs credentials.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -97,7 +97,7 @@ class byok {
         }
         [$status, $answer] = engine::voiceover($body);
         if (empty($answer['success']) && self::$lasterror !== null && strpos($answer['error'], self::$lasterror) === false) {
-            $answer['error'] .= ' ' . get_string('byok_said', 'mod_slideshow', self::$lasterror);
+            $answer['error'] .= ' ' . get_string('byok_said', 'mod_lmslabsslideshow', self::$lasterror);
         }
         return [$status, $answer];
     }
@@ -128,7 +128,7 @@ class byok {
      */
     protected static function service_ocr(string $siteid, string $apikey, string $mime, string $base64): string {
         if (trim($siteid) === '' || trim($apikey) === '') {
-            throw new \moodle_exception('byok_needvision', 'mod_slideshow');
+            throw new \moodle_exception('byok_needvision', 'mod_lmslabsslideshow');
         }
         global $CFG;
         require_once($CFG->libdir . '/filelib.php');

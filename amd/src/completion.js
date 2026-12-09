@@ -15,7 +15,7 @@
  * along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
  */
 /**
- * Handles slideshow completion tracking via AJAX.
+ * Handles lmslabsslideshow completion tracking via AJAX.
  * v1.3.0: Added voiceover-finished gating support.
  *
  * @package
@@ -26,8 +26,8 @@
 define(["core/ajax", "core/notification", "jquery"], (ajax, notification, $) => {
     const init = (cmid, slideinstance, initialviewed) => {
 
-        const carouselElem = $("#nct-slideshow-carousel");
-        var slidecount = document.querySelector(".nct-slideshow-carousel").dataset.slidecount;
+        const carouselElem = $("#nct-lmslabsslideshow-carousel");
+        var slidecount = document.querySelector(".nct-lmslabsslideshow-carousel").dataset.slidecount;
         var activityRegion = '.activity-header[data-for="page-activity-header"]';
 
         slidecount = parseInt(slidecount, 10);
@@ -52,7 +52,7 @@ define(["core/ajax", "core/notification", "jquery"], (ajax, notification, $) => 
 
                 ajax.call([
                     {
-                        methodname: "mod_slideshow_view_slide",
+                        methodname: "mod_lmslabsslideshow_view_slide",
                         args: {
                             slideinstance: slideinstance,
                             slideindex: newSlideIndex,

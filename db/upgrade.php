@@ -15,22 +15,19 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * mod_slideshow file.
+ * Upgrade steps for mod_lmslabsslideshow.
  *
- * @package    mod_slideshow
- * @copyright  2026 LMS-Labs
+ * @package    mod_lmslabsslideshow
+ * @copyright  2026 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 /**
- * Upgrades the slideshow database.
+ * Upgrade mod_lmslabsslideshow.
  *
- * @param int $oldversion The version being upgraded from
+ * @param int $oldversion The version being upgraded from.
  * @return bool
  */
-function xmldb_slideshow_upgrade($oldversion) {
-    if ($oldversion < 2026072300) {
-        upgrade_mod_savepoint(true, 2026072300, 'slideshow');
-    }
+function xmldb_lmslabsslideshow_upgrade($oldversion) {
     return true;
 }

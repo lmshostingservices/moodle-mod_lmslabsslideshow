@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace mod_slideshow\local\byok;
+namespace mod_lmslabsslideshow\local\byok;
 
 /**
  * Slide narration, ported from the LMS Labs service for Bring your own AI.
@@ -23,7 +23,7 @@ namespace mod_slideshow\local\byok;
  * teacher's own), tidy it for narration and speak it. Reading the slide goes to {@see self::$ocr}, speaking to
  * {@see self::$tts}. The route was compared with the service's code on generated requests and AI replies.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -3,7 +3,7 @@
  * so no !important is needed. */
 
 /* === Player boundary wrapper === */
-/* z-index: 1 prevents slideshow from overlapping Moodle primary/secondary navigation */
+/* z-index: 1 prevents lmslabsslideshow from overlapping Moodle primary/secondary navigation */
 .nctslidesshow-content {
     position: relative;
     z-index: 1;
@@ -17,12 +17,12 @@
 }
 
 /* === Player area wrapper (carousel + navigation) - excludes teacher panel === */
-.nctslidesshow-content .slideshow-player-area {
+.nctslidesshow-content .lmslabsslideshow-player-area {
     position: relative;
 }
 
 /* === Slideshow container === */
-.nctslidesshow-content .nct-slideshow-carousel {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel {
     max-width: 100%;
     margin: 0 auto;
     width: 100%;
@@ -30,7 +30,7 @@
 }
 
 /* Inner wrapper */
-.nctslidesshow-content .nct-slideshow-carousel .carousel-inner {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .carousel-inner {
     width: 100%;
     height: 100%;
     padding: 0;
@@ -42,27 +42,27 @@
 }
 
 /* Each item */
-.nctslidesshow-content .nct-slideshow-carousel .carousel-inner .carousel-item {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .carousel-inner .carousel-item {
     width: 100%;
     height: 100%;
     padding: 0;
 }
 
 /* From `.slide-image { &.active { ... } }` */
-.nctslidesshow-content .nct-slideshow-carousel .carousel-inner .carousel-item .slide-image.active {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .carousel-inner .carousel-item .slide-image.active {
     height: 100%;
     display: flex;
     flex-direction: column;
 }
 
 /* Image wrapper + img - uses object-fit:contain to show full image within the aspect ratio box */
-.nctslidesshow-content .nct-slideshow-carousel .carousel-inner .carousel-item .slideshow-image-only-wrapper {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .carousel-inner .carousel-item .lmslabsslideshow-image-only-wrapper {
     width: 100%;
     height: 100%;
     margin-bottom: 0;
     overflow: hidden;
 }
-.nctslidesshow-content .nct-slideshow-carousel .carousel-inner .carousel-item .slideshow-image-only-wrapper img {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .carousel-inner .carousel-item .lmslabsslideshow-image-only-wrapper img {
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -70,12 +70,12 @@
 }
 
 /* Counter */
-.nctslidesshow-content .nct-slideshow-carousel .slideshow-pagination-counter {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .lmslabsslideshow-pagination-counter {
     text-align: right;
     margin-bottom: 12px;
 }
-.nctslidesshow-content .nct-slideshow-carousel .slideshow-pagination-counter .current-slide,
-.nctslidesshow-content .nct-slideshow-carousel .slideshow-pagination-counter .total-slides {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .lmslabsslideshow-pagination-counter .current-slide,
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .lmslabsslideshow-pagination-counter .total-slides {
     width: 36px;
     height: 36px;
     border: 1px solid #dde0e4;
@@ -87,14 +87,14 @@
     font-weight: 500;
     background: #fff;
 }
-.nctslidesshow-content .nct-slideshow-carousel .slideshow-pagination-counter .total-slides {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .lmslabsslideshow-pagination-counter .total-slides {
     color: #64748b;
 }
-.nctslidesshow-content .nct-slideshow-carousel .slideshow-pagination-counter .pagination-separator {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .lmslabsslideshow-pagination-counter .pagination-separator {
     margin: 0 4px;
     color: #94a3b8;
 }
-.nctslidesshow-content .nct-slideshow-carousel .slideshow-pagination-counter .current-slide {
+.nctslidesshow-content .nct-lmslabsslideshow-carousel .lmslabsslideshow-pagination-counter .current-slide {
     color: var(--bs-primary, #0d6efd);
     border-color: var(--bs-primary, #0d6efd);
     background-color: #fff;
@@ -102,8 +102,8 @@
 
 /* ==================== NAVIGATION BUTTONS ==================== */
 
-/* Navigation wrapper - positioned relative to .slideshow-player-area (excludes teacher panel) */
-.nctslidesshow-content .slideshow-navigation {
+/* Navigation wrapper - positioned relative to .lmslabsslideshow-player-area (excludes teacher panel) */
+.nctslidesshow-content .lmslabsslideshow-navigation {
     position: absolute;
     top: 0;
     left: 0;
@@ -113,7 +113,7 @@
     z-index: 5;
 }
 
-.nctslidesshow-content .slideshow-navigation .carousel-control {
+.nctslidesshow-content .lmslabsslideshow-navigation .carousel-control {
     position: absolute;
     top: 0;
     left: 0;
@@ -155,7 +155,7 @@
 }
 
 /* Place buttons in the padding gutters of .nctslidesshow-content.
-   .slideshow-player-area fills the content box (inside 64px padding).
+   .lmslabsslideshow-player-area fills the content box (inside 64px padding).
    Negative offsets push buttons into the padding area (still visible
    because overflow:hidden clips to the padding-box). */
 :root:not(#ss-theme-proof) .nctslidesshow-content .carousel-control-prev {
@@ -170,14 +170,14 @@
     width: 16px;
     height: 16px;
     background-size: 100% 100%;
-    background-image: url([[pix:mod_slideshow|carousel_prev]]);
+    background-image: url([[pix:mod_lmslabsslideshow|carousel_prev]]);
     opacity: 0.8;
 }
 :root:not(#ss-theme-proof) .nctslidesshow-content .carousel-control-next-icon {
     width: 16px;
     height: 16px;
     background-size: 100% 100%;
-    background-image: url([[pix:mod_slideshow|carousel_next]]);
+    background-image: url([[pix:mod_lmslabsslideshow|carousel_next]]);
     opacity: 0.8;
 }
 
@@ -278,22 +278,22 @@
 
 /* ======================================================= */
 
-#nct-slideshow-carousel {
+#nct-lmslabsslideshow-carousel {
     position: relative;
 }
 
-:root:not(#ss-theme-proof) #nct-slideshow-carousel {
+:root:not(#ss-theme-proof) #nct-lmslabsslideshow-carousel {
     height: auto;
 }
 
 /* Aspect-ratio container: carousel fills its aspect-ratio box */
-#nct-slideshow-carousel .carousel-inner,
-#nct-slideshow-carousel .carousel-item,
-#nct-slideshow-carousel .slideshow-image-only-wrapper {
+#nct-lmslabsslideshow-carousel .carousel-inner,
+#nct-lmslabsslideshow-carousel .carousel-item,
+#nct-lmslabsslideshow-carousel .lmslabsslideshow-image-only-wrapper {
     width: 100%;
     height: 100%;
 }
-#nct-slideshow-carousel .slideshow-image {
+#nct-lmslabsslideshow-carousel .lmslabsslideshow-image {
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -301,12 +301,12 @@
 }
 
 /* === Sorter UI === */
-.slideshow-sorter-wrapper {
+.lmslabsslideshow-sorter-wrapper {
     max-height: none;
     overflow: visible;
     width: 100%;
 }
-#slideshow-sorter {
+#lmslabsslideshow-sorter {
     list-style: none;
     margin: 12px 0 0;
     padding: 0;
@@ -315,20 +315,20 @@
     gap: 12px;
     width: 100%;
 }
-#slideshow-sorter > li.slideshow-sorter-item {
+#lmslabsslideshow-sorter > li.lmslabsslideshow-sorter-item {
     border: 1px solid rgba(0, 0, 0, .08);
     border-radius: 12px;
     background: #fff;
     box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
     transition: box-shadow .2s ease, transform .1s ease;
 }
-.slideshow-sorter-item-inner {
+.lmslabsslideshow-sorter-item-inner {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 10px 12px;
 }
-.slideshow-sorter-wrapper .ss-handle {
+.lmslabsslideshow-sorter-wrapper .ss-handle {
     width: 28px;
     height: 28px;
     display: inline-flex;
@@ -339,26 +339,26 @@
     user-select: none;
     color: #6b7280;
 }
-.slideshow-sorter-wrapper .ss-handle::before {
+.lmslabsslideshow-sorter-wrapper .ss-handle::before {
     content: "⋮⋮";
     line-height: 1;
     font-size: 18px;
 }
-.slideshow-sorter-item.dragging .ss-handle {
+.lmslabsslideshow-sorter-item.dragging .ss-handle {
     cursor: grabbing;
 }
-.slideshow-sorter-item-inner > img {
+.lmslabsslideshow-sorter-item-inner > img {
     object-fit: cover;
     border-radius: 8px;
     border: 1px solid rgba(0, 0, 0, .08);
     flex: 0 0 auto;
 }
 
-:root:not(#ss-theme-proof) .slideshow-sorter-item-inner > img {
+:root:not(#ss-theme-proof) .lmslabsslideshow-sorter-item-inner > img {
     width: 80px;
     height: 60px;
 }
-.slideshow-sorter-name {
+.lmslabsslideshow-sorter-name {
     flex: 1 1 auto;
     min-width: 0;
     font-weight: 600;
@@ -366,14 +366,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.slideshow-sorter-controls {
+.lmslabsslideshow-sorter-controls {
     margin-left: auto;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     flex: 0 0 auto;
 }
-.slideshow-sorter-controls .ss-move {
+.lmslabsslideshow-sorter-controls .ss-move {
     -webkit-appearance: none;
     appearance: none;
     border: 0;
@@ -384,17 +384,17 @@
     min-height: 30px;
     cursor: pointer;
 }
-.slideshow-sorter-controls .ss-move:hover {
+.lmslabsslideshow-sorter-controls .ss-move:hover {
     background: rgba(0, 0, 0, .06);
 }
-#slideshow-sorter > li.slideshow-sorter-item:hover {
+#lmslabsslideshow-sorter > li.lmslabsslideshow-sorter-item:hover {
     box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
 }
-#slideshow-sorter > li.slideshow-sorter-item.dragging {
+#lmslabsslideshow-sorter > li.lmslabsslideshow-sorter-item.dragging {
     transform: scale(.995);
     box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
 }
-#slideshow-sorter > li.slideshow-sorter-placeholder {
+#lmslabsslideshow-sorter > li.lmslabsslideshow-sorter-placeholder {
     border: 2px dashed rgba(0, 0, 0, .15);
     border-radius: 12px;
     background: rgba(0, 0, 0, .02);
@@ -402,11 +402,11 @@
 }
 
 @media (max-width: 640px) {
-    :root:not(#ss-theme-proof) .slideshow-sorter-item-inner > img {
+    :root:not(#ss-theme-proof) .lmslabsslideshow-sorter-item-inner > img {
         width: 64px;
         height: 48px;
     }
-    .slideshow-sorter-item-inner {
+    .lmslabsslideshow-sorter-item-inner {
         padding: 8px 10px;
         gap: 10px;
     }
@@ -418,70 +418,70 @@
     flex: 0 0 100%;
     max-width: 100%;
 }
-#fitem_id_reorderui .slideshow-sorter-wrapper,
-#fitem_id_reorderui #slideshow-sorter,
-#fitem_id_reorderui .slideshow-sorter-item-inner {
+#fitem_id_reorderui .lmslabsslideshow-sorter-wrapper,
+#fitem_id_reorderui #lmslabsslideshow-sorter,
+#fitem_id_reorderui .lmslabsslideshow-sorter-item-inner {
     width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #slideshow-sorter > li.slideshow-sorter-item {
+    #lmslabsslideshow-sorter > li.lmslabsslideshow-sorter-item {
         transition: none;
     }
 }
 
 
-#nct-slideshow-carousel .carousel-item {
+#nct-lmslabsslideshow-carousel .carousel-item {
     position: relative;
 }
 
 /* Smooth slide animation even without Bootstrap JS */
-#nct-slideshow-carousel .carousel-item {
+#nct-lmslabsslideshow-carousel .carousel-item {
     position: relative;
     display: none;
     transition: transform .6s ease;
 }
 
-#nct-slideshow-carousel .carousel-item.active,
-#nct-slideshow-carousel .carousel-item-next,
-#nct-slideshow-carousel .carousel-item-prev {
+#nct-lmslabsslideshow-carousel .carousel-item.active,
+#nct-lmslabsslideshow-carousel .carousel-item-next,
+#nct-lmslabsslideshow-carousel .carousel-item-prev {
     display: block;
 }
 
 /* initial positions of the incoming/outgoing items */
-#nct-slideshow-carousel .carousel-item-next {
+#nct-lmslabsslideshow-carousel .carousel-item-next {
     transform: translateX(100%);
 }
-#nct-slideshow-carousel .carousel-item-prev {
+#nct-lmslabsslideshow-carousel .carousel-item-prev {
     transform: translateX(-100%);
 }
 
 /* when the transition starts */
-#nct-slideshow-carousel .carousel-item-start {
+#nct-lmslabsslideshow-carousel .carousel-item-start {
     transform: translateX(0);
 }
-#nct-slideshow-carousel .carousel-item-end {
+#nct-lmslabsslideshow-carousel .carousel-item-end {
     transform: translateX(0);
 }
 
 /* current active moves out */
-#nct-slideshow-carousel .active.carousel-item-start {
+#nct-lmslabsslideshow-carousel .active.carousel-item-start {
     transform: translateX(-100%);
 }
-#nct-slideshow-carousel .active.carousel-item-end {
+#nct-lmslabsslideshow-carousel .active.carousel-item-end {
     transform: translateX(100%);
 }
 
 /* incoming item moves into place */
-#nct-slideshow-carousel .carousel-item-next.carousel-item-start {
+#nct-lmslabsslideshow-carousel .carousel-item-next.carousel-item-start {
     transform: translateX(0);
 }
-#nct-slideshow-carousel .carousel-item-prev.carousel-item-end {
+#nct-lmslabsslideshow-carousel .carousel-item-prev.carousel-item-end {
     transform: translateX(0);
 }
 
 /* === Voiceover Controls === */
-.slideshow-voiceover-controls {
+.lmslabsslideshow-voiceover-controls {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -497,11 +497,11 @@
     max-width: 90%;
 }
 
-.slideshow-image-only-wrapper {
+.lmslabsslideshow-image-only-wrapper {
     position: relative;
 }
 
-.slideshow-vo-btn {
+.lmslabsslideshow-vo-btn {
     background: none;
     border: none;
     color: #fff;
@@ -517,11 +517,11 @@
     transition: background 0.2s;
 }
 
-.slideshow-vo-btn:hover {
+.lmslabsslideshow-vo-btn:hover {
     background: rgba(255, 255, 255, 0.2);
 }
 
-.slideshow-vo-progress {
+.lmslabsslideshow-vo-progress {
     flex: 1;
     height: 4px;
     background: rgba(255, 255, 255, 0.3);
@@ -530,7 +530,7 @@
     min-width: 80px;
 }
 
-.slideshow-vo-progress-bar {
+.lmslabsslideshow-vo-progress-bar {
     height: 100%;
     width: 0%;
     background: #3b82f6;
@@ -538,7 +538,7 @@
     transition: width 0.1s linear;
 }
 
-.slideshow-vo-status {
+.lmslabsslideshow-vo-status {
     color: rgba(255, 255, 255, 0.8);
     font-size: 11px;
     white-space: nowrap;
@@ -546,7 +546,7 @@
 }
 
 /* === Teacher Voiceover Panel === */
-.slideshow-teacher-panel {
+.lmslabsslideshow-teacher-panel {
     max-width: 1100px;
     margin: 0 auto 16px;
     border: 1px solid #e0e7ff;
@@ -554,7 +554,7 @@
     background: #f0f4ff;
     overflow: hidden;
 }
-.slideshow-teacher-panel-header {
+.lmslabsslideshow-teacher-panel-header {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -562,74 +562,74 @@
     border-bottom: 1px solid #e0e7ff;
     color: #1e3a5f;
 }
-.slideshow-teacher-panel-status {
+.lmslabsslideshow-teacher-panel-status {
     margin-left: auto;
 }
-.slideshow-vo-badge {
+.lmslabsslideshow-vo-badge {
     display: inline-block;
     padding: 2px 10px;
     border-radius: 12px;
     font-size: 12px;
     font-weight: 600;
 }
-.slideshow-vo-badge-ready {
+.lmslabsslideshow-vo-badge-ready {
     background: #d1fae5;
     color: #065f46;
 }
-.slideshow-vo-badge-pending {
+.lmslabsslideshow-vo-badge-pending {
     background: #fef3c7;
     color: #92400e;
 }
-.slideshow-vo-badge-error {
+.lmslabsslideshow-vo-badge-error {
     background: #fee2e2;
     color: #991b1b;
 }
-.slideshow-vo-badge-disabled {
+.lmslabsslideshow-vo-badge-disabled {
     background: #e5e7eb;
     color: #6b7280;
 }
-.slideshow-teacher-panel-body {
+.lmslabsslideshow-teacher-panel-body {
     padding: 12px 16px;
 }
-.slideshow-teacher-panel-desc {
+.lmslabsslideshow-teacher-panel-desc {
     margin: 0 0 12px;
     font-size: 13px;
     color: #475569;
     line-height: 1.5;
 }
-.slideshow-teacher-panel-actions {
+.lmslabsslideshow-teacher-panel-actions {
     display: flex;
     align-items: center;
     gap: 16px;
     flex-wrap: wrap;
 }
-.slideshow-teacher-panel-actions .btn {
+.lmslabsslideshow-teacher-panel-actions .btn {
     display: inline-flex;
     align-items: center;
 }
-.slideshow-vo-progress-wrap {
+.lmslabsslideshow-vo-progress-wrap {
     display: flex;
     align-items: center;
     gap: 10px;
     flex: 1;
     min-width: 200px;
 }
-.slideshow-vo-gen-bar-bg {
+.lmslabsslideshow-vo-gen-bar-bg {
     flex: 1;
     height: 6px;
     background: #cbd5e1;
     border-radius: 3px;
     overflow: hidden;
 }
-.slideshow-vo-gen-bar {
+.lmslabsslideshow-vo-gen-bar {
     height: 100%;
     width: 30%;
     background: #3b82f6;
     border-radius: 3px;
-    animation: slideshow-vo-pulse 1.5s ease-in-out infinite;
+    animation: lmslabsslideshow-vo-pulse 1.5s ease-in-out infinite;
 }
 
-@keyframes slideshow-vo-pulse {
+@keyframes lmslabsslideshow-vo-pulse {
     0%,
     100% {
         width: 30%;
@@ -638,37 +638,37 @@
         width: 70%;
     }
 }
-.slideshow-vo-gen-text {
+.lmslabsslideshow-vo-gen-text {
     font-size: 12px;
     color: #64748b;
     white-space: nowrap;
 }
 
 /* === Per-Slide Voiceover Editor === */
-.slideshow-vo-slides-list {
+.lmslabsslideshow-vo-slides-list {
     margin-top: 16px;
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
-.slideshow-vo-slide-row {
+.lmslabsslideshow-vo-slide-row {
     border: 1px solid #e0e7ff;
     border-radius: 8px;
     background: #fff;
     padding: 12px;
 }
-.slideshow-vo-slide-header {
+.lmslabsslideshow-vo-slide-header {
     display: flex;
     align-items: center;
     gap: 10px;
     margin-bottom: 8px;
 }
-.slideshow-vo-slide-thumb-wrap {
+.lmslabsslideshow-vo-slide-thumb-wrap {
     position: relative;
     flex-shrink: 0;
     cursor: pointer;
 }
-.slideshow-vo-slide-thumb {
+.lmslabsslideshow-vo-slide-thumb {
     width: 64px;
     height: 48px;
     object-fit: cover;
@@ -676,7 +676,7 @@
     border: 1px solid rgba(0, 0, 0, .08);
     flex-shrink: 0;
 }
-.slideshow-vo-slide-thumb-expanded {
+.lmslabsslideshow-vo-slide-thumb-expanded {
     display: none;
     position: fixed;
     z-index: 10000;
@@ -692,23 +692,23 @@
     padding: 4px;
     pointer-events: none;
 }
-.slideshow-vo-slide-info {
+.lmslabsslideshow-vo-slide-info {
     flex: 1;
     display: flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
 }
-.slideshow-vo-slide-label {
+.lmslabsslideshow-vo-slide-label {
     font-weight: 600;
     font-size: 13px;
     color: #1e3a5f;
     white-space: nowrap;
 }
-.slideshow-vo-slide-text-wrap {
+.lmslabsslideshow-vo-slide-text-wrap {
     position: relative;
 }
-.slideshow-vo-slide-textarea {
+.lmslabsslideshow-vo-slide-textarea {
     width: 100%;
     font-size: 13px;
     line-height: 1.5;
@@ -720,22 +720,22 @@
     color: #374151;
     background: #fafbfc;
 }
-.slideshow-vo-slide-textarea:focus {
+.lmslabsslideshow-vo-slide-textarea:focus {
     border-color: #6366f1;
     outline: none;
     box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
     background: #fff;
 }
-.slideshow-vo-slide-text-actions {
+.lmslabsslideshow-vo-slide-text-actions {
     display: flex;
     justify-content: flex-end;
     margin-top: 4px;
 }
-.slideshow-vo-slide-gen-btn {
+.lmslabsslideshow-vo-slide-gen-btn {
     flex-shrink: 0;
     font-size: 12px;
 }
-.slideshow-vo-toggle-btn {
+.lmslabsslideshow-vo-toggle-btn {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
@@ -750,54 +750,54 @@
     cursor: pointer;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
-.slideshow-vo-toggle-btn:hover {
+.lmslabsslideshow-vo-toggle-btn:hover {
     background: #f3f4f6;
     border-color: #9ca3af;
     color: #374151;
 }
-.slideshow-vo-toggle-btn.is-disabled {
+.lmslabsslideshow-vo-toggle-btn.is-disabled {
     background: #fee2e2;
     border-color: #fca5a5;
     color: #dc2626;
 }
-.slideshow-vo-toggle-btn.is-disabled:hover {
+.lmslabsslideshow-vo-toggle-btn.is-disabled:hover {
     background: #fecaca;
     border-color: #f87171;
 }
-.slideshow-vo-slide-row.vo-disabled {
+.lmslabsslideshow-vo-slide-row.vo-disabled {
     opacity: 0.55;
     background: #f9fafb;
 }
-.slideshow-vo-slide-row.vo-disabled .slideshow-vo-slide-textarea {
+.lmslabsslideshow-vo-slide-row.vo-disabled .lmslabsslideshow-vo-slide-textarea {
     background: #f3f4f6;
     color: #9ca3af;
 }
 
 @media (max-width: 640px) {
-    .slideshow-vo-slide-thumb {
+    .lmslabsslideshow-vo-slide-thumb {
         width: 48px;
         height: 36px;
     }
-    .slideshow-vo-slide-thumb-expanded {
+    .lmslabsslideshow-vo-slide-thumb-expanded {
         max-width: 90vw;
         max-height: 300px;
     }
-    .slideshow-vo-slide-header {
+    .lmslabsslideshow-vo-slide-header {
         flex-wrap: wrap;
         gap: 6px;
     }
 }
 
-.slideshow-vo-reload-hint {
+.lmslabsslideshow-vo-reload-hint {
     margin: 8px 0;
     text-align: center;
 }
 
 /* === PowerPoint Import Dropzone === */
-.slideshow-pptx-import {
+.lmslabsslideshow-pptx-import {
     margin-bottom: 16px;
 }
-.slideshow-pptx-dropzone {
+.lmslabsslideshow-pptx-dropzone {
     border: 2px dashed #cbd5e1;
     border-radius: 12px;
     padding: 32px 24px;
@@ -806,50 +806,50 @@
     transition: border-color .2s, background .2s;
     background: #fafbfc;
 }
-.slideshow-pptx-dropzone:hover,
-.slideshow-pptx-dropzone.dragover {
+.lmslabsslideshow-pptx-dropzone:hover,
+.lmslabsslideshow-pptx-dropzone.dragover {
     border-color: #3b82f6;
     background: #eff6ff;
 }
-.slideshow-pptx-dropzone-inner {
+.lmslabsslideshow-pptx-dropzone-inner {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 8px;
 }
-.slideshow-pptx-dropzone-inner svg {
+.lmslabsslideshow-pptx-dropzone-inner svg {
     opacity: 0.5;
 }
-.slideshow-pptx-dropzone:hover .slideshow-pptx-dropzone-inner svg,
-.slideshow-pptx-dropzone.dragover .slideshow-pptx-dropzone-inner svg {
+.lmslabsslideshow-pptx-dropzone:hover .lmslabsslideshow-pptx-dropzone-inner svg,
+.lmslabsslideshow-pptx-dropzone.dragover .lmslabsslideshow-pptx-dropzone-inner svg {
     opacity: 0.8;
     stroke: #3b82f6;
 }
-.slideshow-pptx-dropzone-text {
+.lmslabsslideshow-pptx-dropzone-text {
     margin: 0;
     font-size: 14px;
     font-weight: 500;
     color: #475569;
 }
-.slideshow-pptx-dropzone-formats {
+.lmslabsslideshow-pptx-dropzone-formats {
     margin: 0;
     font-size: 12px;
     color: #94a3b8;
 }
-.slideshow-pptx-dropzone-sizelimit {
+.lmslabsslideshow-pptx-dropzone-sizelimit {
     margin: 6px 0 0;
     font-size: 12px;
     font-weight: 600;
     color: #64748b;
 }
-.slideshow-pptx-dropzone-compress {
+.lmslabsslideshow-pptx-dropzone-compress {
     margin: 4px 0 0;
     font-size: 11px;
     color: #94a3b8;
     line-height: 1.4;
     max-width: 480px;
 }
-.slideshow-pptx-progress {
+.lmslabsslideshow-pptx-progress {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -859,39 +859,39 @@
     border-radius: 8px;
     border: 1px solid #dbeafe;
 }
-.slideshow-pptx-progress-bar-bg {
+.lmslabsslideshow-pptx-progress-bar-bg {
     flex: 1;
     height: 6px;
     background: #cbd5e1;
     border-radius: 3px;
     overflow: hidden;
 }
-.slideshow-pptx-progress-bar {
+.lmslabsslideshow-pptx-progress-bar {
     height: 100%;
     width: 0%;
     background: #3b82f6;
     border-radius: 3px;
     transition: width 0.3s ease;
 }
-.slideshow-pptx-progress-text {
+.lmslabsslideshow-pptx-progress-text {
     font-size: 12px;
     color: #475569;
     white-space: nowrap;
     min-width: 100px;
 }
-.slideshow-pptx-result {
+.lmslabsslideshow-pptx-result {
     margin-top: 10px;
     padding: 10px 14px;
     border-radius: 8px;
     font-size: 13px;
     font-weight: 500;
 }
-.slideshow-pptx-result.success {
+.lmslabsslideshow-pptx-result.success {
     background: #ecfdf5;
     border: 1px solid #10b981;
     color: #065f46;
 }
-.slideshow-pptx-result.error {
+.lmslabsslideshow-pptx-result.error {
     background: #fef2f2;
     border: 1px solid #ef4444;
     color: #991b1b;
@@ -929,34 +929,34 @@
     padding-left: 0;
     padding-right: 0;
 }
-.slideshow-pptx-dropzone {
+.lmslabsslideshow-pptx-dropzone {
     width: 100%;
     box-sizing: border-box;
 }
 
-/* === Prevent slideshow from overlapping Moodle navigation === */
-/* Moodle Boost nav typically uses z-index 1030+. Force slideshow stacking context low.   */
-/* Scoped to slideshow view page only so admin pages are never affected.                  */
+/* === Prevent lmslabsslideshow from overlapping Moodle navigation === */
+/* Moodle Boost nav typically uses z-index 1030+. Force lmslabsslideshow stacking context low.   */
+/* Scoped to lmslabsslideshow view page only so admin pages are never affected.                  */
 /* NOTE: .navbar intentionally omitted here — Boost sets position:sticky on the navbar.  */
 /* Overriding it with position:relative breaks sticky behaviour and causes the site logo  */
 /* to scroll down and overlap the course-index drawer. z-index alone is sufficient since  */
 /* the navbar already has a positioning context from Boost.                               */
-#page-mod-slideshow-view .primary-navigation,
-#page-mod-slideshow-view .secondary-navigation,
-#page-mod-slideshow-view .moremenu {
+#page-mod-lmslabsslideshow-view .primary-navigation,
+#page-mod-lmslabsslideshow-view .secondary-navigation,
+#page-mod-lmslabsslideshow-view .moremenu {
     position: relative;
     z-index: 1030;
 }
-#page-mod-slideshow-view .navbar {
+#page-mod-lmslabsslideshow-view .navbar {
     z-index: 1030;
 }
 
 /* ============================================================
-   VIDEO & POSTER SLIDE STYLES  (mod_slideshow v1.6.26)
+   VIDEO & POSTER SLIDE STYLES  (mod_lmslabsslideshow v1.6.26)
    ============================================================ */
 
 /* Video wrapper — fills the carousel-item box */
-.nctslidesshow-content .slideshow-video-wrapper {
+.nctslidesshow-content .lmslabsslideshow-video-wrapper {
     width: 100%;
     height: 100%;
     display: flex;
@@ -967,15 +967,15 @@
 }
 
 /* Ratio box for iframe / HTML5 video: fills available height */
-.nctslidesshow-content .slideshow-video-ratio-box {
+.nctslidesshow-content .lmslabsslideshow-video-ratio-box {
     flex: 1 1 auto;
     position: relative;
     overflow: hidden;
     min-height: 0;
 }
 
-.nctslidesshow-content .slideshow-video-frame,
-.nctslidesshow-content .slideshow-video-element {
+.nctslidesshow-content .lmslabsslideshow-video-frame,
+.nctslidesshow-content .lmslabsslideshow-video-element {
     position: absolute;
     top: 0;
     left: 0;
@@ -987,7 +987,7 @@
 }
 
 /* Slide title (shown below video or poster image) */
-.nctslidesshow-content .slideshow-slide-title {
+.nctslidesshow-content .lmslabsslideshow-slide-title {
     padding: 8px 14px 10px;
     font-size: 0.92rem;
     font-weight: 500;
@@ -1001,7 +1001,7 @@
 }
 
 /* Watch-time gating bar — shown inside video slide when requirement not yet met */
-.nctslidesshow-content .slideshow-video-watch-bar {
+.nctslidesshow-content .lmslabsslideshow-video-watch-bar {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1015,25 +1015,25 @@
     transition: opacity 0.5s ease;
 }
 
-.nctslidesshow-content .slideshow-video-watch-inner {
+.nctslidesshow-content .lmslabsslideshow-video-watch-inner {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.nctslidesshow-content .slideshow-video-watch-inner svg {
+.nctslidesshow-content .lmslabsslideshow-video-watch-inner svg {
     flex-shrink: 0;
     color: #d97706;
 }
 
 /* Satisfied state — turns green before fading */
-.nctslidesshow-content .slideshow-video-watch-bar.ss-watch-satisfied {
+.nctslidesshow-content .lmslabsslideshow-video-watch-bar.ss-watch-satisfied {
     background: rgba(16, 185, 129, 0.12);
     border-color: #10b981;
     color: #064e3b;
 }
 
-.nctslidesshow-content .slideshow-video-watch-bar.ss-watch-satisfied svg {
+.nctslidesshow-content .lmslabsslideshow-video-watch-bar.ss-watch-satisfied svg {
     color: #059669;
 }
 
@@ -1056,7 +1056,7 @@
         transform: translateX(4px);
     }
 }
-.nctslidesshow-content .slideshow-video-watch-bar.ss-watch-shake {
+.nctslidesshow-content .lmslabsslideshow-video-watch-bar.ss-watch-shake {
     animation: ss-shake 0.5s ease;
 }
 
@@ -1064,16 +1064,16 @@
    EXTRA SLIDE SORTER ITEM STYLES
    ============================================================ */
 
-.slideshow-sorter-item.ss-extra-sorter-item {
+.lmslabsslideshow-sorter-item.ss-extra-sorter-item {
     background: #f0f4ff;
     border-color: #c7d2fe;
 }
 
-.slideshow-sorter-item.ss-extra-sorter-item:hover {
+.lmslabsslideshow-sorter-item.ss-extra-sorter-item:hover {
     background: #e5edff;
 }
 
-.slideshow-sorter-extra-inner {
+.lmslabsslideshow-sorter-extra-inner {
     gap: 8px;
 }
 
@@ -1102,7 +1102,7 @@
     border: 1px solid #86efac;
 }
 
-.slideshow-sorter-name.ss-extra-name {
+.lmslabsslideshow-sorter-name.ss-extra-name {
     font-size: 0.82rem;
     color: #374151;
 }
@@ -1165,7 +1165,7 @@
 }
 
 /* Bring your own AI: narration runs on the site's own AI. */
-.slideshow-ownai-badge {
+.lmslabsslideshow-ownai-badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1181,11 +1181,11 @@
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
 }
 
-.slideshow-ownai-badge .fa {
+.lmslabsslideshow-ownai-badge .fa {
     font-size: 14px;
 }
 
-[data-bs-theme="dark"] .slideshow-ownai-badge {
+[data-bs-theme="dark"] .lmslabsslideshow-ownai-badge {
     border-color: rgba(93, 149, 91, 0.4);
     background: rgba(93, 149, 91, 0.14);
     color: #aecaad;

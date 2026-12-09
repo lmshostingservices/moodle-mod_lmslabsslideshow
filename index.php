@@ -17,7 +17,7 @@
 /**
  * Lists all AI Slideshow with Voiceover activities in a course.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 LMS Hosting Services
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,28 +28,28 @@ $id = required_param('id', PARAM_INT);
 $course = $DB->get_record('course', ['id' => $id], '*', MUST_EXIST);
 require_login($course);
 $coursecontext = context_course::instance($course->id);
-require_capability('mod/slideshow:view', $coursecontext);
+require_capability('mod/lmslabsslideshow:view', $coursecontext);
 
-$event = \mod_slideshow\event\course_module_instance_list_viewed::create(['context' => $coursecontext]);
+$event = \mod_lmslabsslideshow\event\course_module_instance_list_viewed::create(['context' => $coursecontext]);
 $event->add_record_snapshot('course', $course);
 $event->trigger();
 
 if (class_exists('\core_courseformat\activityoverviewbase')) {
-    \core_courseformat\activityoverviewbase::redirect_to_overview_page($course->id, 'slideshow');
+    \core_courseformat\activityoverviewbase::redirect_to_overview_page($course->id, 'lmslabsslideshow');
 }
 
-$PAGE->set_url('/mod/slideshow/index.php', ['id' => $course->id]);
-$PAGE->set_title(format_string($course->shortname) . ': ' . get_string('modulenameplural', 'mod_slideshow'));
+$PAGE->set_url('/mod/lmslabsslideshow/index.php', ['id' => $course->id]);
+$PAGE->set_title(format_string($course->shortname) . ': ' . get_string('modulenameplural', 'mod_lmslabsslideshow'));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_pagelayout('incourse');
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('modulenameplural', 'mod_slideshow'));
+echo $OUTPUT->heading(get_string('modulenameplural', 'mod_lmslabsslideshow'));
 
-$instances = get_all_instances_in_course('slideshow', $course);
+$instances = get_all_instances_in_course('lmslabsslideshow', $course);
 if (!$instances) {
     notice(
-        get_string('thereareno', 'moodle', get_string('modulenameplural', 'mod_slideshow')),
+        get_string('thereareno', 'moodle', get_string('modulenameplural', 'mod_lmslabsslideshow')),
         new moodle_url('/course/view.php', ['id' => $course->id])
     );
 }
@@ -57,11 +57,11 @@ $table = new html_table();
 $table->head = [get_string('name'), get_string('description')];
 foreach ($instances as $instance) {
     $link = html_writer::link(
-        new moodle_url('/mod/slideshow/view.php', ['id' => $instance->coursemodule]),
+        new moodle_url('/mod/lmslabsslideshow/view.php', ['id' => $instance->coursemodule]),
         format_string($instance->name),
         $instance->visible ? [] : ['class' => 'dimmed']
     );
-    $table->data[] = [$link, format_module_intro('slideshow', $instance, $instance->coursemodule)];
+    $table->data[] = [$link, format_module_intro('lmslabsslideshow', $instance, $instance->coursemodule)];
 }
 echo html_writer::table($table);
 echo $OUTPUT->footer();

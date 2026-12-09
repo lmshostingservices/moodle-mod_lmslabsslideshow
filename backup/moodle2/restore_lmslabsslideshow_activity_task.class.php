@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Defines the restore task for the slideshow activity.
+ * Defines the restore task for the lmslabsslideshow activity.
  *
- * @package     mod_slideshow
+ * @package     mod_lmslabsslideshow
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -25,12 +25,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once($CFG->dirroot . '/mod/slideshow/backup/moodle2/restore_slideshow_stepslib.php');
+require_once($CFG->dirroot . '/mod/lmslabsslideshow/backup/moodle2/restore_lmslabsslideshow_stepslib.php');
 
 /**
- * Defines the restore task for the slideshow activity.
+ * Defines the restore task for the lmslabsslideshow activity.
  */
-class restore_slideshow_activity_task extends restore_activity_task {
+class restore_lmslabsslideshow_activity_task extends restore_activity_task {
     /**
      * No specific settings for this restore task.
      */
@@ -41,7 +41,7 @@ class restore_slideshow_activity_task extends restore_activity_task {
      * Defines the steps that will be executed by the task.
      */
     protected function define_my_steps() {
-        $this->add_step(new restore_slideshow_activity_structure_step('slideshow_structure', 'slideshow.xml'));
+        $this->add_step(new restore_lmslabsslideshow_activity_structure_step('lmslabsslideshow_structure', 'lmslabsslideshow.xml'));
     }
 
 
@@ -52,7 +52,7 @@ class restore_slideshow_activity_task extends restore_activity_task {
     public static function define_decode_contents() {
         $contents = [];
 
-        $contents[] = new restore_decode_content('slideshow', ['intro'], 'slideshow');
+        $contents[] = new restore_decode_content('lmslabsslideshow', ['intro'], 'lmslabsslideshow');
 
         return $contents;
     }

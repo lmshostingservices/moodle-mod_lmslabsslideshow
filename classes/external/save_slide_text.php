@@ -17,12 +17,12 @@
 /**
  * Slideshow - Save custom voiceover text for a slide
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2025 AI Grader
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_slideshow\external;
+namespace mod_lmslabsslideshow\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -30,18 +30,18 @@ global $CFG;
 require_once($CFG->libdir . '/externallib.php');
 
 if (class_exists('\core_external\external_api')) {
-    if (!class_exists('\mod_slideshow\external\st_external_api')) {
-        class_alias('\core_external\external_api', '\mod_slideshow\external\st_external_api');
-        class_alias('\core_external\external_function_parameters', '\mod_slideshow\external\st_external_function_parameters');
-        class_alias('\core_external\external_single_structure', '\mod_slideshow\external\st_external_single_structure');
-        class_alias('\core_external\external_value', '\mod_slideshow\external\st_external_value');
+    if (!class_exists('\mod_lmslabsslideshow\external\st_external_api')) {
+        class_alias('\core_external\external_api', '\mod_lmslabsslideshow\external\st_external_api');
+        class_alias('\core_external\external_function_parameters', '\mod_lmslabsslideshow\external\st_external_function_parameters');
+        class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\external\st_external_single_structure');
+        class_alias('\core_external\external_value', '\mod_lmslabsslideshow\external\st_external_value');
     }
 } else {
-    if (!class_exists('\mod_slideshow\external\st_external_api')) {
-        class_alias('\external_api', '\mod_slideshow\external\st_external_api');
-        class_alias('\external_function_parameters', '\mod_slideshow\external\st_external_function_parameters');
-        class_alias('\external_single_structure', '\mod_slideshow\external\st_external_single_structure');
-        class_alias('\external_value', '\mod_slideshow\external\st_external_value');
+    if (!class_exists('\mod_lmslabsslideshow\external\st_external_api')) {
+        class_alias('\external_api', '\mod_lmslabsslideshow\external\st_external_api');
+        class_alias('\external_function_parameters', '\mod_lmslabsslideshow\external\st_external_function_parameters');
+        class_alias('\external_single_structure', '\mod_lmslabsslideshow\external\st_external_single_structure');
+        class_alias('\external_value', '\mod_lmslabsslideshow\external\st_external_value');
     }
 }
 
@@ -87,15 +87,15 @@ class save_slide_text extends st_external_api {
             'customtext' => $customtext,
         ]);
 
-        $cm = get_coursemodule_from_id('slideshow', $params['cmid'], 0, false, MUST_EXIST);
+        $cm = get_coursemodule_from_id('lmslabsslideshow', $params['cmid'], 0, false, MUST_EXIST);
         $context = context_module::instance($cm->id);
         self::validate_context($context);
-        require_capability('mod/slideshow:manage', $context);
+        require_capability('mod/lmslabsslideshow:manage', $context);
 
-        $slideshow = $DB->get_record('slideshow', ['id' => $cm->instance], '*', MUST_EXIST);
+        $lmslabsslideshow = $DB->get_record('lmslabsslideshow', ['id' => $cm->instance], '*', MUST_EXIST);
 
-        $existing = $DB->get_record('slideshow_voiceovers', [
-            'slideshowid' => $slideshow->id,
+        $existing = $DB->get_record('lmslabsslideshow_voiceovers', [
+            'lmslabsslideshowid' => $lmslabsslideshow->id,
             'filename' => $params['filename'],
         ]);
 
@@ -104,17 +104,17 @@ class save_slide_text extends st_external_api {
         if ($existing) {
             $existing->customtext = $trimmed;
             $existing->timemodified = time();
-            $DB->update_record('slideshow_voiceovers', $existing);
+            $DB->update_record('lmslabsslideshow_voiceovers', $existing);
         } else {
             $record = new \stdClass();
-            $record->slideshowid = $slideshow->id;
+            $record->lmslabsslideshowid = $lmslabsslideshow->id;
             $record->filename = $params['filename'];
             $record->customtext = $trimmed;
             $record->status = 'pending';
             $record->creditscharged = 0;
             $record->timecreated = time();
             $record->timemodified = time();
-            $DB->insert_record('slideshow_voiceovers', $record);
+            $DB->insert_record('lmslabsslideshow_voiceovers', $record);
         }
 
         return ['success' => true, 'error' => ''];

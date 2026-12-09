@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/slideshow/db" VERSION="2026061700026" COMMENT="XMLDB file for Moodle mod_slideshow"
+<XMLDB PATH="mod/lmslabsslideshow/db" VERSION="2026061700026" COMMENT="XMLDB file for Moodle mod_lmslabsslideshow"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
   <TABLES>
-    <TABLE NAME="slideshow" COMMENT="Defines instances of the slideshow module">
+    <TABLE NAME="lmslabsslideshow" COMMENT="Defines instances of the lmslabsslideshow module">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Links slideshow to a Moodle course"/>
+        <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Links lmslabsslideshow to a Moodle course"/>
         <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="intro" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
@@ -29,10 +29,10 @@
         <INDEX NAME="course" UNIQUE="false" FIELDS="course"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="slideshow_voiceovers" COMMENT="Stores per-slide voiceover audio data and OCR text">
+    <TABLE NAME="lmslabsslideshow_voiceovers" COMMENT="Stores per-slide voiceover audio data and OCR text">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="slideshowid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="lmslabsslideshowid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="filename" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Original image filename to match slide"/>
         <FIELD NAME="contenthash" TYPE="char" LENGTH="40" NOTNULL="false" SEQUENCE="false" COMMENT="SHA1 of source image for change detection"/>
         <FIELD NAME="ocrtext" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Extracted text from image via OCR"/>
@@ -53,10 +53,10 @@
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="slideshowid_filename" UNIQUE="true" FIELDS="slideshowid, filename"/>
+        <INDEX NAME="lmslabsslideshowid_filename" UNIQUE="true" FIELDS="lmslabsslideshowid, filename"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="slideshow_completion" COMMENT="Tracks per-user slide viewing progress for completion">
+    <TABLE NAME="lmslabsslideshow_completion" COMMENT="Tracks per-user slide viewing progress for completion">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="instanceid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -74,10 +74,10 @@
         <INDEX NAME="instanceid_userid" UNIQUE="true" FIELDS="instanceid, userid"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="slideshow_extra_slides" COMMENT="Video and poster slides for slideshow activities">
+    <TABLE NAME="lmslabsslideshow_extra_slides" COMMENT="Video and poster slides for lmslabsslideshow activities">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="slideshowid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Foreign key to slideshow.id"/>
+        <FIELD NAME="lmslabsslideshowid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Foreign key to lmslabsslideshow.id"/>
         <FIELD NAME="sortorder" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Position in combined slide sequence (shared with image file sortorders)"/>
         <FIELD NAME="slidetype" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="video" SEQUENCE="false" COMMENT="video or poster"/>
         <FIELD NAME="title" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Optional label shown below the slide"/>
@@ -92,7 +92,7 @@
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="slideshowid" UNIQUE="false" FIELDS="slideshowid"/>
+        <INDEX NAME="lmslabsslideshowid" UNIQUE="false" FIELDS="lmslabsslideshowid"/>
       </INDEXES>
     </TABLE>
   </TABLES>

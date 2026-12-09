@@ -15,28 +15,28 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * mod_slideshow file.
+ * mod_lmslabsslideshow file.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_slideshow;
+namespace mod_lmslabsslideshow;
 
 defined('MOODLE_INTERNAL') || die();
 
 if (class_exists('\core_external\external_api')) {
-    class_alias('\core_external\external_api', '\mod_slideshow\compat_external_api');
-    class_alias('\core_external\external_function_parameters', '\mod_slideshow\compat_external_function_parameters');
-    class_alias('\core_external\external_single_structure', '\mod_slideshow\compat_external_single_structure');
-    class_alias('\core_external\external_value', '\mod_slideshow\compat_external_value');
+    class_alias('\core_external\external_api', '\mod_lmslabsslideshow\compat_external_api');
+    class_alias('\core_external\external_function_parameters', '\mod_lmslabsslideshow\compat_external_function_parameters');
+    class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\compat_external_single_structure');
+    class_alias('\core_external\external_value', '\mod_lmslabsslideshow\compat_external_value');
 } else {
     require_once($CFG->libdir . '/externallib.php');
-    class_alias('\external_api', '\mod_slideshow\compat_external_api');
-    class_alias('\external_function_parameters', '\mod_slideshow\compat_external_function_parameters');
-    class_alias('\external_single_structure', '\mod_slideshow\compat_external_single_structure');
-    class_alias('\external_value', '\mod_slideshow\compat_external_value');
+    class_alias('\external_api', '\mod_lmslabsslideshow\compat_external_api');
+    class_alias('\external_function_parameters', '\mod_lmslabsslideshow\compat_external_function_parameters');
+    class_alias('\external_single_structure', '\mod_lmslabsslideshow\compat_external_single_structure');
+    class_alias('\external_value', '\mod_lmslabsslideshow\compat_external_value');
 }
 
 /**
@@ -70,15 +70,15 @@ class external extends compat_external_api {
             'slideindex'    => $slideindex,
         ]);
 
-        $slideshow = $DB->get_record('slideshow', ['id' => $slideinstance], '*', MUST_EXIST);
-        [$course, $cm] = get_course_and_cm_from_instance($slideshow->id, 'slideshow');
+        $lmslabsslideshow = $DB->get_record('lmslabsslideshow', ['id' => $slideinstance], '*', MUST_EXIST);
+        [$course, $cm] = get_course_and_cm_from_instance($lmslabsslideshow->id, 'lmslabsslideshow');
 
         $context = \context_module::instance($cm->id);
         self::validate_context($context);
-        require_capability('mod/slideshow:view', $context);
+        require_capability('mod/lmslabsslideshow:view', $context);
 
         $fs = get_file_storage();
-        $files = $fs->get_area_files($context->id, 'mod_slideshow', 'slideimages', $slideshow->id, 'sortorder, id', false);
+        $files = $fs->get_area_files($context->id, 'mod_lmslabsslideshow', 'slideimages', $lmslabsslideshow->id, 'sortorder, id', false);
         $realcount = count($files);
 
         $slideviewed = max(1, (int)$slideindex + 1);
@@ -88,8 +88,8 @@ class external extends compat_external_api {
 
         $iscompleted = ($realcount > 0 && $slideviewed >= $realcount);
 
-        $params = ['instanceid' => $slideshow->id, 'userid' => $USER->id];
-        if ($rec = $DB->get_record('slideshow_completion', $params)) {
+        $params = ['instanceid' => $lmslabsslideshow->id, 'userid' => $USER->id];
+        if ($rec = $DB->get_record('lmslabsslideshow_completion', $params)) {
             $needsupdate =
                 $slideviewed > (int)$rec->viewed ||
                 (int)$rec->slidecount !== $realcount ||
@@ -100,11 +100,11 @@ class external extends compat_external_api {
                 $rec->slidecount   = $realcount;
                 $rec->completion   = $iscompleted ? 1 : 0;
                 $rec->timemodified = time();
-                $DB->update_record('slideshow_completion', $rec);
+                $DB->update_record('lmslabsslideshow_completion', $rec);
             }
         } else {
-            $DB->insert_record('slideshow_completion', (object)[
-                'instanceid'   => $slideshow->id,
+            $DB->insert_record('lmslabsslideshow_completion', (object)[
+                'instanceid'   => $lmslabsslideshow->id,
                 'userid'       => $USER->id,
                 'viewed'       => $slideviewed,
                 'slidecount'   => $realcount,
@@ -114,7 +114,7 @@ class external extends compat_external_api {
             ]);
         }
 
-        $completionenabled = ($cm->completion == COMPLETION_TRACKING_AUTOMATIC && !empty($slideshow->completionallslides));
+        $completionenabled = ($cm->completion == COMPLETION_TRACKING_AUTOMATIC && !empty($lmslabsslideshow->completionallslides));
         if ($iscompleted && $completionenabled) {
             $completion = new \completion_info($course);
             if ($completion->is_enabled() && $completion->is_enabled($cm)) {

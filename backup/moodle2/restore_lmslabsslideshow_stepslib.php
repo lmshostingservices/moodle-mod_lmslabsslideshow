@@ -15,18 +15,18 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Defines the structure of the slideshow activity restore steps.
+ * Defines the structure of the lmslabsslideshow activity restore steps.
  *
- * @package     mod_slideshow
+ * @package     mod_lmslabsslideshow
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 /**
- * Restores the structure of a slideshow activity.
+ * Restores the structure of a lmslabsslideshow activity.
  */
-class restore_slideshow_activity_structure_step extends restore_activity_structure_step {
+class restore_lmslabsslideshow_activity_structure_step extends restore_activity_structure_step {
     /**
      * Defines the restore paths.
      *
@@ -36,14 +36,14 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
         $paths = [];
         $userinfo = $this->get_setting_value('userinfo');
 
-        $paths[] = new restore_path_element('slideshow', '/activity/slideshow');
-        $paths[] = new restore_path_element('slideshow_voiceover', '/activity/slideshow/voiceovers/voiceover');
-        $paths[] = new restore_path_element('slideshow_extra_slide', '/activity/slideshow/extra_slides/extra_slide');
+        $paths[] = new restore_path_element('lmslabsslideshow', '/activity/lmslabsslideshow');
+        $paths[] = new restore_path_element('lmslabsslideshow_voiceover', '/activity/lmslabsslideshow/voiceovers/voiceover');
+        $paths[] = new restore_path_element('lmslabsslideshow_extra_slide', '/activity/lmslabsslideshow/extra_slides/extra_slide');
 
         if ($userinfo) {
             $paths[] = new restore_path_element(
-                'slideshow_completion',
-                '/activity/slideshow/slideshowviews/slideshow_completion'
+                'lmslabsslideshow_completion',
+                '/activity/lmslabsslideshow/lmslabsslideshowviews/lmslabsslideshow_completion'
             );
         }
 
@@ -51,12 +51,12 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
     }
 
     /**
-     * Restores the slideshow record.
+     * Restores the lmslabsslideshow record.
      *
      * @param array|stdClass $data Backup data
      * @return void
      */
-    public function process_slideshow($data) {
+    public function process_lmslabsslideshow($data) {
         global $DB;
 
         $data = (object)$data;
@@ -64,7 +64,7 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
 
         $data->course = $this->get_courseid();
 
-        $newitemid = $DB->insert_record('slideshow', $data);
+        $newitemid = $DB->insert_record('lmslabsslideshow', $data);
         $this->apply_activity_instance($newitemid);
     }
 
@@ -74,15 +74,15 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
      * @param array|stdClass $data Backup data
      * @return void
      */
-    protected function process_slideshow_voiceover($data) {
+    protected function process_lmslabsslideshow_voiceover($data) {
         global $DB;
 
         $data = (object)$data;
-        $data->slideshowid = $this->get_new_parentid('slideshow');
+        $data->lmslabsslideshowid = $this->get_new_parentid('lmslabsslideshow');
         $data->timecreated = $data->timecreated ?? time();
         $data->timemodified = $data->timemodified ?? time();
 
-        $DB->insert_record('slideshow_voiceovers', $data);
+        $DB->insert_record('lmslabsslideshow_voiceovers', $data);
     }
 
     /**
@@ -91,19 +91,19 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
      * @param array|stdClass $data Backup data
      * @return void
      */
-    protected function process_slideshow_extra_slide($data) {
+    protected function process_lmslabsslideshow_extra_slide($data) {
         global $DB;
 
         $data = (object)$data;
         $oldid = $data->id;
-        $data->slideshowid = $this->get_new_parentid('slideshow');
+        $data->lmslabsslideshowid = $this->get_new_parentid('lmslabsslideshow');
         $data->timecreated = $data->timecreated ?? time();
         $data->timemodified = $data->timemodified ?? time();
 
-        $newitemid = $DB->insert_record('slideshow_extra_slides', $data);
+        $newitemid = $DB->insert_record('lmslabsslideshow_extra_slides', $data);
         // Pass true so Moodle maps the old itemid -> new itemid for file restore
         // (slideposterimages and slidevideofiles use extra_slide.id as itemid).
-        $this->set_mapping('slideshow_extra_slide', $oldid, $newitemid, true);
+        $this->set_mapping('lmslabsslideshow_extra_slide', $oldid, $newitemid, true);
     }
 
     /**
@@ -112,15 +112,15 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
      * @param array|stdClass $data Backup data
      * @return void
      */
-    protected function process_slideshow_completion($data) {
+    protected function process_lmslabsslideshow_completion($data) {
         global $DB;
 
         $data = (object)$data;
-        $data->instanceid = $this->get_new_parentid('slideshow');
+        $data->instanceid = $this->get_new_parentid('lmslabsslideshow');
         $data->userid = $this->get_mappingid('user', $data->userid);
 
         if ($data->userid) {
-            $DB->insert_record('slideshow_completion', $data);
+            $DB->insert_record('lmslabsslideshow_completion', $data);
         }
     }
 
@@ -130,11 +130,11 @@ class restore_slideshow_activity_structure_step extends restore_activity_structu
      * @return void
      */
     protected function after_execute() {
-        $this->add_related_files('mod_slideshow', 'intro', null);
-        $this->add_related_files('mod_slideshow', 'slideimages', 'slideshow');
-        $this->add_related_files('mod_slideshow', 'slidevoiceovers', 'slideshow');
-        // Restore poster images and uploaded video files; itemid maps via slideshow_extra_slide mapping.
-        $this->add_related_files('mod_slideshow', 'slideposterimages', 'slideshow_extra_slide');
-        $this->add_related_files('mod_slideshow', 'slidevideofiles', 'slideshow_extra_slide');
+        $this->add_related_files('mod_lmslabsslideshow', 'intro', null);
+        $this->add_related_files('mod_lmslabsslideshow', 'slideimages', 'lmslabsslideshow');
+        $this->add_related_files('mod_lmslabsslideshow', 'slidevoiceovers', 'lmslabsslideshow');
+        // Restore poster images and uploaded video files; itemid maps via lmslabsslideshow_extra_slide mapping.
+        $this->add_related_files('mod_lmslabsslideshow', 'slideposterimages', 'lmslabsslideshow_extra_slide');
+        $this->add_related_files('mod_lmslabsslideshow', 'slidevideofiles', 'lmslabsslideshow_extra_slide');
     }
 }
