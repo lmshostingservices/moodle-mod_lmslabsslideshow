@@ -15,15 +15,15 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Slideshow - Generate voiceovers for all slides in a slideshow
+ * Slideshow - Generate voiceovers for all slides in a lmslabsslideshow
  * Bulk endpoint to avoid N individual HTTP calls from the browser.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2025 AI Grader
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_slideshow\external;
+namespace mod_lmslabsslideshow\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -32,27 +32,30 @@ require_once($CFG->libdir . '/externallib.php');
 require_once($CFG->libdir . '/filelib.php');
 
 if (class_exists('\core_external\external_api')) {
-    if (!class_exists('\mod_slideshow\external\vo_external_api')) {
-        class_alias('\core_external\external_api', '\mod_slideshow\external\vo_external_api');
-        class_alias('\core_external\external_function_parameters', '\mod_slideshow\external\vo_external_function_parameters');
-        class_alias('\core_external\external_single_structure', '\mod_slideshow\external\vo_external_single_structure');
-        class_alias('\core_external\external_value', '\mod_slideshow\external\vo_external_value');
+    if (!class_exists('\mod_lmslabsslideshow\external\vo_external_api')) {
+        class_alias('\core_external\external_api', '\mod_lmslabsslideshow\external\vo_external_api');
+        class_alias(
+            '\core_external\external_function_parameters',
+            '\mod_lmslabsslideshow\external\vo_external_function_parameters'
+        );
+        class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\external\vo_external_single_structure');
+        class_alias('\core_external\external_value', '\mod_lmslabsslideshow\external\vo_external_value');
     }
 } else {
-    if (!class_exists('\mod_slideshow\external\vo_external_api')) {
-        class_alias('\external_api', '\mod_slideshow\external\vo_external_api');
-        class_alias('\external_function_parameters', '\mod_slideshow\external\vo_external_function_parameters');
-        class_alias('\external_single_structure', '\mod_slideshow\external\vo_external_single_structure');
-        class_alias('\external_value', '\mod_slideshow\external\vo_external_value');
+    if (!class_exists('\mod_lmslabsslideshow\external\vo_external_api')) {
+        class_alias('\external_api', '\mod_lmslabsslideshow\external\vo_external_api');
+        class_alias('\external_function_parameters', '\mod_lmslabsslideshow\external\vo_external_function_parameters');
+        class_alias('\external_single_structure', '\mod_lmslabsslideshow\external\vo_external_single_structure');
+        class_alias('\external_value', '\mod_lmslabsslideshow\external\vo_external_value');
     }
 }
 
 if (!class_exists('\core_external\external_multiple_structure')) {
     if (class_exists('\external_multiple_structure')) {
-        class_alias('\external_multiple_structure', '\mod_slideshow\external\vo_external_multiple_structure');
+        class_alias('\external_multiple_structure', '\mod_lmslabsslideshow\external\vo_external_multiple_structure');
     }
 } else {
-    class_alias('\core_external\external_multiple_structure', '\mod_slideshow\external\vo_external_multiple_structure');
+    class_alias('\core_external\external_multiple_structure', '\mod_lmslabsslideshow\external\vo_external_multiple_structure');
 }
 
 use context_module;
@@ -83,14 +86,14 @@ class generate_all_voiceovers extends vo_external_api {
 
         $params = self::validate_parameters(self::execute_parameters(), ['cmid' => $cmid]);
 
-        $cm = get_coursemodule_from_id('slideshow', $params['cmid'], 0, false, MUST_EXIST);
+        $cm = get_coursemodule_from_id('lmslabsslideshow', $params['cmid'], 0, false, MUST_EXIST);
         $context = context_module::instance($cm->id);
         self::validate_context($context);
-        require_capability('mod/slideshow:manage', $context);
+        require_capability('mod/lmslabsslideshow:manage', $context);
 
-        $slideshow = $DB->get_record('slideshow', ['id' => $cm->instance], '*', MUST_EXIST);
+        $lmslabsslideshow = $DB->get_record('lmslabsslideshow', ['id' => $cm->instance], '*', MUST_EXIST);
 
-        if (empty($slideshow->enablevoiceover)) {
+        if (empty($lmslabsslideshow->enablevoiceover)) {
             return [
                 'success' => false,
                 'generated' => 0,
@@ -102,18 +105,25 @@ class generate_all_voiceovers extends vo_external_api {
         }
 
         $fs = get_file_storage();
-        $files = $fs->get_area_files($context->id, 'mod_slideshow', 'slideimages', $slideshow->id, 'sortorder, id', false);
+        $files = $fs->get_area_files(
+            $context->id,
+            'mod_lmslabsslideshow',
+            'slideimages',
+            $lmslabsslideshow->id,
+            'sortorder, id',
+            false
+        );
 
         $generated = 0;
         $skipped = 0;
         $errors = 0;
         $totalcredits = 0;
 
-        $DB->set_field('slideshow', 'voiceoverstatus', 'generating', ['id' => $slideshow->id]);
+        $DB->set_field('lmslabsslideshow', 'voiceoverstatus', 'generating', ['id' => $lmslabsslideshow->id]);
 
         $voiceovers = $DB->get_records(
-            'slideshow_voiceovers',
-            ['slideshowid' => $slideshow->id],
+            'lmslabsslideshow_voiceovers',
+            ['lmslabsslideshowid' => $lmslabsslideshow->id],
             '',
             'filename, customtext, voiceover_disabled',
         );
@@ -135,7 +145,7 @@ class generate_all_voiceovers extends vo_external_api {
 
             if ($result['success'] && !empty($result['audioContent'])) {
                 $generated++;
-                $totalcredits += \mod_slideshow\byok::uses_voice() ? 0 : generate_voiceover::CREDITS_PER_VOICEOVER;
+                $totalcredits += \mod_lmslabsslideshow\byok::uses_voice() ? 0 : generate_voiceover::CREDITS_PER_VOICEOVER;
             } else if ($result['success'] && empty($result['audioContent'])) {
                 $skipped++;
             } else {
@@ -144,7 +154,7 @@ class generate_all_voiceovers extends vo_external_api {
         }
 
         $status = ($errors > 0) ? 'error' : 'ready';
-        $DB->set_field('slideshow', 'voiceoverstatus', $status, ['id' => $slideshow->id]);
+        $DB->set_field('lmslabsslideshow', 'voiceoverstatus', $status, ['id' => $lmslabsslideshow->id]);
 
         return [
             'success' => true,

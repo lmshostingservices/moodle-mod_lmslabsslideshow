@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * mod_slideshow file.
+ * mod_lmslabsslideshow file.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -78,16 +78,20 @@ $string['importpptxsuccess'] = '{$a} slides imported successfully';
 $string['importpptxuploading'] = 'Uploading images to file manager...';
 $string['intro'] = 'Description';
 $string['invalidcoursemodule'] = 'Invalid course module id used.';
+$string['lmslabsslideshow:addinstance'] = 'Add a new slideshow';
+$string['lmslabsslideshow:manage'] = 'Manage slideshow';
+$string['lmslabsslideshow:view'] = 'View slideshow';
 $string['moduleinstancemissing'] = 'Module instance is missing.';
 $string['modulename'] = 'AI Slideshow with Voiceover';
 $string['modulename_help'] = 'AI Slideshow with Voiceover creates narrated slide presentations from uploaded images, PowerPoint files, YouTube videos, or direct video links, with optional AI-generated spoken narration.
 
-Teachers upload images (PNG, JPG, JPEG, GIF, WebP, SVG) or import PowerPoint files. Video slides can embed a YouTube URL or a direct MP4/WebM link. Poster slides are standalone image slides inserted at any position. All slide types are reordered by drag-and-drop or arrow buttons in the slide manager.
+Teachers upload images (PNG, JPG, JPEG, GIF, WebP,
+    SVG) or import PowerPoint files. Video slides can embed a YouTube URL or a direct MP4/WebM link. Poster slides are standalone image slides inserted at any position. All slide types are reordered by drag-and-drop or arrow buttons in the slide manager.
 
 Video slides support a watch requirement: None (student can skip), Full video (must watch to end), or a minimum number of seconds. The Next button is disabled until the requirement is met.
 
 AI voiceover narration is available for image slides only and uses Google Chirp 3 HD text-to-speech.';
-$string['modulename_link'] = 'mod/slideshow/view';
+$string['modulename_link'] = 'mod/lmslabsslideshow/view';
 $string['modulenameplural'] = 'AI Slideshows with Voiceover';
 $string['movetobottom'] = 'Move to bottom';
 $string['movetotop'] = 'Move to top';
@@ -99,7 +103,17 @@ $string['pluginname'] = 'AI Slideshow with Voiceover';
 
 
 $string['previous'] = 'Previous';
-$string['privacy:metadata'] = 'The mod_slideshow plugin does not store any personal data.';
+$string['privacy:metadata:completion'] = 'How far each learner has got through each slideshow.';
+$string['privacy:metadata:completion:completion'] = 'Whether the learner has reached the end.';
+$string['privacy:metadata:completion:slidecount'] = 'How many slides the slideshow had.';
+$string['privacy:metadata:completion:timecreated'] = 'When the learner first opened the slideshow.';
+$string['privacy:metadata:completion:timemodified'] = 'When the learner last moved through the slideshow.';
+$string['privacy:metadata:completion:userid'] = 'The learner.';
+$string['privacy:metadata:completion:viewed'] = 'How many slides the learner has viewed.';
+$string['privacy:metadata:lmslabs'] = 'When a teacher imports a PowerPoint or generates a voiceover, the slide is sent to the LMS Labs service (lms-labs.com) to convert or narrate it. No learner data is sent.';
+$string['privacy:metadata:lmslabs:siteid'] = 'The site\'s LMS Labs site ID, used to charge credits.';
+$string['privacy:metadata:lmslabs:slideimage'] = 'The slide image or PowerPoint file.';
+$string['privacy:metadata:lmslabs:slidetext'] = 'The text to narrate.';
 $string['regeneratevoiceovers'] = 'Regenerate Voiceovers';
 $string['reorderslides'] = 'Re-order slides: {$a}';
 $string['requirevoiceover'] = 'Require voiceover to finish';
@@ -109,9 +123,6 @@ $string['siteiddesc'] = 'Your AI Grader Site ID for credit-based voiceover gener
 $string['slideimage_alt'] = 'Slide image';
 $string['slideratio'] = 'Slide aspect ratio';
 $string['slideratio_help'] = 'Choose the aspect ratio that matches your slide images. The slideshow container will resize to exactly match the selected ratio. Common ratios: 16:9 (widescreen presentations), 4:3 (classic slides), 3:2 (photos), 1:1 (square images). If your images don\'t match the selected ratio, they will be fitted inside the container without cropping.';
-$string['slideshow:addinstance'] = 'Add a new slideshow';
-$string['slideshow:manage'] = 'Manage slideshow';
-$string['slideshow:view'] = 'View slideshow';
 
 
 $string['video_watched'] = 'Video watched — you may now continue';

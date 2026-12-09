@@ -19,12 +19,12 @@
  * Uses OCR to extract text from slide image, then routes through
  * EssayGraderAI API for Chirp 3 HD TTS with centralized billing.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2025 AI Grader
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_slideshow\external;
+namespace mod_lmslabsslideshow\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -33,15 +33,15 @@ require_once($CFG->libdir . '/externallib.php');
 require_once($CFG->libdir . '/filelib.php');
 
 if (class_exists('\core_external\external_api')) {
-    class_alias('\core_external\external_api', '\mod_slideshow\external\vo_external_api');
-    class_alias('\core_external\external_function_parameters', '\mod_slideshow\external\vo_external_function_parameters');
-    class_alias('\core_external\external_single_structure', '\mod_slideshow\external\vo_external_single_structure');
-    class_alias('\core_external\external_value', '\mod_slideshow\external\vo_external_value');
+    class_alias('\core_external\external_api', '\mod_lmslabsslideshow\external\vo_external_api');
+    class_alias('\core_external\external_function_parameters', '\mod_lmslabsslideshow\external\vo_external_function_parameters');
+    class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\external\vo_external_single_structure');
+    class_alias('\core_external\external_value', '\mod_lmslabsslideshow\external\vo_external_value');
 } else {
-    class_alias('\external_api', '\mod_slideshow\external\vo_external_api');
-    class_alias('\external_function_parameters', '\mod_slideshow\external\vo_external_function_parameters');
-    class_alias('\external_single_structure', '\mod_slideshow\external\vo_external_single_structure');
-    class_alias('\external_value', '\mod_slideshow\external\vo_external_value');
+    class_alias('\external_api', '\mod_lmslabsslideshow\external\vo_external_api');
+    class_alias('\external_function_parameters', '\mod_lmslabsslideshow\external\vo_external_function_parameters');
+    class_alias('\external_single_structure', '\mod_lmslabsslideshow\external\vo_external_single_structure');
+    class_alias('\external_value', '\mod_lmslabsslideshow\external\vo_external_value');
 }
 
 use context_module;
@@ -93,14 +93,14 @@ class generate_voiceover extends vo_external_api {
             'customtext' => $customtext,
         ]);
 
-        $cm = get_coursemodule_from_id('slideshow', $params['cmid'], 0, false, MUST_EXIST);
+        $cm = get_coursemodule_from_id('lmslabsslideshow', $params['cmid'], 0, false, MUST_EXIST);
         $context = context_module::instance($cm->id);
         self::validate_context($context);
-        require_capability('mod/slideshow:manage', $context);
+        require_capability('mod/lmslabsslideshow:manage', $context);
 
-        $slideshow = $DB->get_record('slideshow', ['id' => $cm->instance], '*', MUST_EXIST);
+        $lmslabsslideshow = $DB->get_record('lmslabsslideshow', ['id' => $cm->instance], '*', MUST_EXIST);
 
-        if (empty($slideshow->enablevoiceover)) {
+        if (empty($lmslabsslideshow->enablevoiceover)) {
             return [
                 'success' => false,
                 'audioContent' => '',
@@ -117,18 +117,18 @@ class generate_voiceover extends vo_external_api {
         }
 
         if (function_exists('local_aiconfig_get_siteid')) {
-            $siteid = local_aiconfig_get_siteid('mod_slideshow');
+            $siteid = local_aiconfig_get_siteid('mod_lmslabsslideshow');
         } else {
-            $siteid = trim(get_config('mod_slideshow', 'siteid') ?? '');
+            $siteid = trim(get_config('mod_lmslabsslideshow', 'siteid') ?? '');
         }
         if (function_exists('local_aiconfig_get_apikey')) {
-            $apikey = local_aiconfig_get_apikey('mod_slideshow');
+            $apikey = local_aiconfig_get_apikey('mod_lmslabsslideshow');
         } else {
-            $apikey = trim(get_config('mod_slideshow', 'apikey') ?? '');
+            $apikey = trim(get_config('mod_lmslabsslideshow', 'apikey') ?? '');
         }
 
         // Bring your own AI: narration runs on the site's own AI, so LMS Labs credentials are optional.
-        $byok = \mod_slideshow\byok::uses_voice();
+        $byok = \mod_lmslabsslideshow\byok::uses_voice();
         if ((empty($siteid) || empty($apikey)) && !$byok) {
             return [
                 'success' => false,
@@ -142,7 +142,7 @@ class generate_voiceover extends vo_external_api {
         }
 
         $fs = get_file_storage();
-        $file = $fs->get_file($context->id, 'mod_slideshow', 'slideimages', $slideshow->id, '/', $params['filename']);
+        $file = $fs->get_file($context->id, 'mod_lmslabsslideshow', 'slideimages', $lmslabsslideshow->id, '/', $params['filename']);
         if (!$file) {
             return [
                 'success' => false,
@@ -154,8 +154,8 @@ class generate_voiceover extends vo_external_api {
             ];
         }
 
-        $existing = $DB->get_record('slideshow_voiceovers', [
-            'slideshowid' => $slideshow->id,
+        $existing = $DB->get_record('lmslabsslideshow_voiceovers', [
+            'lmslabsslideshowid' => $lmslabsslideshow->id,
             'filename' => $params['filename'],
         ]);
 
@@ -168,7 +168,7 @@ class generate_voiceover extends vo_external_api {
             $usetext = trim($existing->customtext);
         }
 
-        $voiceid = self::get_chirp_voice_id($slideshow->voicelanguage ?: 'en-AU', $slideshow->voicestyle ?: 'Aoede');
+        $voiceid = self::get_chirp_voice_id($lmslabsslideshow->voicelanguage ?: 'en-AU', $lmslabsslideshow->voicestyle ?: 'Aoede');
 
         $curl = new \curl();
         $curl->setopt(['CURLOPT_TIMEOUT' => 180, 'CURLOPT_RETURNTRANSFER' => true, 'CURLOPT_SSL_VERIFYPEER' => true]);
@@ -177,9 +177,9 @@ class generate_voiceover extends vo_external_api {
         $payload = [
             'siteId' => $siteid,
             'apiKey' => $apikey,
-            'languageCode' => $slideshow->voicelanguage ?: 'en-AU',
+            'languageCode' => $lmslabsslideshow->voicelanguage ?: 'en-AU',
             'voiceId' => $voiceid,
-            'voiceGender' => $slideshow->voicegender ?: 'female',
+            'voiceGender' => $lmslabsslideshow->voicegender ?: 'female',
             'creditsToUse' => self::CREDITS_PER_VOICEOVER,
         ];
 
@@ -194,7 +194,7 @@ class generate_voiceover extends vo_external_api {
         }
 
         if ($byok) {
-            [$httpcode, $answer] = \mod_slideshow\byok::voiceover($payload);
+            [$httpcode, $answer] = \mod_lmslabsslideshow\byok::voiceover($payload);
             $response = json_encode($answer);
         } else {
             $url = 'https://lms-labs.com/api/moodle/slideshow/generate-voiceover';
@@ -208,7 +208,7 @@ class generate_voiceover extends vo_external_api {
             $error = $data['error'] ?? "API error: $httpcode";
             self::upsert_voiceover_record(
                 $DB,
-                $slideshow,
+                $lmslabsslideshow,
                 $params['filename'],
                 $file->get_contenthash(),
                 '',
@@ -232,7 +232,7 @@ class generate_voiceover extends vo_external_api {
             $error = $data['error'] ?? 'Voiceover generation failed';
             self::upsert_voiceover_record(
                 $DB,
-                $slideshow,
+                $lmslabsslideshow,
                 $params['filename'],
                 $file->get_contenthash(),
                 '',
@@ -255,7 +255,7 @@ class generate_voiceover extends vo_external_api {
             $ocrtext = $data['text'] ?? '';
             self::upsert_voiceover_record(
                 $DB,
-                $slideshow,
+                $lmslabsslideshow,
                 $params['filename'],
                 $file->get_contenthash(),
                 $ocrtext,
@@ -278,16 +278,23 @@ class generate_voiceover extends vo_external_api {
         $duration = $data['duration'] ?? 0;
 
         $audiofilename = $params['filename'] . '.ogg';
-        $existingaudio = $fs->get_file($context->id, 'mod_slideshow', 'slidevoiceovers', $slideshow->id, '/', $audiofilename);
+        $existingaudio = $fs->get_file(
+            $context->id,
+            'mod_lmslabsslideshow',
+            'slidevoiceovers',
+            $lmslabsslideshow->id,
+            '/',
+            $audiofilename
+        );
         if ($existingaudio) {
             $existingaudio->delete();
         }
 
         $filerecord = [
             'contextid' => $context->id,
-            'component' => 'mod_slideshow',
+            'component' => 'mod_lmslabsslideshow',
             'filearea' => 'slidevoiceovers',
-            'itemid' => $slideshow->id,
+            'itemid' => $lmslabsslideshow->id,
             'filepath' => '/',
             'filename' => $audiofilename,
             'timecreated' => time(),
@@ -299,7 +306,7 @@ class generate_voiceover extends vo_external_api {
         if (!empty($providedtext)) {
             self::upsert_voiceover_record(
                 $DB,
-                $slideshow,
+                $lmslabsslideshow,
                 $params['filename'],
                 $file->get_contenthash(),
                 $ocrtext,
@@ -313,7 +320,7 @@ class generate_voiceover extends vo_external_api {
         } else {
             self::upsert_voiceover_record(
                 $DB,
-                $slideshow,
+                $lmslabsslideshow,
                 $params['filename'],
                 $file->get_contenthash(),
                 $ocrtext,
@@ -340,7 +347,7 @@ class generate_voiceover extends vo_external_api {
      * Inserts or updates the voiceover record of a slide.
      *
      * @param \moodle_database $DB Database
-     * @param stdClass $slideshow Slideshow record
+     * @param stdClass $lmslabsslideshow Slideshow record
      * @param string $filename Slide image file name
      * @param string $contenthash Slide image content hash
      * @param string $ocrtext Text read from the slide
@@ -354,7 +361,7 @@ class generate_voiceover extends vo_external_api {
      */
     private static function upsert_voiceover_record(
         $DB,
-        $slideshow,
+        $lmslabsslideshow,
         $filename,
         $contenthash,
         $ocrtext,
@@ -365,20 +372,20 @@ class generate_voiceover extends vo_external_api {
         $credits = 0,
         $audiohash = '',
     ) {
-        $existing = $DB->get_record('slideshow_voiceovers', [
-            'slideshowid' => $slideshow->id,
+        $existing = $DB->get_record('lmslabsslideshow_voiceovers', [
+            'lmslabsslideshowid' => $lmslabsslideshow->id,
             'filename' => $filename,
         ]);
 
         $record = new \stdClass();
-        $record->slideshowid = $slideshow->id;
+        $record->lmslabsslideshowid = $lmslabsslideshow->id;
         $record->filename = $filename;
         $record->contenthash = $contenthash;
         $record->ocrtext = $ocrtext;
         $record->customtext = $customtext;
-        $record->voicelanguage = $slideshow->voicelanguage;
-        $record->voicegender = $slideshow->voicegender;
-        $record->voicestyle = $slideshow->voicestyle;
+        $record->voicelanguage = $lmslabsslideshow->voicelanguage;
+        $record->voicegender = $lmslabsslideshow->voicegender;
+        $record->voicestyle = $lmslabsslideshow->voicestyle;
         $record->duration = $duration;
         $record->status = $status;
         $record->audiohash = $audiohash;
@@ -389,10 +396,10 @@ class generate_voiceover extends vo_external_api {
         if ($existing) {
             $record->id = $existing->id;
             $record->creditscharged = $existing->creditscharged + $credits;
-            $DB->update_record('slideshow_voiceovers', $record);
+            $DB->update_record('lmslabsslideshow_voiceovers', $record);
         } else {
             $record->timecreated = time();
-            $DB->insert_record('slideshow_voiceovers', $record);
+            $DB->insert_record('lmslabsslideshow_voiceovers', $record);
         }
 
         return $record;

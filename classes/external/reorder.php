@@ -15,32 +15,35 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * mod_slideshow file.
+ * mod_lmslabsslideshow file.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_slideshow\external;
+namespace mod_lmslabsslideshow\external;
 
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 
 if (class_exists('\core_external\external_api')) {
-    class_alias('\core_external\external_api', '\mod_slideshow\external\compat_external_api');
-    class_alias('\core_external\external_function_parameters', '\mod_slideshow\external\compat_external_function_parameters');
-    class_alias('\core_external\external_multiple_structure', '\mod_slideshow\external\compat_external_multiple_structure');
-    class_alias('\core_external\external_single_structure', '\mod_slideshow\external\compat_external_single_structure');
-    class_alias('\core_external\external_value', '\mod_slideshow\external\compat_external_value');
+    class_alias('\core_external\external_api', '\mod_lmslabsslideshow\external\compat_external_api');
+    class_alias(
+        '\core_external\external_function_parameters',
+        '\mod_lmslabsslideshow\external\compat_external_function_parameters'
+    );
+    class_alias('\core_external\external_multiple_structure', '\mod_lmslabsslideshow\external\compat_external_multiple_structure');
+    class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\external\compat_external_single_structure');
+    class_alias('\core_external\external_value', '\mod_lmslabsslideshow\external\compat_external_value');
 } else {
     require_once($CFG->libdir . '/externallib.php');
-    class_alias('\external_api', '\mod_slideshow\external\compat_external_api');
-    class_alias('\external_function_parameters', '\mod_slideshow\external\compat_external_function_parameters');
-    class_alias('\external_multiple_structure', '\mod_slideshow\external\compat_external_multiple_structure');
-    class_alias('\external_single_structure', '\mod_slideshow\external\compat_external_single_structure');
-    class_alias('\external_value', '\mod_slideshow\external\compat_external_value');
+    class_alias('\external_api', '\mod_lmslabsslideshow\external\compat_external_api');
+    class_alias('\external_function_parameters', '\mod_lmslabsslideshow\external\compat_external_function_parameters');
+    class_alias('\external_multiple_structure', '\mod_lmslabsslideshow\external\compat_external_multiple_structure');
+    class_alias('\external_single_structure', '\mod_lmslabsslideshow\external\compat_external_single_structure');
+    class_alias('\external_value', '\mod_lmslabsslideshow\external\compat_external_value');
 }
 
 /**
@@ -84,13 +87,13 @@ class reorder extends compat_external_api {
             return ['status' => false, 'updated' => 0];
         }
 
-        $cm = get_coursemodule_from_id('slideshow', $params['cmid'], 0, false, MUST_EXIST);
+        $cm = get_coursemodule_from_id('lmslabsslideshow', $params['cmid'], 0, false, MUST_EXIST);
         $context = \context_module::instance($cm->id);
         self::validate_context($context);
-        require_capability('mod/slideshow:manage', $context);
+        require_capability('mod/lmslabsslideshow:manage', $context);
 
         require_once(__DIR__ . '/../../lib.php');
-        slideshow_apply_order_ids($context->id, $cm->instance, $seq);
+        lmslabsslideshow_apply_order_ids($context->id, $cm->instance, $seq);
 
         return [
             'status'  => true,

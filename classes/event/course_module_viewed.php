@@ -15,17 +15,17 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Activity-viewed event for the slideshow module.
+ * Activity-viewed event for the lmslabsslideshow module.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_slideshow\event;
+namespace mod_lmslabsslideshow\event;
 
 /**
- * The course_module_viewed event for the slideshow activity.
+ * The course_module_viewed event for the lmslabsslideshow activity.
  */
 class course_module_viewed extends \core\event\course_module_viewed {
     /**
@@ -34,7 +34,7 @@ class course_module_viewed extends \core\event\course_module_viewed {
      * @return void
      */
     protected function init() {
-        $this->data['objecttable'] = 'slideshow';
+        $this->data['objecttable'] = 'lmslabsslideshow';
         parent::init();
     }
 
@@ -44,6 +44,6 @@ class course_module_viewed extends \core\event\course_module_viewed {
      * @return array
      */
     public static function get_objectid_mapping() {
-        return ['db' => 'slideshow', 'restore' => 'slideshow'];
+        return ['db' => 'lmslabsslideshow', 'restore' => 'lmslabsslideshow'];
     }
 }

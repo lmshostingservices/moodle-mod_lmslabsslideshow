@@ -24,12 +24,12 @@
  * Accepts either cmid (editing existing activity) or courseid (creating new activity)
  * for capability checking.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 AI Grader
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_slideshow\external;
+namespace mod_lmslabsslideshow\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -37,18 +37,21 @@ global $CFG;
 require_once($CFG->libdir . '/externallib.php');
 
 if (class_exists('\core_external\external_api')) {
-    if (!class_exists('\mod_slideshow\external\\udf_external_api')) {
-        class_alias('\core_external\external_api', '\mod_slideshow\external\\udf_external_api');
-        class_alias('\core_external\external_function_parameters', '\mod_slideshow\external\\udf_external_function_parameters');
-        class_alias('\core_external\external_single_structure', '\mod_slideshow\external\udf_external_single_structure');
-        class_alias('\core_external\external_value', '\mod_slideshow\external\\udf_external_value');
+    if (!class_exists('\mod_lmslabsslideshow\external\\udf_external_api')) {
+        class_alias('\core_external\external_api', '\mod_lmslabsslideshow\external\\udf_external_api');
+        class_alias(
+            '\core_external\external_function_parameters',
+            '\mod_lmslabsslideshow\external\\udf_external_function_parameters'
+        );
+        class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\external\udf_external_single_structure');
+        class_alias('\core_external\external_value', '\mod_lmslabsslideshow\external\\udf_external_value');
     }
 } else {
-    if (!class_exists('\mod_slideshow\external\udf_external_api')) {
-        class_alias('\external_api', '\mod_slideshow\external\\udf_external_api');
-        class_alias('\external_function_parameters', '\mod_slideshow\external\udf_external_function_parameters');
-        class_alias('\external_single_structure', '\mod_slideshow\external\\udf_external_single_structure');
-        class_alias('\external_value', '\mod_slideshow\external\udf_external_value');
+    if (!class_exists('\mod_lmslabsslideshow\external\udf_external_api')) {
+        class_alias('\external_api', '\mod_lmslabsslideshow\external\\udf_external_api');
+        class_alias('\external_function_parameters', '\mod_lmslabsslideshow\external\udf_external_function_parameters');
+        class_alias('\external_single_structure', '\mod_lmslabsslideshow\external\\udf_external_single_structure');
+        class_alias('\external_value', '\mod_lmslabsslideshow\external\udf_external_value');
     }
 }
 
@@ -100,10 +103,10 @@ class upload_draft_file extends udf_external_api {
         ]);
 
         if ($params['cmid'] > 0) {
-            $cm = get_coursemodule_from_id('slideshow', $params['cmid'], 0, false, MUST_EXIST);
+            $cm = get_coursemodule_from_id('lmslabsslideshow', $params['cmid'], 0, false, MUST_EXIST);
             $context = context_module::instance($cm->id);
             self::validate_context($context);
-            require_capability('mod/slideshow:manage', $context);
+            require_capability('mod/lmslabsslideshow:manage', $context);
         } else if ($params['courseid'] > 0) {
             $context = context_course::instance($params['courseid']);
             self::validate_context($context);

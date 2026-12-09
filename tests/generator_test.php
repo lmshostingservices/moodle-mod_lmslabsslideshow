@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace mod_slideshow;
+namespace mod_lmslabsslideshow;
 
 #[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
- * Tests for the mod_slideshow data generator.
+ * Tests for the mod_lmslabsslideshow data generator.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @category   test
  * @copyright  2026 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -36,25 +36,25 @@ final class generator_test extends \advanced_testcase {
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
-        $this->assertEquals(0, $DB->count_records('slideshow', ['course' => $course->id]));
+        $this->assertEquals(0, $DB->count_records('lmslabsslideshow', ['course' => $course->id]));
 
-        $instance = $this->getDataGenerator()->create_module('slideshow', ['course' => $course->id, 'name' => 'Generated']);
-        $this->assertEquals(1, $DB->count_records('slideshow', ['course' => $course->id]));
-        $this->assertEquals('Generated', $DB->get_field('slideshow', 'name', ['id' => $instance->id]));
+        $instance = $this->getDataGenerator()->create_module('lmslabsslideshow', ['course' => $course->id, 'name' => 'Generated']);
+        $this->assertEquals(1, $DB->count_records('lmslabsslideshow', ['course' => $course->id]));
+        $this->assertEquals('Generated', $DB->get_field('lmslabsslideshow', 'name', ['id' => $instance->id]));
 
         $cm = get_fast_modinfo($course)->get_cm($instance->cmid);
-        $this->assertEquals('slideshow', $cm->modname);
+        $this->assertEquals('lmslabsslideshow', $cm->modname);
         $this->assertEquals($instance->id, $cm->instance);
         $this->assertEquals('Generated', $cm->name);
         $this->assertTrue($cm->uservisible);
 
         // A second activity with completion tracking on.
         $second = $this->getDataGenerator()->create_module(
-            'slideshow',
+            'lmslabsslideshow',
             ['course' => $course->id],
             ['completion' => COMPLETION_TRACKING_MANUAL]
         );
-        $this->assertEquals(2, $DB->count_records('slideshow', ['course' => $course->id]));
+        $this->assertEquals(2, $DB->count_records('lmslabsslideshow', ['course' => $course->id]));
         $this->assertEquals(COMPLETION_TRACKING_MANUAL, get_fast_modinfo($course)->get_cm($second->cmid)->completion);
 
         // Deleting through the course API removes the instance.
@@ -66,7 +66,7 @@ final class generator_test extends \advanced_testcase {
         } else {
             course_delete_module($instance->cmid);
         }
-        $this->assertFalse($DB->record_exists('slideshow', ['id' => $instance->id]));
+        $this->assertFalse($DB->record_exists('lmslabsslideshow', ['id' => $instance->id]));
     }
 
     /**
@@ -81,7 +81,7 @@ final class generator_test extends \advanced_testcase {
         $CFG->enableavailability = true;
 
         $course = $this->getDataGenerator()->create_course();
-        $this->getDataGenerator()->create_module('slideshow', ['course' => $course->id, 'name' => 'Copied']);
+        $this->getDataGenerator()->create_module('lmslabsslideshow', ['course' => $course->id, 'name' => 'Copied']);
 
         $bc = new \backup_controller(
             \backup::TYPE_1COURSE,
@@ -108,6 +108,6 @@ final class generator_test extends \advanced_testcase {
         $rc->execute_plan();
         $rc->destroy();
 
-        $this->assertEquals('Copied', $DB->get_field('slideshow', 'name', ['course' => $target->id]));
+        $this->assertEquals('Copied', $DB->get_field('lmslabsslideshow', 'name', ['course' => $target->id]));
     }
 }

@@ -6,8 +6,8 @@ define(['core/ajax', 'core/notification'], function(Ajax, Notification) {
     // Debug helpers
     // ---------------------------
     const DEBUG = false;
-    const log  = (...a) => { if (DEBUG && window.console) console.log('[slideshow]', ...a); };
-    const warn = (...a) => { if (DEBUG && window.console) console.warn('[slideshow]', ...a); };
+    const log  = (...a) => { if (DEBUG && window.console) console.log('[lmslabsslideshow]', ...a); };
+    const warn = (...a) => { if (DEBUG && window.console) console.warn('[lmslabsslideshow]', ...a); };
 
     // ---------------------------
     // DOM utils
@@ -56,17 +56,17 @@ define(['core/ajax', 'core/notification'], function(Ajax, Notification) {
         if (!cmid) { warn('saveOrder skipped: no cmid'); return Promise.resolve(); }
         if (!order || !order.length) { warn('saveOrder skipped: empty order'); return Promise.resolve(); }
 
-        log('AJAX > mod_slideshow_reorder', {cmid, orderLen: order.length, sample: order.slice(0,5)});
+        log('AJAX > mod_lmslabsslideshow_reorder', {cmid, orderLen: order.length, sample: order.slice(0,5)});
         return Ajax.call([{
-            methodname: 'mod_slideshow_reorder',
+            methodname: 'mod_lmslabsslideshow_reorder',
             args: { cmid: Number(cmid), order: order } // array, not string
         }])[0]
         .then((resp) => {
-            log('AJAX OK mod_slideshow_reorder', resp);
+            log('AJAX OK mod_lmslabsslideshow_reorder', resp);
             return resp;
         })
         .catch((e) => {
-            warn('AJAX x mod_slideshow_reorder', e);
+            warn('AJAX x mod_lmslabsslideshow_reorder', e);
             Notification.exception(e);
             throw e;
         });
@@ -351,7 +351,7 @@ define(['core/ajax', 'core/notification'], function(Ajax, Notification) {
                 persist(list);
                 try {
                     const el = resolveHidden();
-                    log('[slideshow] submit  ->  orderjson len', el ? (el.value || '').length : 0);
+                    log('[lmslabsslideshow] submit  ->  orderjson len', el ? (el.value || '').length : 0);
                 } catch (e) {}
             });
 
@@ -376,7 +376,7 @@ define(['core/ajax', 'core/notification'], function(Ajax, Notification) {
     return {
         init: function() {
             const boot = () => {
-                const lists = by('ul#slideshow-sorter[data-input]');
+                const lists = by('ul#lmslabsslideshow-sorter[data-input]');
                 if (!lists.length) { setTimeout(boot, 50); return; }
                 lists.forEach(initOne);
                 log('boot: sorter ready (count=' + lists.length + ')');

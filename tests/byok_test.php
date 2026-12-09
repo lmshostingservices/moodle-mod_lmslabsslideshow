@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace mod_slideshow;
+namespace mod_lmslabsslideshow;
 
-use mod_slideshow\local\byok\engine;
+use mod_lmslabsslideshow\local\byok\engine;
 
 #[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
@@ -27,12 +27,12 @@ use mod_slideshow\local\byok\engine;
  * local\byok\engine was compared with the LMS Labs service's narration route on 12,500 randomised requests and AI
  * answers, with identical results; these tests cover the wiring into the plugin.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_slideshow\byok
- * @covers     \mod_slideshow\local\byok\engine
- * @covers     \mod_slideshow\external\generate_voiceover
+ * @covers     \mod_lmslabsslideshow\byok
+ * @covers     \mod_lmslabsslideshow\local\byok\engine
+ * @covers     \mod_lmslabsslideshow\external\generate_voiceover
  */
 final class byok_test extends \advanced_testcase {
     /** @var array Requests the mocked providers received: [url, body]. */
@@ -63,7 +63,7 @@ final class byok_test extends \advanced_testcase {
         }
         set_config('key_anthropic', 'sk-test', 'local_aiconfig');
         set_config('key_openai', 'sk-test', 'local_aiconfig');
-        foreach (['local_aiconfig', 'mod_slideshow'] as $plugin) {
+        foreach (['local_aiconfig', 'mod_lmslabsslideshow'] as $plugin) {
             set_config('siteid', '', $plugin);
             set_config('apikey', '', $plugin);
         }
@@ -175,7 +175,7 @@ final class byok_test extends \advanced_testcase {
         set_config('src_vision', 'credits', 'local_aiconfig');
         [$status, $answer] = byok::voiceover($this->payload(['imageData' => base64_encode('PNG')]));
         $this->assertSame(500, $status);
-        $this->assertSame(get_string('byok_needvision', 'mod_slideshow'), $answer['error']);
+        $this->assertSame(get_string('byok_needvision', 'mod_lmslabsslideshow'), $answer['error']);
 
         [$status, $answer] = byok::voiceover($this->payload());
         $this->assertSame([400, 'Either customText or imageData must be provided'], [$status, $answer['error']]);
@@ -188,28 +188,29 @@ final class byok_test extends \advanced_testcase {
         global $DB;
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
-        $slideshow = $this->getDataGenerator()->create_module('slideshow', ['course' => $course->id,
+        $lmslabsslideshow = $this->getDataGenerator()->create_module('lmslabsslideshow', ['course' => $course->id,
             'enablevoiceover' => 1, 'voicelanguage' => 'en-AU', 'voicestyle' => 'Kore']);
-        $context = \context_module::instance($slideshow->cmid);
-        get_file_storage()->create_file_from_string(['contextid' => $context->id, 'component' => 'mod_slideshow',
-            'filearea' => 'slideimages', 'itemid' => $slideshow->id, 'filepath' => '/', 'filename' => 'slide1.png'], 'PNG');
+        $context = \context_module::instance($lmslabsslideshow->cmid);
+        get_file_storage()->create_file_from_string(['contextid' => $context->id, 'component' => 'mod_lmslabsslideshow',
+            'filearea' => 'slideimages', 'itemid' => $lmslabsslideshow->id, 'filepath' => '/', 'filename' => 'slide1.png'], 'PNG');
 
         // AI Grader Central Config's lib.php adds a debugging error handler the first time it loads; take it off again.
         $loaded = function_exists('local_aiconfig_get_siteid');
-        $result = external\generate_voiceover::execute($slideshow->cmid, 'slide1.png', 'Test before you touch.');
+        $result = external\generate_voiceover::execute($lmslabsslideshow->cmid, 'slide1.png', 'Test before you touch.');
         if (!$loaded && !empty($GLOBALS['CFG']->debug)) {
             restore_error_handler();
         }
         $this->assertTrue($result['success'], $result['error']);
         $this->assertSame('shimmer', $this->requests[0][1]['voice']);
-        $record = $DB->get_record('slideshow_voiceovers', ['slideshowid' => $slideshow->id, 'filename' => 'slide1.png']);
+        $record = $DB->get_record('lmslabsslideshow_voiceovers', ['lmslabsslideshowid' => $lmslabsslideshow->id,
+            'filename' => 'slide1.png']);
         $this->assertSame('ready', $record->status);
         $this->assertEquals(0, $record->creditscharged);
         $this->assertNotFalse(get_file_storage()->get_file(
             $context->id,
-            'mod_slideshow',
+            'mod_lmslabsslideshow',
             'slidevoiceovers',
-            $slideshow->id,
+            $lmslabsslideshow->id,
             '/',
             'slide1.png.ogg'
         ));

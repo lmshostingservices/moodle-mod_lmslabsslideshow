@@ -1,4 +1,4 @@
-# mod_slideshow
+# AI Slideshow with Voiceover (mod_lmslabsslideshow)
 
 ## Summary
 
@@ -16,10 +16,16 @@ ElevenLabs key under *Site administration > Plugins > Local plugins > Bring your
 Chirp 3 HD voice; OpenAI uses the closest voice. When a slide has no typed narration, its text is read by your
 own Vision AI if you set that up too, otherwise by LMS Labs at no credit cost. PowerPoint import still uses LMS Labs.
 
+## Moving from mod_slideshow
+
+Before version 2.0.0 this plugin was called mod_slideshow. Another plugin on the Moodle Marketplace uses that name, so it is now mod_lmslabsslideshow.
+Install it on a site that has mod_slideshow and every existing slideshow moves to the new plugin automatically, in the same place with the same
+course module id, with its slides, voiceovers, video slides and learner progress. Then uninstall the old mod_slideshow from
+*Site administration > Plugins > Plugins overview*. Backups made with mod_slideshow need mod_slideshow to restore.
+
 ## Current Release
 
-Version 1.7.1 is a code-quality release: it passes Moodle's plugin checks, with no changes to features or settings.
-Version 1.7.0 added Bring your own AI for slide narration.
+Version 2.0.0 renames the plugin to mod_lmslabsslideshow and moves existing activities across. Features and settings are unchanged.
 
 ## Licence
 

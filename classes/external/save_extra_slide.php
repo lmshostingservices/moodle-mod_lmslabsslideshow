@@ -15,32 +15,35 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * mod_slideshow - Save (create or update) an extra slide (video or poster).
+ * mod_lmslabsslideshow - Save (create or update) an extra slide (video or poster).
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2026 AI Grader
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_slideshow\external;
+namespace mod_lmslabsslideshow\external;
 
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 if (class_exists('\core_external\external_api')) {
-    if (!class_exists('\mod_slideshow\external\ses_external_api')) {
-        class_alias('\core_external\external_api', '\mod_slideshow\external\ses_external_api');
-        class_alias('\core_external\external_function_parameters', '\mod_slideshow\external\ses_external_function_parameters');
-        class_alias('\core_external\external_single_structure', '\mod_slideshow\external\ses_external_single_structure');
-        class_alias('\core_external\external_value', '\mod_slideshow\external\ses_external_value');
+    if (!class_exists('\mod_lmslabsslideshow\external\ses_external_api')) {
+        class_alias('\core_external\external_api', '\mod_lmslabsslideshow\external\ses_external_api');
+        class_alias(
+            '\core_external\external_function_parameters',
+            '\mod_lmslabsslideshow\external\ses_external_function_parameters'
+        );
+        class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\external\ses_external_single_structure');
+        class_alias('\core_external\external_value', '\mod_lmslabsslideshow\external\ses_external_value');
     }
 } else {
     require_once($CFG->libdir . '/externallib.php');
-    if (!class_exists('\mod_slideshow\external\ses_external_api')) {
-        class_alias('\external_api', '\mod_slideshow\external\ses_external_api');
-        class_alias('\external_function_parameters', '\mod_slideshow\external\ses_external_function_parameters');
-        class_alias('\external_single_structure', '\mod_slideshow\external\ses_external_single_structure');
-        class_alias('\external_value', '\mod_slideshow\external\ses_external_value');
+    if (!class_exists('\mod_lmslabsslideshow\external\ses_external_api')) {
+        class_alias('\external_api', '\mod_lmslabsslideshow\external\ses_external_api');
+        class_alias('\external_function_parameters', '\mod_lmslabsslideshow\external\ses_external_function_parameters');
+        class_alias('\external_single_structure', '\mod_lmslabsslideshow\external\ses_external_single_structure');
+        class_alias('\external_value', '\mod_lmslabsslideshow\external\ses_external_value');
     }
 }
 
@@ -120,14 +123,14 @@ class save_extra_slide extends ses_external_api {
             'imagefilename' => $imagefilename,
         ]);
 
-        $cm = get_coursemodule_from_id('slideshow', $params['cmid'], 0, false, MUST_EXIST);
+        $cm = get_coursemodule_from_id('lmslabsslideshow', $params['cmid'], 0, false, MUST_EXIST);
         $context = \context_module::instance($cm->id);
         self::validate_context($context);
-        require_capability('mod/slideshow:manage', $context);
+        require_capability('mod/lmslabsslideshow:manage', $context);
 
         require_once(__DIR__ . '/../../lib.php');
 
-        $slideshowid = $cm->instance;
+        $lmslabsslideshowid = $cm->instance;
         $now = time();
         $slidetype = in_array($params['slidetype'], ['video', 'poster']) ? $params['slidetype'] : 'video';
         $videosource = in_array($params['videosource'], ['youtube', 'url', 'upload']) ? $params['videosource'] : 'youtube';
@@ -140,8 +143,8 @@ class save_extra_slide extends ses_external_api {
         if ($params['id'] > 0) {
             // Editing: keep existing sortorder.
             $existing = $DB->get_record(
-                'slideshow_extra_slides',
-                ['id' => $params['id'], 'slideshowid' => $slideshowid],
+                'lmslabsslideshow_extra_slides',
+                ['id' => $params['id'], 'lmslabsslideshowid' => $lmslabsslideshowid],
                 '*',
                 MUST_EXIST
             );
@@ -150,10 +153,10 @@ class save_extra_slide extends ses_external_api {
             // New slide — insert at position.
             if ($position < 0) {
                 // Append at end.
-                $sortorder = slideshow_get_next_sortorder($slideshowid, $context->id);
+                $sortorder = lmslabsslideshow_get_next_sortorder($lmslabsslideshowid, $context->id);
             } else {
                 // Shift all slides at sortorder >= position up by 1.
-                slideshow_shift_slides_up($slideshowid, $context->id, $position);
+                lmslabsslideshow_shift_slides_up($lmslabsslideshowid, $context->id, $position);
                 $sortorder = $position;
             }
         }
@@ -183,11 +186,11 @@ class save_extra_slide extends ses_external_api {
             if (!empty($storedimagefilename)) {
                 $record->imagefilename = $storedimagefilename;
             }
-            $DB->update_record('slideshow_extra_slides', $record);
+            $DB->update_record('lmslabsslideshow_extra_slides', $record);
             $newid = $record->id;
         } else {
             $record = new \stdClass();
-            $record->slideshowid   = $slideshowid;
+            $record->lmslabsslideshowid   = $lmslabsslideshowid;
             $record->sortorder     = $sortorder;
             $record->slidetype     = $slidetype;
             $record->title         = $title;
@@ -197,7 +200,7 @@ class save_extra_slide extends ses_external_api {
             $record->imagefilename = $storedimagefilename;
             $record->timecreated   = $now;
             $record->timemodified  = $now;
-            $newid = $DB->insert_record('slideshow_extra_slides', $record);
+            $newid = $DB->insert_record('lmslabsslideshow_extra_slides', $record);
         }
 
         // Save poster image file (now that we have the ID as itemid).
@@ -206,13 +209,13 @@ class save_extra_slide extends ses_external_api {
             if ($decoded !== false && strlen($decoded) <= 20 * 1024 * 1024) {
                 $safename = clean_filename($params['imagefilename']);
                 $fs = get_file_storage();
-                $existingfile = $fs->get_file($context->id, 'mod_slideshow', 'slideposterimages', $newid, '/', $safename);
+                $existingfile = $fs->get_file($context->id, 'mod_lmslabsslideshow', 'slideposterimages', $newid, '/', $safename);
                 if ($existingfile) {
                     $existingfile->delete();
                 }
                 $filerecord = (object)[
                     'contextid' => $context->id,
-                    'component' => 'mod_slideshow',
+                    'component' => 'mod_lmslabsslideshow',
                     'filearea'  => 'slideposterimages',
                     'itemid'    => $newid,
                     'filepath'  => '/',
@@ -223,7 +226,7 @@ class save_extra_slide extends ses_external_api {
                 ];
                 try {
                     $fs->create_file_from_string((array)$filerecord, $decoded);
-                    $DB->set_field('slideshow_extra_slides', 'imagefilename', $safename, ['id' => $newid]);
+                    $DB->set_field('lmslabsslideshow_extra_slides', 'imagefilename', $safename, ['id' => $newid]);
                 } catch (\Exception $e) {
                     // Image save failed — not fatal.
                     debugging('Extra slide image not saved: ' . $e->getMessage(), DEBUG_DEVELOPER);

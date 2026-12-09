@@ -20,7 +20,7 @@
  * Note: Site ID and API Key are managed via AI Grader Central Config (local_aiconfig).
  * These fallback settings are only used if Central Config is not installed.
  *
- * @package    mod_slideshow
+ * @package    mod_lmslabsslideshow
  * @copyright  2025 AI Grader
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -33,7 +33,7 @@ if ($hassiteconfig) {
 
     if ($centralconfiginstalled) {
         $settings->add(new admin_setting_heading(
-            'mod_slideshow/centralconfig_notice',
+            'mod_lmslabsslideshow/centralconfig_notice',
             '',
             '<div style="padding: 12px; background: #ecfdf5; border: 1px solid #10b981; ' .
             'border-radius: 8px; margin-bottom: 16px;">' .
@@ -44,7 +44,7 @@ if ($hassiteconfig) {
         ));
     } else {
         $settings->add(new admin_setting_heading(
-            'mod_slideshow/centralconfig_notice',
+            'mod_lmslabsslideshow/centralconfig_notice',
             '',
             '<div style="padding: 12px; background: #fef3c7; border: 1px solid #f59e0b; ' .
             'border-radius: 8px; margin-bottom: 16px;">' .
@@ -56,22 +56,24 @@ if ($hassiteconfig) {
     }
 
     $settings->add(new admin_setting_heading(
-        'mod_slideshow/aiheading',
-        get_string('aisettings', 'mod_slideshow'),
-        get_string('aisettingsdesc', 'mod_slideshow')
+        'mod_lmslabsslideshow/aiheading',
+        get_string('aisettings', 'mod_lmslabsslideshow'),
+        get_string('aisettingsdesc', 'mod_lmslabsslideshow')
     ));
 
     $settings->add(new admin_setting_configtext(
-        'mod_slideshow/siteid',
-        get_string('siteid', 'mod_slideshow'),
-        get_string('siteiddesc', 'mod_slideshow') . ($centralconfiginstalled ? ' (Fallback - Central Config takes priority)' : ''),
+        'mod_lmslabsslideshow/siteid',
+        get_string('siteid', 'mod_lmslabsslideshow'),
+        get_string('siteiddesc', 'mod_lmslabsslideshow')
+            . ($centralconfiginstalled ? ' (Fallback - Central Config takes priority)' : ''),
         ''
     ));
 
     $settings->add(new admin_setting_configpasswordunmask(
-        'mod_slideshow/apikey',
-        get_string('apikey', 'mod_slideshow'),
-        get_string('apikeydesc', 'mod_slideshow') . ($centralconfiginstalled ? ' (Fallback - Central Config takes priority)' : ''),
+        'mod_lmslabsslideshow/apikey',
+        get_string('apikey', 'mod_lmslabsslideshow'),
+        get_string('apikeydesc', 'mod_lmslabsslideshow')
+            . ($centralconfiginstalled ? ' (Fallback - Central Config takes priority)' : ''),
         ''
     ));
 }
