@@ -58,7 +58,8 @@ $completion = new completion_info($course);
 $completion->set_module_viewed($cm);
 
 $viewedcount = 0;
-if ($completiondata = $DB->get_record('lmslabsslideshow_completion', ['instanceid' => $lmslabsslideshow->id, 'userid' => $USER->id])) {
+$completiondata = $DB->get_record('lmslabsslideshow_completion', ['instanceid' => $lmslabsslideshow->id, 'userid' => $USER->id]);
+if ($completiondata) {
     $viewedcount = (int)$completiondata->viewed;
 }
 
@@ -86,7 +87,11 @@ if (!empty($lmslabsslideshow->enablevoiceover)) {
 }
 
 // EXTRA SLIDES (video + poster).
-$extraslidesdb = $DB->get_records('lmslabsslideshow_extra_slides', ['lmslabsslideshowid' => $lmslabsslideshow->id], 'sortorder, id');
+$extraslidesdb = $DB->get_records(
+    'lmslabsslideshow_extra_slides',
+    ['lmslabsslideshowid' => $lmslabsslideshow->id],
+    'sortorder, id'
+);
 
 // MERGE ALL SLIDES into one list sorted by sortorder.
 $allslidesraw = [];
@@ -172,7 +177,14 @@ foreach ($allslidesraw as $slideraw) {
             $slidedata->vodisabled = !empty($vo->voiceover_disabled);
 
             if (!$slidedata->vodisabled && $vo->status === 'ready') {
-                $audiofile = $fs->get_file($context->id, 'mod_lmslabsslideshow', 'slidevoiceovers', $lmslabsslideshow->id, '/', $fname . '.ogg');
+                $audiofile = $fs->get_file(
+                    $context->id,
+                    'mod_lmslabsslideshow',
+                    'slidevoiceovers',
+                    $lmslabsslideshow->id,
+                    '/',
+                    $fname . '.ogg'
+                );
                 if ($audiofile) {
                     $audiourl = \moodle_url::make_pluginfile_url(
                         $context->id,
@@ -213,7 +225,14 @@ foreach ($allslidesraw as $slideraw) {
             // Uploaded file stored in slidevideofiles filearea.
             $vfile = null;
             if (!empty($extra->imagefilename)) {
-                $vfile = $fs->get_file($context->id, 'mod_lmslabsslideshow', 'slidevideofiles', $extra->id, '/', $extra->imagefilename);
+                $vfile = $fs->get_file(
+                    $context->id,
+                    'mod_lmslabsslideshow',
+                    'slidevideofiles',
+                    $extra->id,
+                    '/',
+                    $extra->imagefilename
+                );
             }
             if ($vfile) {
                 $vurlobj  = \moodle_url::make_pluginfile_url(
@@ -283,7 +302,14 @@ foreach ($allslidesraw as $slideraw) {
     if ($extra->slidetype === 'poster') {
         $posterurl = '';
         if (!empty($extra->imagefilename)) {
-            $posterfile = $fs->get_file($context->id, 'mod_lmslabsslideshow', 'slideposterimages', $extra->id, '/', $extra->imagefilename);
+            $posterfile = $fs->get_file(
+                $context->id,
+                'mod_lmslabsslideshow',
+                'slideposterimages',
+                $extra->id,
+                '/',
+                $extra->imagefilename
+            );
             if ($posterfile) {
                 $purlobj   = \moodle_url::make_pluginfile_url(
                     $context->id,

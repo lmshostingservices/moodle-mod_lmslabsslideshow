@@ -78,11 +78,15 @@ $string['importpptxsuccess'] = '{$a} slides imported successfully';
 $string['importpptxuploading'] = 'Uploading images to file manager...';
 $string['intro'] = 'Description';
 $string['invalidcoursemodule'] = 'Invalid course module id used.';
+$string['lmslabsslideshow:addinstance'] = 'Add a new slideshow';
+$string['lmslabsslideshow:manage'] = 'Manage slideshow';
+$string['lmslabsslideshow:view'] = 'View slideshow';
 $string['moduleinstancemissing'] = 'Module instance is missing.';
 $string['modulename'] = 'AI Slideshow with Voiceover';
 $string['modulename_help'] = 'AI Slideshow with Voiceover creates narrated slide presentations from uploaded images, PowerPoint files, YouTube videos, or direct video links, with optional AI-generated spoken narration.
 
-Teachers upload images (PNG, JPG, JPEG, GIF, WebP, SVG) or import PowerPoint files. Video slides can embed a YouTube URL or a direct MP4/WebM link. Poster slides are standalone image slides inserted at any position. All slide types are reordered by drag-and-drop or arrow buttons in the slide manager.
+Teachers upload images (PNG, JPG, JPEG, GIF, WebP,
+    SVG) or import PowerPoint files. Video slides can embed a YouTube URL or a direct MP4/WebM link. Poster slides are standalone image slides inserted at any position. All slide types are reordered by drag-and-drop or arrow buttons in the slide manager.
 
 Video slides support a watch requirement: None (student can skip), Full video (must watch to end), or a minimum number of seconds. The Next button is disabled until the requirement is met.
 
@@ -119,9 +123,6 @@ $string['siteiddesc'] = 'Your AI Grader Site ID for credit-based voiceover gener
 $string['slideimage_alt'] = 'Slide image';
 $string['slideratio'] = 'Slide aspect ratio';
 $string['slideratio_help'] = 'Choose the aspect ratio that matches your slide images. The slideshow container will resize to exactly match the selected ratio. Common ratios: 16:9 (widescreen presentations), 4:3 (classic slides), 3:2 (photos), 1:1 (square images). If your images don\'t match the selected ratio, they will be fitted inside the container without cropping.';
-$string['lmslabsslideshow:addinstance'] = 'Add a new slideshow';
-$string['lmslabsslideshow:manage'] = 'Manage slideshow';
-$string['lmslabsslideshow:view'] = 'View slideshow';
 
 
 $string['video_watched'] = 'Video watched — you may now continue';

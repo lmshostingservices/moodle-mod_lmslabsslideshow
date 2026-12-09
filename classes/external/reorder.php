@@ -30,7 +30,10 @@ global $CFG;
 
 if (class_exists('\core_external\external_api')) {
     class_alias('\core_external\external_api', '\mod_lmslabsslideshow\external\compat_external_api');
-    class_alias('\core_external\external_function_parameters', '\mod_lmslabsslideshow\external\compat_external_function_parameters');
+    class_alias(
+        '\core_external\external_function_parameters',
+        '\mod_lmslabsslideshow\external\compat_external_function_parameters'
+    );
     class_alias('\core_external\external_multiple_structure', '\mod_lmslabsslideshow\external\compat_external_multiple_structure');
     class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\external\compat_external_single_structure');
     class_alias('\core_external\external_value', '\mod_lmslabsslideshow\external\compat_external_value');

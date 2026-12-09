@@ -278,7 +278,14 @@ class generate_voiceover extends vo_external_api {
         $duration = $data['duration'] ?? 0;
 
         $audiofilename = $params['filename'] . '.ogg';
-        $existingaudio = $fs->get_file($context->id, 'mod_lmslabsslideshow', 'slidevoiceovers', $lmslabsslideshow->id, '/', $audiofilename);
+        $existingaudio = $fs->get_file(
+            $context->id,
+            'mod_lmslabsslideshow',
+            'slidevoiceovers',
+            $lmslabsslideshow->id,
+            '/',
+            $audiofilename
+        );
         if ($existingaudio) {
             $existingaudio->delete();
         }

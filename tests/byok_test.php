@@ -202,7 +202,8 @@ final class byok_test extends \advanced_testcase {
         }
         $this->assertTrue($result['success'], $result['error']);
         $this->assertSame('shimmer', $this->requests[0][1]['voice']);
-        $record = $DB->get_record('lmslabsslideshow_voiceovers', ['lmslabsslideshowid' => $lmslabsslideshow->id, 'filename' => 'slide1.png']);
+        $record = $DB->get_record('lmslabsslideshow_voiceovers', ['lmslabsslideshowid' => $lmslabsslideshow->id,
+            'filename' => 'slide1.png']);
         $this->assertSame('ready', $record->status);
         $this->assertEquals(0, $record->creditscharged);
         $this->assertNotFalse(get_file_storage()->get_file(

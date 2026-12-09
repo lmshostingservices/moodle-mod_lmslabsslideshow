@@ -93,7 +93,8 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
             . '</svg>'
             . '<p class="lmslabsslideshow-pptx-dropzone-text">' . get_string('importpptxdrag', 'lmslabsslideshow') . '</p>'
             . '<p class="lmslabsslideshow-pptx-dropzone-formats">' . get_string('importpptxformats', 'lmslabsslideshow') . '</p>'
-            . '<p class="lmslabsslideshow-pptx-dropzone-sizelimit">' . get_string('importpptxsizelimit', 'lmslabsslideshow') . '</p>'
+            . '<p class="lmslabsslideshow-pptx-dropzone-sizelimit">' . get_string('importpptxsizelimit', 'lmslabsslideshow')
+                . '</p>'
             . '<p class="lmslabsslideshow-pptx-dropzone-compress">' . get_string('importpptxcompress', 'lmslabsslideshow') . '</p>'
             . '<input type="file" id="lmslabsslideshow-pptx-file-input" accept=".pptx,.ppt,.png,.jpg,.jpeg,.gif,.webp,.svg" '
             . 'multiple style="display:none">'
@@ -388,7 +389,8 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
             // Build position dropdown options.
             $positionopts = '<option value="-1">' . htmlspecialchars(get_string('extraslide_position_end', 'lmslabsslideshow')) .
                 '</option>' .
-                '<option value="0">' . htmlspecialchars(get_string('extraslide_position_beginning', 'lmslabsslideshow')) . '</option>';
+                '<option value="0">' . htmlspecialchars(get_string('extraslide_position_beginning', 'lmslabsslideshow'))
+                    . '</option>';
             for ($pos = 1; $pos <= $totalslidecount; $pos++) {
                 $positionopts .= '<option value="' . $pos . '">' .
                     htmlspecialchars(get_string('extraslide_position_after', 'lmslabsslideshow', $pos)) . '</option>';
@@ -415,7 +417,8 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
             . '<h5 class="ss-panel-title">' . htmlspecialchars(get_string('extraslide_addvideo', 'lmslabsslideshow')) . '</h5>'
             . '<div class="ss-form-row"><label class="ss-form-label">Video Source</label>'
             . '<select class="form-select" id="ss-video-source" onchange="ssUpdateVideoSourceUI()">'
-            . '<option value="youtube">' . htmlspecialchars(get_string('extraslide_source_youtube', 'lmslabsslideshow')) . '</option>'
+            . '<option value="youtube">' . htmlspecialchars(get_string('extraslide_source_youtube', 'lmslabsslideshow'))
+                . '</option>'
             . '<option value="url">' . htmlspecialchars(get_string('extraslide_source_url', 'lmslabsslideshow')) . '</option>'
             . '</select></div>'
             . '<div class="ss-form-row"><label class="ss-form-label" id="ss-video-url-label">YouTube URL</label>'

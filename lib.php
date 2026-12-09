@@ -177,7 +177,14 @@ function lmslabsslideshow_shift_slides_up(int $lmslabsslideshowid, int $contexti
     $fs = get_file_storage();
 
     // Shift image files.
-    $files = $fs->get_area_files($contextid, 'mod_lmslabsslideshow', 'slideimages', $lmslabsslideshowid, 'sortorder DESC, id', false);
+    $files = $fs->get_area_files(
+        $contextid,
+        'mod_lmslabsslideshow',
+        'slideimages',
+        $lmslabsslideshowid,
+        'sortorder DESC, id',
+        false
+    );
     if (!empty($files)) {
         $tx = $DB->start_delegated_transaction();
         foreach ($files as $f) {
@@ -190,7 +197,8 @@ function lmslabsslideshow_shift_slides_up(int $lmslabsslideshowid, int $contexti
 
     // Shift extra slides.
     $DB->execute(
-        'UPDATE {lmslabsslideshow_extra_slides} SET sortorder = sortorder + 1 WHERE lmslabsslideshowid = :sid AND sortorder >= :pos',
+        'UPDATE {lmslabsslideshow_extra_slides} SET sortorder = sortorder + 1
+          WHERE lmslabsslideshowid = :sid AND sortorder >= :pos',
         ['sid' => $lmslabsslideshowid, 'pos' => $atposition]
     );
 }
@@ -525,7 +533,15 @@ function mod_lmslabsslideshow_get_completion_active_rule_descriptions($cm) {
  * @param course_modinfo|null $modinfo Course modinfo, unused
  * @return bool Completion state
  */
-function lmslabsslideshow_get_completion_state($course, $cm, $userid, $type, $lmslabsslideshow = null, $completion = null, $modinfo = null) {
+function lmslabsslideshow_get_completion_state(
+    $course,
+    $cm,
+    $userid,
+    $type,
+    $lmslabsslideshow = null,
+    $completion = null,
+    $modinfo = null
+) {
     global $DB;
 
     if ($lmslabsslideshow === null) {

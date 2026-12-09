@@ -65,8 +65,8 @@ function xmldb_lmslabsslideshow_install() {
     $records->close();
 
     // Voiceovers, learner progress and video or poster slides.
-    $copychildren = function(string $oldtable, string $newtable, string $oldfield, string $newfield)
-            use ($DB, $dbman, $instancemap): array {
+    $copychildren = function (string $oldtable, string $newtable, string $oldfield, string $newfield)
+ use ($DB, $dbman, $instancemap): array {
         $idmap = [];
         if (!$dbman->table_exists($oldtable)) {
             return $idmap;
@@ -120,8 +120,16 @@ function xmldb_lmslabsslideshow_install() {
             continue;
         }
         $file = $fs->get_file_instance($filerecord);
-        if (!$fs->file_exists($filerecord->contextid, 'mod_lmslabsslideshow', $filerecord->filearea, $itemid,
-                $filerecord->filepath, $filerecord->filename)) {
+        if (
+            !$fs->file_exists(
+                $filerecord->contextid,
+                'mod_lmslabsslideshow',
+                $filerecord->filearea,
+                $itemid,
+                $filerecord->filepath,
+                $filerecord->filename
+            )
+        ) {
             $fs->create_file_from_storedfile(['component' => 'mod_lmslabsslideshow', 'itemid' => $itemid], $file);
         }
         $file->delete();
@@ -145,8 +153,10 @@ function xmldb_lmslabsslideshow_install() {
     $caps = $DB->get_recordset_select('role_capabilities', $DB->sql_like('capability', '?'), ['mod/slideshow:%']);
     foreach ($caps as $cap) {
         $cap->capability = 'mod/lmslabsslideshow:' . substr($cap->capability, strlen('mod/slideshow:'));
-        if (!$DB->record_exists('role_capabilities', ['contextid' => $cap->contextid, 'roleid' => $cap->roleid,
-                'capability' => $cap->capability])) {
+        if (
+            !$DB->record_exists('role_capabilities', ['contextid' => $cap->contextid, 'roleid' => $cap->roleid,
+                'capability' => $cap->capability])
+        ) {
             unset($cap->id);
             $DB->insert_record('role_capabilities', $cap);
         }

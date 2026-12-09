@@ -64,14 +64,16 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configtext(
         'mod_lmslabsslideshow/siteid',
         get_string('siteid', 'mod_lmslabsslideshow'),
-        get_string('siteiddesc', 'mod_lmslabsslideshow') . ($centralconfiginstalled ? ' (Fallback - Central Config takes priority)' : ''),
+        get_string('siteiddesc', 'mod_lmslabsslideshow')
+            . ($centralconfiginstalled ? ' (Fallback - Central Config takes priority)' : ''),
         ''
     ));
 
     $settings->add(new admin_setting_configpasswordunmask(
         'mod_lmslabsslideshow/apikey',
         get_string('apikey', 'mod_lmslabsslideshow'),
-        get_string('apikeydesc', 'mod_lmslabsslideshow') . ($centralconfiginstalled ? ' (Fallback - Central Config takes priority)' : ''),
+        get_string('apikeydesc', 'mod_lmslabsslideshow')
+            . ($centralconfiginstalled ? ' (Fallback - Central Config takes priority)' : ''),
         ''
     ));
 }

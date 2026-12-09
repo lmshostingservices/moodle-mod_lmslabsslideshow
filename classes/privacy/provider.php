@@ -105,8 +105,11 @@ class provider implements
     public static function get_users_in_context(userlist $userlist) {
         $instanceid = self::instance_for_context($userlist->get_context());
         if ($instanceid) {
-            $userlist->add_from_sql('userid', 'SELECT userid FROM {lmslabsslideshow_completion} WHERE instanceid = :instanceid',
-                ['instanceid' => $instanceid]);
+            $userlist->add_from_sql(
+                'userid',
+                'SELECT userid FROM {lmslabsslideshow_completion} WHERE instanceid = :instanceid',
+                ['instanceid' => $instanceid]
+            );
         }
     }
 

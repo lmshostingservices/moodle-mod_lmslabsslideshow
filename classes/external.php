@@ -78,7 +78,14 @@ class external extends compat_external_api {
         require_capability('mod/lmslabsslideshow:view', $context);
 
         $fs = get_file_storage();
-        $files = $fs->get_area_files($context->id, 'mod_lmslabsslideshow', 'slideimages', $lmslabsslideshow->id, 'sortorder, id', false);
+        $files = $fs->get_area_files(
+            $context->id,
+            'mod_lmslabsslideshow',
+            'slideimages',
+            $lmslabsslideshow->id,
+            'sortorder, id',
+            false
+        );
         $realcount = count($files);
 
         $slideviewed = max(1, (int)$slideindex + 1);

@@ -34,7 +34,10 @@ require_once($CFG->libdir . '/filelib.php');
 if (class_exists('\core_external\external_api')) {
     if (!class_exists('\mod_lmslabsslideshow\external\vo_external_api')) {
         class_alias('\core_external\external_api', '\mod_lmslabsslideshow\external\vo_external_api');
-        class_alias('\core_external\external_function_parameters', '\mod_lmslabsslideshow\external\vo_external_function_parameters');
+        class_alias(
+            '\core_external\external_function_parameters',
+            '\mod_lmslabsslideshow\external\vo_external_function_parameters'
+        );
         class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\external\vo_external_single_structure');
         class_alias('\core_external\external_value', '\mod_lmslabsslideshow\external\vo_external_value');
     }
@@ -102,7 +105,14 @@ class generate_all_voiceovers extends vo_external_api {
         }
 
         $fs = get_file_storage();
-        $files = $fs->get_area_files($context->id, 'mod_lmslabsslideshow', 'slideimages', $lmslabsslideshow->id, 'sortorder, id', false);
+        $files = $fs->get_area_files(
+            $context->id,
+            'mod_lmslabsslideshow',
+            'slideimages',
+            $lmslabsslideshow->id,
+            'sortorder, id',
+            false
+        );
 
         $generated = 0;
         $skipped = 0;

@@ -32,7 +32,10 @@ require_once($CFG->libdir . '/externallib.php');
 if (class_exists('\core_external\external_api')) {
     if (!class_exists('\mod_lmslabsslideshow\external\st_external_api')) {
         class_alias('\core_external\external_api', '\mod_lmslabsslideshow\external\st_external_api');
-        class_alias('\core_external\external_function_parameters', '\mod_lmslabsslideshow\external\st_external_function_parameters');
+        class_alias(
+            '\core_external\external_function_parameters',
+            '\mod_lmslabsslideshow\external\st_external_function_parameters'
+        );
         class_alias('\core_external\external_single_structure', '\mod_lmslabsslideshow\external\st_external_single_structure');
         class_alias('\core_external\external_value', '\mod_lmslabsslideshow\external\st_external_value');
     }
