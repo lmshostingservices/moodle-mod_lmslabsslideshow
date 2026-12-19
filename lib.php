@@ -411,8 +411,6 @@ function lmslabsslideshow_delete_instance($id) {
  */
 function lmslabsslideshow_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
 
-    require_login();
-
     if ($context->contextlevel != CONTEXT_MODULE) {
         return false;
     }
@@ -422,10 +420,35 @@ function lmslabsslideshow_pluginfile($course, $cm, $context, $filearea, $args, $
         return false;
     }
 
-    $fs   = get_file_storage();
-    $file = $fs->get_file($context->id, 'mod_lmslabsslideshow', $filearea, $args[0], '/', $args[1]);
+    // The learner must be able to open this activity: enrolled (or guest access) in its course,
+    // the activity visible to them, and allowed to view slideshows in this context.
+    require_course_login($course, true, $cm);
+    require_capability('mod/lmslabsslideshow:view', $context);
 
-    if (!$file) {
+    if (count($args) < 2) {
+        return false;
+    }
+    $itemid = (int)array_shift($args);
+    $filename = array_pop($args);
+    $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
+
+    // Slide images and voiceovers are filed under the slideshow instance id; poster and video files
+    // under an extra slide that must belong to this slideshow.
+    if ($filearea === 'slideimages' || $filearea === 'slidevoiceovers') {
+        if ($itemid !== (int)$cm->instance) {
+            return false;
+        }
+    } else {
+        global $DB;
+        if (!$DB->record_exists('lmslabsslideshow_extra_slides', ['id' => $itemid, 'lmslabsslideshowid' => $cm->instance])) {
+            return false;
+        }
+    }
+
+    $fs   = get_file_storage();
+    $file = $fs->get_file($context->id, 'mod_lmslabsslideshow', $filearea, $itemid, $filepath, $filename);
+
+    if (!$file || $file->is_directory()) {
         return false;
     }
 

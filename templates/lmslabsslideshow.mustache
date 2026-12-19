@@ -54,7 +54,7 @@
         ],
         "slidecount": 1,
         "displaynav": false,
-        "str": {"previous": "Previous", "next": "Next", "noimages": "No images have been added yet."},
+        "labels": {"previous": "Previous", "next": "Next", "noimages": "No images have been added yet."},
         "completionstatus": false,
         "containerheight": 0,
         "slideratio": "16:9",
@@ -76,33 +76,33 @@
   <div class="lmslabsslideshow-teacher-panel" id="lmslabsslideshow-teacher-panel" data-cmid="{{cmid}}">
     <div class="lmslabsslideshow-teacher-panel-header">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-      <strong>AI Voiceover</strong>
+      <strong>{{#str}} vo_panelheading, mod_lmslabsslideshow {{/str}}</strong>
       <span class="lmslabsslideshow-teacher-panel-status" id="lmslabsslideshow-vo-panel-status">
         {{#voiceoverhasready}}
-          <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-ready">Ready ({{voiceoverreadycount}}/{{slidecount}} slides)</span>
+          <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-ready">{{#str}} vo_readycount, mod_lmslabsslideshow, {"ready": {{voiceoverreadycount}}, "total": {{slidecount}} } {{/str}}</span>
         {{/voiceoverhasready}}
         {{^voiceoverhasready}}
-          <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-pending">Not generated</span>
+          <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-pending">{{#str}} vo_notgenerated, mod_lmslabsslideshow {{/str}}</span>
         {{/voiceoverhasready}}
       </span>
     </div>
     <div class="lmslabsslideshow-teacher-panel-body">
       <p class="lmslabsslideshow-teacher-panel-desc" id="lmslabsslideshow-vo-panel-desc">
-        Add voiceover text for each slide below. You can paste your own text or leave blank to extract text from the image automatically.{{^ownvoice}} Each slide costs 5 credits.{{/ownvoice}}
+        {{#str}} vo_paneldesc, mod_lmslabsslideshow {{/str}}{{^ownvoice}} {{#str}} vo_paneldesc_credits, mod_lmslabsslideshow {{/str}}{{/ownvoice}}
       </p>
       {{#ownvoice}}
       <p class="lmslabsslideshow-ownai-badge" data-region="ownai"><i class="fa fa-microchip" aria-hidden="true"></i> {{ownvoicetext}}</p>
       {{/ownvoice}}
       <div class="lmslabsslideshow-teacher-panel-actions">
         <button type="button" class="btn btn-primary" id="lmslabsslideshow-generate-all-vo-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          Generate All Voiceovers ({{slidecount}} slides)
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          {{#str}} vo_generateall, mod_lmslabsslideshow, {{slidecount}} {{/str}}
         </button>
-        <div class="lmslabsslideshow-vo-progress-wrap" id="lmslabsslideshow-vo-gen-progress" style="display:none">
+        <div class="lmslabsslideshow-vo-progress-wrap d-none" id="lmslabsslideshow-vo-gen-progress">
           <div class="lmslabsslideshow-vo-gen-bar-bg">
             <div class="lmslabsslideshow-vo-gen-bar" id="lmslabsslideshow-vo-gen-bar"></div>
           </div>
-          <span class="lmslabsslideshow-vo-gen-text" id="lmslabsslideshow-vo-gen-text">Generating...</span>
+          <span class="lmslabsslideshow-vo-gen-text" id="lmslabsslideshow-vo-gen-text">{{#str}} vo_generating, mod_lmslabsslideshow {{/str}}</span>
         </div>
       </div>
       <div class="lmslabsslideshow-vo-slides-list" id="lmslabsslideshow-vo-slides-list">
@@ -111,30 +111,30 @@
         <div class="lmslabsslideshow-vo-slide-row{{#vodisabled}} vo-disabled{{/vodisabled}}" data-slide-index="{{index}}" data-filename="{{filename}}" data-vo-disabled="{{#vodisabled}}1{{/vodisabled}}{{^vodisabled}}0{{/vodisabled}}">
           <div class="lmslabsslideshow-vo-slide-header">
             <div class="lmslabsslideshow-vo-slide-thumb-wrap">
-              <img src="{{{imageurl}}}" class="lmslabsslideshow-vo-slide-thumb" alt="Slide {{displayindex}}">
-              <img src="{{{imageurl}}}" class="lmslabsslideshow-vo-slide-thumb-expanded" alt="Slide {{displayindex}} preview">
+              <img src="{{{imageurl}}}" class="lmslabsslideshow-vo-slide-thumb" alt="{{#str}} vo_slidelabel, mod_lmslabsslideshow, {{displayindex}} {{/str}}">
+              <img src="{{{imageurl}}}" class="lmslabsslideshow-vo-slide-thumb-expanded" alt="{{#str}} vo_slidepreview, mod_lmslabsslideshow, {{displayindex}} {{/str}}">
             </div>
             <div class="lmslabsslideshow-vo-slide-info">
-              <span class="lmslabsslideshow-vo-slide-label">Slide {{displayindex}}</span>
+              <span class="lmslabsslideshow-vo-slide-label">{{#str}} vo_slidelabel, mod_lmslabsslideshow, {{displayindex}} {{/str}}</span>
               <span class="lmslabsslideshow-vo-slide-status" id="lmslabsslideshow-vo-slide-status-{{index}}">
                 {{#vodisabled}}
-                  <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-disabled">Skipped</span>
+                  <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-disabled">{{#str}} vo_skipped, mod_lmslabsslideshow {{/str}}</span>
                 {{/vodisabled}}
                 {{^vodisabled}}
                   {{#hasvoiceover}}
-                    <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-ready">Ready</span>
+                    <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-ready">{{#str}} vo_ready, mod_lmslabsslideshow {{/str}}</span>
                   {{/hasvoiceover}}
                   {{^hasvoiceover}}
-                    <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-pending">Pending</span>
+                    <span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-pending">{{#str}} vo_pending, mod_lmslabsslideshow {{/str}}</span>
                   {{/hasvoiceover}}
                 {{/vodisabled}}
               </span>
             </div>
             <button type="button" class="btn btn-sm btn-outline-primary lmslabsslideshow-vo-slide-gen-btn" data-slide-index="{{index}}" data-filename="{{filename}}"{{#vodisabled}} disabled{{/vodisabled}}>
-              {{#hasvoiceover}}Regenerate{{/hasvoiceover}}
-              {{^hasvoiceover}}Generate{{/hasvoiceover}}
+              {{#hasvoiceover}}{{#str}} vo_regenerate, mod_lmslabsslideshow {{/str}}{{/hasvoiceover}}
+              {{^hasvoiceover}}{{#str}} vo_generate, mod_lmslabsslideshow {{/str}}{{/hasvoiceover}}
             </button>
-            <button type="button" class="lmslabsslideshow-vo-toggle-btn{{#vodisabled}} is-disabled{{/vodisabled}}" data-slide-index="{{index}}" data-filename="{{filename}}" data-disabled="{{#vodisabled}}1{{/vodisabled}}{{^vodisabled}}0{{/vodisabled}}" title="{{#vodisabled}}Voiceover skipped - click to enable{{/vodisabled}}{{^vodisabled}}Click to skip voiceover for this slide{{/vodisabled}}">
+            <button type="button" class="lmslabsslideshow-vo-toggle-btn{{#vodisabled}} is-disabled{{/vodisabled}}" data-slide-index="{{index}}" data-filename="{{filename}}" data-disabled="{{#vodisabled}}1{{/vodisabled}}{{^vodisabled}}0{{/vodisabled}}" title="{{#vodisabled}}{{#str}} vo_skippedtitle, mod_lmslabsslideshow {{/str}}{{/vodisabled}}{{^vodisabled}}{{#str}} vo_skiptitle, mod_lmslabsslideshow {{/str}}{{/vodisabled}}" aria-label="{{#vodisabled}}{{#str}} vo_skippedtitle, mod_lmslabsslideshow {{/str}}{{/vodisabled}}{{^vodisabled}}{{#str}} vo_skiptitle, mod_lmslabsslideshow {{/str}}{{/vodisabled}}">
               {{#vodisabled}}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
               {{/vodisabled}}
@@ -144,9 +144,9 @@
             </button>
           </div>
           <div class="lmslabsslideshow-vo-slide-text-wrap">
-            <textarea class="form-control lmslabsslideshow-vo-slide-textarea" data-slide-index="{{index}}" data-filename="{{filename}}" rows="3" placeholder="Paste or type voiceover text for this slide. Leave blank to use OCR (auto-extract text from image)."{{#vodisabled}} disabled{{/vodisabled}}>{{votext}}</textarea>
+            <textarea class="form-control lmslabsslideshow-vo-slide-textarea" data-slide-index="{{index}}" data-filename="{{filename}}" rows="3" placeholder="{{#str}} vo_textplaceholder, mod_lmslabsslideshow {{/str}}"{{#vodisabled}} disabled{{/vodisabled}}>{{votext}}</textarea>
             <div class="lmslabsslideshow-vo-slide-text-actions">
-              <button type="button" class="btn btn-sm btn-link lmslabsslideshow-vo-save-text-btn" data-slide-index="{{index}}" data-filename="{{filename}}" style="display:none">Save text</button>
+              <button type="button" class="btn btn-sm btn-link lmslabsslideshow-vo-save-text-btn d-none" data-slide-index="{{index}}" data-filename="{{filename}}">{{#str}} vo_savetext, mod_lmslabsslideshow {{/str}}</button>
             </div>
           </div>
         </div>
@@ -162,11 +162,9 @@
 
     <div class="nct-lmslabsslideshow-carousel carousel slide"
          id="nct-lmslabsslideshow-carousel"
-         data-bs-wrap="false"
-         data-bs-interval="false"
          data-slidecount="{{slidecount}}"
          data-slideratio="{{slideratio}}"
-         data-bs-completionenabled="{{completionstatus}}"
+         data-completionenabled="{{completionstatus}}"
          data-enablevoiceover="{{#enablevoiceover}}1{{/enablevoiceover}}{{^enablevoiceover}}0{{/enablevoiceover}}"
          data-requirevoiceover="{{#requirevoiceover}}1{{/requirevoiceover}}{{^requirevoiceover}}0{{/requirevoiceover}}"
          style="aspect-ratio: {{aspectvalue}};{{#containerheight}} max-height: {{containerheight}}px;{{/containerheight}}">
@@ -197,8 +195,8 @@
               <audio class="lmslabsslideshow-audio" data-slide-index="{{index}}" preload="auto">
                 <source src="{{{audiourl}}}" type="audio/ogg">
               </audio>
-              <button type="button" class="lmslabsslideshow-vo-btn lmslabsslideshow-vo-play" data-slide-index="{{index}}" aria-label="Play voiceover">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <button type="button" class="lmslabsslideshow-vo-btn lmslabsslideshow-vo-play" data-slide-index="{{index}}" aria-label="{{#str}} vo_play, mod_lmslabsslideshow {{/str}}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
               </button>
               <div class="lmslabsslideshow-vo-progress">
                 <div class="lmslabsslideshow-vo-progress-bar" data-slide-index="{{index}}"></div>
@@ -241,7 +239,7 @@
             </div>
             {{/isvideodirect}}
             {{#videohaswatchreq}}
-            <div class="lmslabsslideshow-video-watch-bar" id="video-watch-bar-{{index}}" style="display:none">
+            <div class="lmslabsslideshow-video-watch-bar d-none" id="video-watch-bar-{{index}}">
               <div class="lmslabsslideshow-video-watch-inner">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 <span>{{videowatchprompt}}</span>
@@ -257,7 +255,7 @@
         {{^slides}}
         <div class="lmslabsslideshow-progress-indicators">
           <div class="lmslabsslideshow-image-only-wrapper d-flex align-items-center justify-content-center text-muted">
-            <p>{{str.noimages}}</p>
+            <p>{{labels.noimages}}</p>
           </div>
         </div>
         {{/slides}}
@@ -269,15 +267,15 @@
     <div class="lmslabsslideshow-navigation">
       <div class="carousel-control">
         <button class="carousel-control-prev" type="button"
-                data-bs-target="#nct-lmslabsslideshow-carousel" data-bs-slide="prev" aria-label="{{str.previous}}">
+                aria-controls="nct-lmslabsslideshow-carousel" data-action="lmslabsslideshow-prev" aria-label="{{labels.previous}}">
           <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">{{str.previous}}</span>
+          <span class="visually-hidden">{{labels.previous}}</span>
         </button>
 
         <button class="carousel-control-next" type="button"
-                data-bs-target="#nct-lmslabsslideshow-carousel" data-bs-slide="next" aria-label="{{str.next}}">
+                aria-controls="nct-lmslabsslideshow-carousel" data-action="lmslabsslideshow-next" aria-label="{{labels.next}}">
           <span class="carousel-control-next-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">{{str.next}}</span>
+          <span class="visually-hidden">{{labels.next}}</span>
         </button>
       </div>
     </div>
@@ -286,919 +284,3 @@
   </div>
 
 </div>
-
-{{#js}}
-(function() {
-  function ready(fn) {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', fn);
-    } else {
-      fn();
-    }
-  }
-  function setBtnState(btn, enabled) {
-    if (!btn) {
-      return;
-    }
-    if (enabled) {
-      btn.classList.add('next-slide-available');
-      btn.removeAttribute('disabled');
-      btn.removeAttribute('aria-disabled');
-    } else {
-      btn.classList.remove('next-slide-available');
-      btn.setAttribute('disabled', '');
-      btn.setAttribute('aria-disabled', 'true');
-    }
-  }
-
-  ready(function() {
-    var PAUSE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">' +
-      '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
-
-    var celebrationFired = false;
-
-    function playSuccessSound() {
-      try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) {
-          return;
-        }
-        var ctx = new AC();
-        var notes = [523.25, 659.25, 783.99, 1046.50];
-        notes.forEach(function(freq, i) {
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.12);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.4);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.12);
-          osc.stop(ctx.currentTime + i * 0.12 + 0.4);
-        });
-      } catch (e) {
-        // Sound is optional: ignore browsers without Web Audio.
-      }
-    }
-
-    function launchConfetti() {
-      if (celebrationFired) {
-        return;
-      }
-      celebrationFired = true;
-      var canvas = document.createElement('canvas');
-      canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:99999';
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      document.body.appendChild(canvas);
-      var ctx2d = canvas.getContext('2d');
-      var particles = [];
-      var colors = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444', '#a855f7', '#ec4899', '#06b6d4'];
-      for (var p = 0; p < 150; p++) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height * -1,
-          w: Math.random() * 8 + 4,
-          h: Math.random() * 6 + 2,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          vx: (Math.random() - 0.5) * 4,
-          vy: Math.random() * 3 + 2,
-          rot: Math.random() * 360,
-          rotSpeed: (Math.random() - 0.5) * 10,
-          opacity: 1
-        });
-      }
-      var startTime = Date.now();
-      function animate() {
-        var elapsed = Date.now() - startTime;
-        if (elapsed > 4000) {
-          document.body.removeChild(canvas); return;
-        }
-        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
-        var fadeStart = 3000;
-        particles.forEach(function(pt) {
-          pt.x += pt.vx;
-          pt.y += pt.vy;
-          pt.vy += 0.05;
-          pt.rot += pt.rotSpeed;
-          pt.opacity = elapsed > fadeStart ? 1 - (elapsed - fadeStart) / 1000 : 1;
-          if (pt.opacity <= 0) {
-            return;
-          }
-          ctx2d.save();
-          ctx2d.translate(pt.x, pt.y);
-          ctx2d.rotate(pt.rot * Math.PI / 180);
-          ctx2d.globalAlpha = pt.opacity;
-          ctx2d.fillStyle = pt.color;
-          ctx2d.fillRect(-pt.w / 2, -pt.h / 2, pt.w, pt.h);
-          ctx2d.restore();
-        });
-        requestAnimationFrame(animate);
-      }
-      animate();
-    }
-
-    /* === Teacher Voiceover Panel === */
-    var genPanel = document.getElementById('lmslabsslideshow-teacher-panel');
-    if (genPanel) {
-      var cmid = genPanel.dataset.cmid;
-      var ajaxUrl = M.cfg.wwwroot + '/lib/ajax/service.php?sesskey=' + M.cfg.sesskey;
-
-      var callAjax = function(methodname, args) {
-        return fetch(ajaxUrl, {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify([{index: 0, methodname: methodname, args: args}])
-        }).then(function(r) {
-          return r.json();
-        }).then(function(data) {
-          var result = data[0];
-          if (!result.error) {
-            return result.data || result;
-          }
-          var message = result.error.message || result.error;
-          throw new Error(message);
-        });
-      };
-
-      var updateSlideStatus = function(idx, status, text) {
-        var el = document.getElementById('lmslabsslideshow-vo-slide-status-' + idx);
-        if (!el) {
-          return;
-        }
-        var cls = 'lmslabsslideshow-vo-badge-pending';
-        var label = status === 'generating' ? 'Generating...' : 'Pending';
-        if (status === 'ready') {
-          cls = 'lmslabsslideshow-vo-badge-ready';
-          label = 'Ready';
-        } else if (status === 'error') {
-          cls = 'lmslabsslideshow-vo-badge-error';
-          label = 'Error';
-        }
-        if (text) {
-          label = text;
-        }
-        el.innerHTML = '<span class="lmslabsslideshow-vo-badge ' + cls + '">' + label + '</span>';
-      };
-
-      var reloadHintShown = false;
-      var showReloadHint = function() {
-        if (reloadHintShown) {
-          return;
-        }
-        reloadHintShown = true;
-        var desc = document.getElementById('lmslabsslideshow-vo-panel-desc');
-        if (desc) {
-          var hint = document.createElement('div');
-          hint.className = 'lmslabsslideshow-vo-reload-hint';
-          hint.innerHTML = '<button type="button" class="btn btn-sm btn-outline-success" ' +
-            'onclick="window.location.reload()">Reload page to play voiceovers in lmslabsslideshow</button>';
-          desc.parentNode.insertBefore(hint, desc.nextSibling);
-        }
-      };
-
-      var generateSlide = function(filename, idx, customtext) {
-        var btn = document.querySelector('.lmslabsslideshow-vo-slide-gen-btn[data-slide-index="' + idx + '"]');
-        if (btn) {
-          btn.disabled = true; btn.textContent = 'Generating...';
-        }
-        updateSlideStatus(idx, 'generating');
-
-        var args = {cmid: parseInt(cmid, 10), filename: filename};
-        if (customtext && customtext.trim()) {
-          args.customtext = customtext.trim();
-        } else {
-          args.customtext = '';
-        }
-
-        return callAjax('mod_lmslabsslideshow_generate_voiceover', args).then(function(d) {
-          if (d.success) {
-            updateSlideStatus(idx, 'ready');
-            if (btn) {
-              btn.disabled = false; btn.textContent = 'Regenerate';
-            }
-            if (d.ocrtext) {
-              var ta = document.querySelector('.lmslabsslideshow-vo-slide-textarea[data-slide-index="' + idx + '"]');
-              if (ta && !ta.value.trim()) {
-                ta.value = d.ocrtext;
-              }
-            }
-            showReloadHint();
-          } else {
-            updateSlideStatus(idx, 'error', d.error || 'Failed');
-            if (btn) {
-              btn.disabled = false; btn.textContent = 'Retry';
-            }
-          }
-          return d;
-        }).catch(function(err) {
-          updateSlideStatus(idx, 'error', 'Error');
-          if (btn) {
-            btn.disabled = false; btn.textContent = 'Retry';
-          }
-          return {success: false, error: err.message};
-        });
-      };
-
-      /* Per-slide voiceover disable toggles */
-      document.querySelectorAll('.lmslabsslideshow-vo-toggle-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          var idx = btn.dataset.slideIndex;
-          var filename = btn.dataset.filename;
-          var currentlyDisabled = btn.dataset.disabled === '1';
-          var newDisabled = currentlyDisabled ? 0 : 1;
-
-          btn.disabled = true;
-          callAjax('mod_lmslabsslideshow_toggle_voiceover_disabled', {
-            cmid: parseInt(cmid, 10),
-            filename: filename,
-            disabled: newDisabled
-          }).then(function(d) {
-            btn.disabled = false;
-            var row = document.querySelector('.lmslabsslideshow-vo-slide-row[data-slide-index="' + idx + '"]');
-            var genBtn = document.querySelector('.lmslabsslideshow-vo-slide-gen-btn[data-slide-index="' + idx + '"]');
-            var ta = document.querySelector('.lmslabsslideshow-vo-slide-textarea[data-slide-index="' + idx + '"]');
-            var statusEl = document.getElementById('lmslabsslideshow-vo-slide-status-' + idx);
-
-            if (d.disabled) {
-              btn.dataset.disabled = '1';
-              btn.classList.add('is-disabled');
-              btn.title = 'Voiceover skipped - click to enable';
-              btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-                'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-                '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' +
-                '<line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>' +
-                '<line x1="1" y1="1" x2="23" y2="23"/></svg>';
-              if (row) {
-                row.classList.add('vo-disabled'); row.dataset.voDisabled = '1';
-              }
-              if (genBtn) {
-                genBtn.disabled = true;
-              }
-              if (ta) {
-                ta.disabled = true;
-              }
-              if (statusEl) {
-                statusEl.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-disabled">Skipped</span>';
-              }
-            } else {
-              btn.dataset.disabled = '0';
-              btn.classList.remove('is-disabled');
-              btn.title = 'Click to skip voiceover for this slide';
-              btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-                'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-                '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' +
-                '<line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
-              if (row) {
-                row.classList.remove('vo-disabled'); row.dataset.voDisabled = '0';
-              }
-              if (genBtn) {
-                genBtn.disabled = false;
-              }
-              if (ta) {
-                ta.disabled = false;
-              }
-              if (statusEl) {
-                statusEl.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-pending">Pending</span>';
-              }
-            }
-            return d;
-          }).catch(function() {
-            btn.disabled = false;
-          });
-        });
-      });
-
-      /* Per-slide generate buttons */
-      document.querySelectorAll('.lmslabsslideshow-vo-slide-gen-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          var idx = btn.dataset.slideIndex;
-          var filename = btn.dataset.filename;
-          var ta = document.querySelector('.lmslabsslideshow-vo-slide-textarea[data-slide-index="' + idx + '"]');
-          var text = ta ? ta.value : '';
-          generateSlide(filename, idx, text);
-        });
-      });
-
-      /* Save text on blur */
-      document.querySelectorAll('.lmslabsslideshow-vo-slide-textarea').forEach(function(ta) {
-        var origVal = ta.value;
-        ta.addEventListener('input', function() {
-          var saveBtn = document.querySelector(
-              '.lmslabsslideshow-vo-save-text-btn[data-slide-index="' + ta.dataset.slideIndex + '"]');
-          if (saveBtn) {
-            saveBtn.style.display = (ta.value !== origVal) ? 'inline-block' : 'none';
-          }
-        });
-        ta.addEventListener('blur', function() {
-          if (ta.value !== origVal) {
-            callAjax('mod_lmslabsslideshow_save_slide_text', {
-              cmid: parseInt(cmid, 10),
-              filename: ta.dataset.filename,
-              customtext: ta.value
-            }).then(function() {
-              origVal = ta.value;
-              var saveBtn = document.querySelector(
-                  '.lmslabsslideshow-vo-save-text-btn[data-slide-index="' + ta.dataset.slideIndex + '"]');
-              if (saveBtn) {
-                saveBtn.style.display = 'none';
-              }
-              return true;
-            }).catch(function() {
-              // Not saved: the save button stays visible so the teacher can try again.
-            });
-          }
-        });
-      });
-
-      /* Save text buttons */
-      document.querySelectorAll('.lmslabsslideshow-vo-save-text-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          var ta = document.querySelector('.lmslabsslideshow-vo-slide-textarea[data-slide-index="' + btn.dataset.slideIndex + '"]');
-          if (ta) {
-            callAjax('mod_lmslabsslideshow_save_slide_text', {
-              cmid: parseInt(cmid, 10),
-              filename: btn.dataset.filename,
-              customtext: ta.value
-            }).then(function() {
-              btn.style.display = 'none';
-              return true;
-            }).catch(function() {
-              // Not saved: the save button stays visible so the teacher can try again.
-            });
-          }
-        });
-      });
-
-      /* Slide thumbnail hover-to-expand preview */
-      document.querySelectorAll('.lmslabsslideshow-vo-slide-thumb-wrap').forEach(function(wrap) {
-        var expanded = wrap.querySelector('.lmslabsslideshow-vo-slide-thumb-expanded');
-        if (!expanded) {
-          return;
-        }
-        wrap.addEventListener('mouseenter', function() {
-          var rect = wrap.getBoundingClientRect();
-          var top = rect.top;
-          var left = rect.right + 12;
-          if (left + 620 > window.innerWidth) {
-            left = rect.left - 620;
-            if (left < 10) {
-              left = 10;
-            }
-          }
-          if (top + 460 > window.innerHeight) {
-            top = window.innerHeight - 460;
-          }
-          if (top < 10) {
-            top = 10;
-          }
-          expanded.style.top = top + 'px';
-          expanded.style.left = left + 'px';
-          expanded.style.display = 'block';
-        });
-        wrap.addEventListener('mouseleave', function() {
-          expanded.style.display = 'none';
-        });
-      });
-
-      /* Generate All button - sequential per-slide from browser */
-      var genAllBtn = document.getElementById('lmslabsslideshow-generate-all-vo-btn');
-      if (genAllBtn) {
-        genAllBtn.addEventListener('click', function() {
-          genAllBtn.disabled = true;
-          var progressWrap = document.getElementById('lmslabsslideshow-vo-gen-progress');
-          var progressBar = document.getElementById('lmslabsslideshow-vo-gen-bar');
-          var progressText = document.getElementById('lmslabsslideshow-vo-gen-text');
-          if (progressWrap) {
-            progressWrap.style.display = 'flex';
-          }
-          if (progressBar) {
-            progressBar.style.animation = 'none'; progressBar.style.width = '0%';
-          }
-
-          var rows = Array.from(document.querySelectorAll('.lmslabsslideshow-vo-slide-row'));
-          var total = rows.length;
-          var done = 0;
-          var generated = 0;
-          var errors = 0;
-
-          function processNext(i) {
-            if (i >= total) {
-              if (progressBar) {
-                progressBar.style.width = '100%';
-              }
-              if (progressText) {
-                progressText.textContent = 'Done! ' + generated + ' generated, ' + errors + ' errors.';
-              }
-              var panelStatus = document.getElementById('lmslabsslideshow-vo-panel-status');
-              if (panelStatus) {
-                if (generated > 0) {
-                  panelStatus.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-ready">Ready (' +
-                    generated + '/' + total + ' slides)</span>';
-                } else if (errors > 0) {
-                  panelStatus.innerHTML = '<span class="lmslabsslideshow-vo-badge lmslabsslideshow-vo-badge-error">' +
-                      errors + ' errors</span>';
-                }
-              }
-              genAllBtn.textContent = 'Reload Page';
-              genAllBtn.disabled = false;
-              genAllBtn.onclick = function() {
-                window.location.reload();
-              };
-              return null;
-            }
-            var row = rows[i];
-            var filename = row.dataset.filename;
-            var idx = row.dataset.slideIndex;
-            var ta = row.querySelector('.lmslabsslideshow-vo-slide-textarea');
-            var text = ta ? ta.value : '';
-
-            if (progressText) {
-              progressText.textContent = 'Slide ' + (i + 1) + ' of ' + total + '...';
-            }
-            if (progressBar) {
-              progressBar.style.width = Math.round(((i) / total) * 100) + '%';
-            }
-
-            return generateSlide(filename, idx, text).then(function(d) {
-              done++;
-              if (d && d.success) {
-                generated++;
-              } else {
-                errors++;
-              }
-              if (progressBar) {
-                progressBar.style.width = Math.round(((done) / total) * 100) + '%';
-              }
-              return processNext(i + 1);
-            });
-          }
-          processNext(0);
-        });
-      }
-    }
-
-    /* === Slideshow Carousel === */
-    var el = document.getElementById('nct-lmslabsslideshow-carousel');
-    if (!el) {
-      return;
-    }
-
-    var items = Array.from(el.querySelectorAll('.carousel-item'));
-    if (!items.length) {
-      return;
-    }
-
-    var actives = Array.from(el.querySelectorAll('.carousel-item.active'));
-    if (actives.length === 0) {
-      items[0].classList.add('active');
-    }
-    if (actives.length > 1) {
-      actives.slice(1).forEach(function(n) {
-        n.classList.remove('active');
-      });
-    }
-
-    var prevBtn = document.querySelector('[data-bs-target="#nct-lmslabsslideshow-carousel"][data-bs-slide="prev"], ' +
-      '.carousel-control-prev[data-bs-target="#nct-lmslabsslideshow-carousel"]');
-    var nextBtn = document.querySelector('[data-bs-target="#nct-lmslabsslideshow-carousel"][data-bs-slide="next"], ' +
-      '.carousel-control-next[data-bs-target="#nct-lmslabsslideshow-carousel"]');
-
-    var requireVO = el.dataset.requirevoiceover === '1';
-    var voiceoverFinished = {};
-    var videoWatched = {};
-    var ytListeningStarted = {};
-
-    function idx() {
-      var cur = el.querySelector('.carousel-item.active'); return cur ? items.indexOf(cur) : -1;
-    }
-    function updateCounter(i) {
-      var currentEl = document.querySelector('.lmslabsslideshow-pagination-counter .current-slide');
-      if (currentEl && typeof i === 'number') {
-        currentEl.textContent = (i + 1);
-      }
-    }
-
-    function slideHasVoiceover(i) {
-      return items[i] && items[i].dataset.hasVoiceover === '1';
-    }
-
-    function getSlideVideoMinwatch(slideEl) {
-      if (!slideEl || !slideEl.classList.contains('slide-video')) {
-        return 0;
-      }
-      return parseInt(slideEl.dataset.videominwatch || '0', 10);
-    }
-
-    function onVideoWatchComplete(i) {
-      if (videoWatched[i]) {
-        return;
-      }
-      videoWatched[i] = true;
-      var bar = document.getElementById('video-watch-bar-' + i);
-      if (bar) {
-        bar.classList.add('ss-watch-satisfied');
-        setTimeout(function() {
-          bar.style.display = 'none';
-        }, 1500);
-      }
-      if (idx() === i) {
-        updateControls(i);
-      }
-    }
-
-    function activateVideoSlide(slideEl, i) {
-      var req = getSlideVideoMinwatch(slideEl);
-      if (req === 0 || videoWatched[i]) {
-        return;
-      }
-      var bar = document.getElementById('video-watch-bar-' + i);
-      if (bar) {
-        bar.style.display = 'flex';
-      }
-      if (slideEl.dataset.videosource === 'youtube' && !ytListeningStarted[i]) {
-        ytListeningStarted[i] = true;
-        setTimeout(function() {
-          var iframe = document.getElementById('yt-player-' + i);
-          if (iframe && iframe.contentWindow) {
-            try {
-              iframe.contentWindow.postMessage('{"event":"listening","id":1}', '*');
-            } catch (ex) {
-              // The player is not ready yet; the next poll retries.
-            }
-          }
-        }, 800);
-      }
-    }
-
-    function isNextAllowed(i) {
-      if (items[i]) {
-        var req = getSlideVideoMinwatch(items[i]);
-        if (req !== 0 && !videoWatched[i]) {
-          return false;
-        }
-      }
-      if (!requireVO) {
-        return true;
-      }
-      if (!slideHasVoiceover(i)) {
-        return true;
-      }
-      return !!voiceoverFinished[i];
-    }
-
-    function updateControls(i) {
-      setBtnState(prevBtn, i > 0);
-      var canNext = i < items.length - 1;
-      if (canNext && !isNextAllowed(i)) {
-        canNext = false;
-      }
-      setBtnState(nextBtn, canNext);
-    }
-
-    function setupVoiceoverForSlide(slideItem) {
-      var audio = slideItem.querySelector('.lmslabsslideshow-audio');
-      var playBtn = slideItem.querySelector('.lmslabsslideshow-vo-play');
-      var progressBar = slideItem.querySelector('.lmslabsslideshow-vo-progress-bar');
-      var statusEl = slideItem.querySelector('.lmslabsslideshow-vo-status');
-      var slideIdx = parseInt(slideItem.dataset.slideIndex, 10);
-
-      if (!audio || !playBtn) {
-        return;
-      }
-
-      playBtn.addEventListener('click', function() {
-        if (audio.paused) {
-          document.querySelectorAll('.lmslabsslideshow-audio').forEach(function(a) {
-            if (a !== audio) {
-              a.pause(); a.currentTime = 0;
-            }
-          });
-          audio.play();
-          playBtn.innerHTML = PAUSE_ICON;
-          if (statusEl) {
-            statusEl.textContent = '';
-          }
-        } else {
-          audio.pause();
-          playBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-        }
-      });
-
-      audio.addEventListener('timeupdate', function() {
-        if (progressBar && audio.duration) {
-          var pct = (audio.currentTime / audio.duration) * 100;
-          progressBar.style.width = pct + '%';
-        }
-      });
-
-      audio.addEventListener('ended', function() {
-        playBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-        if (progressBar) {
-          progressBar.style.width = '100%';
-        }
-        voiceoverFinished[slideIdx] = true;
-        if (statusEl) {
-          statusEl.textContent = '';
-        }
-        updateControls(idx());
-        if (slideIdx === items.length - 1) {
-          playSuccessSound();
-          launchConfetti();
-        }
-      });
-
-      audio.addEventListener('error', function() {
-        voiceoverFinished[slideIdx] = true;
-        if (statusEl) {
-          statusEl.textContent = '';
-        }
-        updateControls(idx());
-      });
-    }
-
-    items.forEach(function(item) {
-      if (item.dataset.hasVoiceover === '1') {
-        setupVoiceoverForSlide(item);
-      }
-    });
-
-    /* === Video watch gating — YouTube postMessage listener === */
-    window.addEventListener('message', function(e) {
-      var data;
-      try {
-        data = (typeof e.data === 'string') ? JSON.parse(e.data) : e.data;
-      } catch (ex) {
-        return;
-      }
-      if (!data || !data.event) {
-        return;
-      }
-      document.querySelectorAll('iframe.lmslabsslideshow-video-frame').forEach(function(frame) {
-        if (e.source !== frame.contentWindow) {
-          return;
-        }
-        var ii = parseInt(frame.dataset.slideIndex, 10);
-        if (isNaN(ii)) {
-          return;
-        }
-        var req2 = getSlideVideoMinwatch(items[ii]);
-        if (req2 === 0) {
-          return;
-        }
-        if (data.event === 'onStateChange' && (data.info === 0 || data.info === '0')) {
-          onVideoWatchComplete(ii);
-        }
-        if (data.event === 'infoDelivery' && data.info && typeof data.info.currentTime !== 'undefined') {
-          if (req2 > 0 && parseFloat(data.info.currentTime) >= req2) {
-            onVideoWatchComplete(ii);
-          }
-        }
-      });
-    });
-
-    /* === Video watch gating — HTML5 video listeners === */
-    document.querySelectorAll('.lmslabsslideshow-video-element').forEach(function(video) {
-      var ii = parseInt(video.dataset.slideIndex, 10);
-      if (isNaN(ii)) {
-        return;
-      }
-      var req2 = getSlideVideoMinwatch(items[ii]);
-      if (req2 === 0) {
-        return;
-      }
-      video.addEventListener('timeupdate', function() {
-        if (videoWatched[ii]) {
-          return;
-        }
-        if (req2 > 0 && video.currentTime >= req2) {
-          onVideoWatchComplete(ii);
-        }
-      });
-      video.addEventListener('ended', function() {
-        onVideoWatchComplete(ii);
-      });
-    });
-
-    function autoPlayVoiceover(slideItem) {
-      if (slideItem.dataset.hasVoiceover !== '1') {
-        return;
-      }
-      var audio = slideItem.querySelector('.lmslabsslideshow-audio');
-      var playBtn = slideItem.querySelector('.lmslabsslideshow-vo-play');
-      if (audio && playBtn) {
-        document.querySelectorAll('.lmslabsslideshow-audio').forEach(function(a) {
-          if (a !== audio) {
-            a.pause(); a.currentTime = 0;
-          }
-        });
-        audio.currentTime = 0;
-        audio.play().then(function() {
-          playBtn.innerHTML = PAUSE_ICON;
-          return true;
-        }).catch(function() {
-          // Autoplay was blocked by the browser: the learner can press play.
-        });
-      }
-    }
-
-    document.addEventListener('visibilitychange', function() {
-      if (document.hidden) {
-        document.querySelectorAll('.lmslabsslideshow-audio').forEach(function(a) {
-          if (!a.paused) {
-            a.pause();
-            var si = a.closest('.carousel-item');
-            if (si) {
-              var pb = si.querySelector('.lmslabsslideshow-vo-play');
-              if (pb) {
-                pb.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">' +
-                  '<path d="M8 5v14l11-7z"/></svg>';
-              }
-            }
-          }
-        });
-      }
-    });
-
-    var BS = (window.bootstrap && window.bootstrap.Carousel) ? window.bootstrap : null;
-    if (BS && BS.Carousel) {
-      var instance = BS.Carousel.getOrCreateInstance(el, {interval: false, wrap: false, ride: false, touch: true, keyboard: true});
-
-      el.addEventListener('slide.bs.carousel', function(e) {
-        if (!requireVO) {
-          return;
-        }
-        var ci = idx();
-        var ti = e.to !== undefined ? e.to : -1;
-        if (ti > ci && !isNextAllowed(ci)) {
-          e.preventDefault();
-        }
-      });
-
-      el.addEventListener('slid.bs.carousel', function(e) {
-        var t = e.relatedTarget || null;
-        var s = t ? t.getAttribute('data-slide-index') : null;
-        var i = (s !== null && !isNaN(s)) ? parseInt(s, 10) : idx();
-        updateCounter(i); updateControls(i);
-        if (t) {
-          autoPlayVoiceover(t);
-          activateVideoSlide(t, i);
-        }
-        if (i === items.length - 1 && (!t || (t.dataset.hasVoiceover !== '1' && !t.classList.contains('slide-video')))) {
-          playSuccessSound();
-          launchConfetti();
-        }
-      });
-
-      if (requireVO) {
-        el.addEventListener('keydown', function(ev) {
-          if (ev.key === 'ArrowRight' || ev.key === 'Right') {
-            if (!isNextAllowed(idx())) {
-              ev.preventDefault(); ev.stopPropagation();
-            }
-          }
-        }, true);
-      }
-
-      if (prevBtn) {
-        prevBtn.addEventListener('click', function(ev) {
-          ev.preventDefault(); if (idx() > 0) {
-            instance.prev();
-          }
-        }, {passive: false});
-      }
-      if (nextBtn) {
-        nextBtn.addEventListener('click', function(ev) {
-          ev.preventDefault();
-          var ci = idx();
-          if (ci < items.length - 1 && isNextAllowed(ci)) {
-            instance.next();
-          }
-        }, {passive: false});
-      }
-      updateCounter(idx()); updateControls(idx());
-
-      autoPlayVoiceover(items[0]);
-      if (items[0]) {
-        activateVideoSlide(items[0], 0);
-      }
-      return;
-    }
-
-    var animating = false;
-
-    function fireSlidEvents(relatedTarget) {
-      var nev = new CustomEvent('slid.bs.carousel', {bubbles: true, cancelable: true});
-      try {
-        Object.defineProperty(nev, 'relatedTarget', {value: relatedTarget, enumerable: true});
-      } catch (e) {
-        nev.relatedTarget = relatedTarget;
-      }
-      el.dispatchEvent(nev);
-
-      if (window.jQuery) {
-        var $ = window.jQuery;
-        var jev = $.Event('slid.bs.carousel');
-        jev.relatedTarget = relatedTarget;
-        $(el).trigger(jev);
-      }
-    }
-
-    function slideTo(targetIndex, direction) {
-      if (animating) {
-        return;
-      }
-      var currentIndex = idx();
-      if (targetIndex === currentIndex || targetIndex < 0 || targetIndex >= items.length) {
-        return;
-      }
-
-      if (direction === 'next' && !isNextAllowed(currentIndex)) {
-        return;
-      }
-
-      var current = items[currentIndex];
-      var target = items[targetIndex];
-      var nextClass = (direction === 'next') ? 'carousel-item-next' : 'carousel-item-prev';
-      var dirClass = (direction === 'next') ? 'carousel-item-start' : 'carousel-item-end';
-
-      animating = true;
-
-      target.classList.add(nextClass);
-
-      requestAnimationFrame(function() {
-        current.classList.add(dirClass);
-        target.classList.add(dirClass);
-
-        function cleanup() {
-          target.classList.remove(nextClass, dirClass);
-          current.classList.remove('active', dirClass);
-          target.classList.add('active');
-
-          var i = idx();
-          updateCounter(i); updateControls(i);
-
-          fireSlidEvents(target);
-          autoPlayVoiceover(target);
-          activateVideoSlide(target, i);
-
-          var ti = idx();
-          if (ti === items.length - 1 && target.dataset.hasVoiceover !== '1' && !target.classList.contains('slide-video')) {
-            playSuccessSound();
-            launchConfetti();
-          }
-
-          animating = false;
-          el.removeEventListener('transitionend', onEnd, true);
-        }
-
-        var ended = false;
-        var timer = setTimeout(function() {
-          if (!ended) {
-            cleanup();
-          }
-        }, 700);
-
-        function onEnd(e) {
-          if (!e.target.classList || !e.target.classList.contains('carousel-item')) {
-            return;
-          }
-          ended = true; clearTimeout(timer);
-          cleanup();
-        }
-        el.addEventListener('transitionend', onEnd, true);
-      });
-    }
-
-    function manualNext() {
-      var i = idx(); if (i < items.length - 1 && isNextAllowed(i)) {
-        slideTo(i + 1, 'next');
-      }
-    }
-    function manualPrev() {
-      var i = idx(); if (i > 0) {
-        slideTo(i - 1, 'prev');
-      }
-    }
-
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function(e) {
-        e.preventDefault(); manualPrev();
-      }, {passive: false});
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function(e) {
-        e.preventDefault(); manualNext();
-      }, {passive: false});
-    }
-
-    updateCounter(idx()); updateControls(idx());
-
-    autoPlayVoiceover(items[0]);
-    if (items[0]) {
-      activateVideoSlide(items[0], 0);
-    }
-  });
-})();
-{{/js}}

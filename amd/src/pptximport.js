@@ -1,22 +1,27 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
 /**
- * PowerPoint Import handler for mod_lmslabsslideshow
- *
- * v1.6.23: Fixed refreshFileManager()  -  was using wrong instance key ('f-slideimages'
- *          instead of integer draftItemId). File manager now refreshes after upload.
- *          Fixed progress text truncation (removed white-space:nowrap + min-width via JS).
- *          Fixed grammar (1 slide vs N slides). Increased success message timeout to 20s.
- *          Added "Scroll down to check Slideshow Images" guidance in success message.
- * v1.6.10: Course ID detection uses 4 fallbacks: URL param, M.cfg, form input, body class.
- * v1.6.9: Fixed missing closing brace in upload_draft_file.php + dropzone alignment fix.
- * v1.6.8: Rewrote file upload to use mod_lmslabsslideshow_upload_draft_file web service
- * instead of hacking into Moodle's repository system. Files are stored directly
- * into the draft area via file_storage API  -  no repository ID discovery needed.
+ * PowerPoint import on the activity settings form: converts a .pptx into slide images
+ * and adds them to the slide images file manager.
  *
  * @module     mod_lmslabsslideshow/pptximport
- * @package
- * @copyright  2026 National Corporate Training Pty Ltd
+ * @copyright  2026 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['core/ajax', 'core/log'], function(Ajax, Log) {
+define(['core/ajax', 'core/log', 'core/str'], function(Ajax, Log, Str) {
 
     /**
      * Course module id of the form: from the container, the URL or the form.
@@ -115,6 +120,46 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
             var resultHideTimer = null;
 
             /**
+             * Fetch a language string and pass it on.
+             *
+             * @param {String} key String name in mod_lmslabsslideshow
+             * @param {*} a String parameter
+             * @param {Function} fn Receives the text
+             */
+            function withString(key, a, fn) {
+                Str.get_string(key, 'mod_lmslabsslideshow', a).then(function(text) {
+                    fn(text);
+                    return text;
+                }).catch(Log.error);
+            }
+
+            /**
+             * Show the progress bar with a language string.
+             *
+             * @param {String} key String name
+             * @param {*} a String parameter
+             * @param {Number} pct Percentage complete
+             */
+            function progressString(key, a, pct) {
+                withString(key, a, function(text) {
+                    showProgress(text, pct);
+                });
+            }
+
+            /**
+             * Show a result message from a language string.
+             *
+             * @param {String} key String name
+             * @param {*} a String parameter
+             * @param {Boolean} isError Whether it is an error
+             */
+            function resultString(key, a, isError) {
+                withString(key, a, function(text) {
+                    showResult(text, isError);
+                });
+            }
+
+            /**
              * Show the progress bar with a message.
              *
              * @param {String} text Message
@@ -203,16 +248,6 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
             }
 
             /**
-             * Singular or plural word for a slide count.
-             *
-             * @param {Number} n Number of slides
-             * @returns {String} "slide" or "slides"
-             */
-            function slideWord(n) {
-                return n === 1 ? 'slide' : 'slides';
-            }
-
-            /**
              * Upload one file into the file manager draft area.
              *
              * @param {String} filename File name
@@ -222,10 +257,10 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
             function uploadViaDraftService(filename, base64data) {
                 var draftItemId = getFileManagerDraftItemId();
                 if (!draftItemId) {
-                    return Promise.reject(new Error('No file manager draft ID found'));
+                    return Promise.reject(new Error('draftitemid'));
                 }
                 if (!cmid && !courseid) {
-                    return Promise.reject(new Error('No course module ID or course ID available'));
+                    return Promise.reject(new Error('cmid'));
                 }
 
                 return Ajax.call([{
@@ -241,7 +276,7 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
                     if (result.success) {
                         return result;
                     }
-                    var message = result.error || 'Upload failed';
+                    var message = result.error || 'upload';
                     throw new Error(message);
                 });
             }
@@ -260,7 +295,7 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
                         uploadViaDraftService(file.name, base64).then(resolve).catch(reject);
                     };
                     reader.onerror = function() {
-                        reject(new Error('Failed to read file'));
+                        reject(new Error('read'));
                     };
                     reader.readAsDataURL(file);
                 });
@@ -272,7 +307,7 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
              * @param {File[]} imageFiles Image files
              */
             function addImageFilesToDraft(imageFiles) {
-                showProgress('Uploading images to file manager...', 0);
+                progressString('pptx_uploadingimages', null, 0);
                 var total = imageFiles.length;
                 var done = 0;
                 var errors = 0;
@@ -286,16 +321,15 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
                     if (idx >= total) {
                         hideProgress();
                         if (errors > 0) {
-                            showResult(done + ' of ' + total + ' ' + slideWord(total) + ' added (' + errors + ' failed) ' +
-                                '\u2014 scroll down to check Slideshow Images', errors === total);
+                            resultString('pptx_imagesaddedfailed', {done: done - errors, total: total, errors: errors},
+                                errors === total);
                         } else {
-                            showResult(total + ' image' + (total === 1 ? '' : 's') +
-                                ' added \u2014 scroll down to check Slideshow Images', false);
+                            resultString('pptx_imagesadded', total, false);
                         }
                         refreshFileManager();
                         return;
                     }
-                    showProgress('Uploading ' + imageFiles[idx].name + '...', Math.round((idx / total) * 100));
+                    progressString('pptx_uploadingfile', imageFiles[idx].name, Math.round((idx / total) * 100));
 
                     uploadFileViaDraftService(imageFiles[idx]).then(function() {
                         done++;
@@ -322,8 +356,7 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
                 var uploaded = 0;
                 var errors = 0;
 
-                showProgress('Conversion done \u2014 uploading ' + total + ' ' + slideWord(total) +
-                    ' to Slideshow Images...', 30);
+                progressString('pptx_converted', total, 30);
 
                 /**
                  * Upload the converted slide at this position, then the next one.
@@ -334,15 +367,10 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
                     if (idx >= total) {
                         hideProgress();
                         if (errors > 0) {
-                            var msg = uploaded + ' of ' + total + ' ' + slideWord(total) + ' uploaded';
-                            if (errors > 0) {
-                                msg += ' (' + errors + ' failed)';
-                            }
-                            msg += ' \u2014 scroll down to check Slideshow Images';
-                            showResult(msg, uploaded === 0);
+                            resultString('pptx_slidesaddedfailed', {done: uploaded, total: total, errors: errors},
+                                uploaded === 0);
                         } else {
-                            showResult(total + ' ' + slideWord(total) +
-                                ' successfully added \u2014 scroll down to check Slideshow Images, then save', false);
+                            resultString('pptx_slidesadded', total, false);
                         }
                         refreshFileManager();
                         return;
@@ -350,7 +378,7 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
 
                     var slide = slides[idx];
                     var pct = 30 + Math.round(((idx + 1) / total) * 70);
-                    showProgress('Uploading ' + slideWord(1) + ' ' + (idx + 1) + ' of ' + total + '...', pct);
+                    progressString('pptx_uploadingslide', {current: idx + 1, total: total}, pct);
 
                     uploadViaDraftService(slide.filename, slide.data).then(function() {
                         uploaded++;
@@ -375,19 +403,17 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
              */
             function convertPptx(file) {
                 if (!siteId || !apiKey) {
-                    showResult('Error: AI Grader Site ID and API Key not configured. Please configure in plugin settings.', true);
+                    resultString('pptx_notconfigured', null, true);
                     return;
                 }
 
                 if (file.size > MAX_FILE_SIZE) {
                     var sizeMB = (file.size / (1024 * 1024)).toFixed(1);
-                    showResult('Error: File is too large (' + sizeMB + ' MB). Maximum size is 30 MB. ' +
-                        'To reduce: in PowerPoint, click any image > Picture Format > Compress Pictures > ' +
-                        'uncheck "Apply only to this picture" > select Web (150 ppi) > OK, then save.', true);
+                    resultString('pptx_toolarge', sizeMB, true);
                     return;
                 }
 
-                showProgress('Sending PowerPoint to AI Grader for conversion...', 10);
+                progressString('pptx_sending', null, 10);
 
                 var formData = new FormData();
                 formData.append('file', file);
@@ -402,14 +428,18 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
                 }).then(function(data) {
                     if (!data.success) {
                         hideProgress();
-                        showResult('Error: ' + (data.error || 'Conversion failed'), true);
+                        if (data.error) {
+                            showResult(data.error, true);
+                        } else {
+                            resultString('pptx_conversionfailed', null, true);
+                        }
                         return null;
                     }
 
                     var slides = data.slides;
                     if (!slides || !slides.length) {
                         hideProgress();
-                        showResult('Error: Conversion returned no slides. Try a different file.', true);
+                        resultString('pptx_noslides', null, true);
                         return null;
                     }
 
@@ -418,7 +448,8 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
 
                 }).catch(function(err) {
                     hideProgress();
-                    showResult('Error: ' + (err.message || 'Network error during conversion'), true);
+                    Log.error(err);
+                    resultString('pptx_networkerror', null, true);
                 });
             }
 
@@ -450,7 +481,7 @@ define(['core/ajax', 'core/log'], function(Ajax, Log) {
                 }
 
                 if (pptxFiles.length === 0 && imageFiles.length === 0) {
-                    showResult('No supported files found. Use .pptx, .ppt, or image files.', true);
+                    resultString('pptx_nosupported', null, true);
                 }
             }
 

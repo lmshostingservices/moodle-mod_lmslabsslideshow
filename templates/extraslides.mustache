@@ -1,0 +1,118 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_lmslabsslideshow/extraslides
+
+    Video and poster slides manager on the activity settings form.
+
+    Example context (json):
+    {
+        "cmid": 12,
+        "positions": [
+            {"value": -1, "label": "At the end (after all slides)"},
+            {"value": 0, "label": "At the beginning (before all slides)"},
+            {"value": 1, "label": "After slide 1"}
+        ]
+    }
+}}
+<div class="ss-extra-manager" id="ss-extra-manager" data-cmid="{{cmid}}">
+
+    <div class="ss-extra-add-btns">
+        <button type="button" class="btn btn-outline-primary" data-action="ss-show-panel" data-type="video">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            {{#str}} extraslide_addvideo, mod_lmslabsslideshow {{/str}}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" data-action="ss-show-panel" data-type="poster">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            {{#str}} extraslide_addposter, mod_lmslabsslideshow {{/str}}
+        </button>
+    </div>
+
+    <div class="ss-add-panel d-none" id="ss-add-video-panel" data-type="video">
+        <h5 class="ss-panel-title" data-add="{{#str}} extraslide_addvideo, mod_lmslabsslideshow {{/str}}" data-edit="{{#str}} extraslide_editvideo, mod_lmslabsslideshow {{/str}}">{{#str}} extraslide_addvideo, mod_lmslabsslideshow {{/str}}</h5>
+        <div class="ss-form-row">
+            <label class="ss-form-label" for="ss-video-source">{{#str}} extraslide_videosource, mod_lmslabsslideshow {{/str}}</label>
+            <select class="form-select custom-select" id="ss-video-source">
+                <option value="youtube">{{#str}} extraslide_source_youtube, mod_lmslabsslideshow {{/str}}</option>
+                <option value="url">{{#str}} extraslide_source_url, mod_lmslabsslideshow {{/str}}</option>
+            </select>
+        </div>
+        <div class="ss-form-row">
+            <label class="ss-form-label" for="ss-video-url" id="ss-video-url-label"
+                data-youtube="{{#str}} extraslide_youtubeurl, mod_lmslabsslideshow {{/str}}"
+                data-url="{{#str}} extraslide_videourl, mod_lmslabsslideshow {{/str}}">{{#str}} extraslide_youtubeurl, mod_lmslabsslideshow {{/str}}</label>
+            <input type="text" class="form-control" id="ss-video-url" placeholder="https://youtube.com/watch?v=..."
+                data-youtube="https://youtube.com/watch?v=..." data-url="https://example.com/video.mp4">
+        </div>
+        <div class="ss-form-row">
+            <label class="ss-form-label" for="ss-video-title">{{#str}} extraslide_titleoptional, mod_lmslabsslideshow {{/str}}</label>
+            <input type="text" class="form-control" id="ss-video-title" placeholder="{{#str}} extraslide_videotitlehint, mod_lmslabsslideshow {{/str}}">
+        </div>
+        <div class="ss-form-row">
+            <label class="ss-form-label" for="ss-video-minwatch">{{#str}} extraslide_watchrequirement, mod_lmslabsslideshow {{/str}}</label>
+            <select class="form-select custom-select" id="ss-video-minwatch">
+                <option value="0">{{#str}} extraslide_minwatch_none, mod_lmslabsslideshow {{/str}}</option>
+                <option value="-1">{{#str}} extraslide_minwatch_full, mod_lmslabsslideshow {{/str}}</option>
+                <option value="30">{{#str}} extraslide_minwatch_seconds, mod_lmslabsslideshow, 30 {{/str}}</option>
+                <option value="60">{{#str}} extraslide_minwatch_seconds, mod_lmslabsslideshow, 60 {{/str}}</option>
+                <option value="120">{{#str}} extraslide_minwatch_seconds, mod_lmslabsslideshow, 120 {{/str}}</option>
+                <option value="300">{{#str}} extraslide_minwatch_seconds, mod_lmslabsslideshow, 300 {{/str}}</option>
+                <option value="custom">{{#str}} extraslide_minwatch_custom, mod_lmslabsslideshow {{/str}}</option>
+            </select>
+            <input type="number" class="form-control mt-1 ss-minwatch-custom d-none" id="ss-video-minwatch-custom" min="1"
+                placeholder="{{#str}} extraslide_seconds, mod_lmslabsslideshow {{/str}}" aria-label="{{#str}} extraslide_seconds, mod_lmslabsslideshow {{/str}}">
+        </div>
+        <div class="ss-form-row ss-position-row">
+            <label class="ss-form-label" for="ss-video-position">{{#str}} extraslide_position, mod_lmslabsslideshow {{/str}}</label>
+            <select class="form-select custom-select" id="ss-video-position">
+                {{#positions}}<option value="{{value}}">{{label}}</option>{{/positions}}
+            </select>
+        </div>
+        <div class="ss-form-actions">
+            <button type="button" class="btn btn-primary ss-save-btn" data-action="ss-save" data-type="video"
+                data-add="{{#str}} extraslide_addvideobtn, mod_lmslabsslideshow {{/str}}" data-edit="{{#str}} savechanges {{/str}}">{{#str}} extraslide_addvideobtn, mod_lmslabsslideshow {{/str}}</button>
+            <button type="button" class="btn btn-secondary" data-action="ss-hide-panel" data-type="video">{{#str}} cancel {{/str}}</button>
+        </div>
+        <div class="ss-add-status" id="ss-video-status" aria-live="polite"></div>
+    </div>
+
+    <div class="ss-add-panel d-none" id="ss-add-poster-panel" data-type="poster">
+        <h5 class="ss-panel-title" data-add="{{#str}} extraslide_addposter, mod_lmslabsslideshow {{/str}}" data-edit="{{#str}} extraslide_editposter, mod_lmslabsslideshow {{/str}}">{{#str}} extraslide_addposter, mod_lmslabsslideshow {{/str}}</h5>
+        <div class="ss-form-row">
+            <label class="ss-form-label" for="ss-poster-file">{{#str}} extraslide_imagefile, mod_lmslabsslideshow {{/str}}
+                <small class="text-muted">{{#str}} extraslide_imagefilehint, mod_lmslabsslideshow {{/str}}</small></label>
+            <input type="file" class="form-control" id="ss-poster-file" accept="image/png,image/jpeg,image/gif,image/webp">
+            <div class="ss-poster-preview mt-2 d-none" id="ss-poster-preview-wrap" data-alt="{{#str}} extraslide_preview, mod_lmslabsslideshow {{/str}}"></div>
+        </div>
+        <div class="ss-form-row">
+            <label class="ss-form-label" for="ss-poster-title">{{#str}} extraslide_titleoptional, mod_lmslabsslideshow {{/str}}</label>
+            <input type="text" class="form-control" id="ss-poster-title" placeholder="{{#str}} extraslide_postertitlehint, mod_lmslabsslideshow {{/str}}">
+        </div>
+        <div class="ss-form-row ss-position-row">
+            <label class="ss-form-label" for="ss-poster-position">{{#str}} extraslide_position, mod_lmslabsslideshow {{/str}}</label>
+            <select class="form-select custom-select" id="ss-poster-position">
+                {{#positions}}<option value="{{value}}">{{label}}</option>{{/positions}}
+            </select>
+        </div>
+        <div class="ss-form-actions">
+            <button type="button" class="btn btn-primary ss-save-btn" data-action="ss-save" data-type="poster"
+                data-add="{{#str}} extraslide_addposterbtn, mod_lmslabsslideshow {{/str}}" data-edit="{{#str}} savechanges {{/str}}">{{#str}} extraslide_addposterbtn, mod_lmslabsslideshow {{/str}}</button>
+            <button type="button" class="btn btn-secondary" data-action="ss-hide-panel" data-type="poster">{{#str}} cancel {{/str}}</button>
+        </div>
+        <div class="ss-add-status" id="ss-poster-status" aria-live="polite"></div>
+    </div>
+</div>

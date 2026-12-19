@@ -1,3 +1,18 @@
+## [v2.1.0] - 2026-12-19
+
+### Security
+- Slide images, voiceovers, poster images and video files are now only served to people who can open the activity: enrolled (or allowed in as a guest), the activity visible to them, and the "View slideshow" capability. Before, any logged-in user with a file link could download them. Files are also checked to belong to the same slideshow.
+
+### Changed
+- All text on the player, the teacher's voiceover panel, the settings form and the admin settings now comes from the language pack, so it can be translated.
+- The player, the voiceover panel and the video and poster slides manager now run as JavaScript modules instead of script inside the page. They look and work the same.
+- Deleting a video or poster slide now asks in a Moodle dialogue.
+- The player slides itself on every Moodle version, so the "must watch" and "must listen" rules work the same on Moodle 4.x and 5.x.
+
+### Fixed
+- On Moodle 4.x, moving through the slides did not record progress, so "View all slides" completion was never reached.
+- A slideshow with no slides no longer gives a JavaScript error.
+
 ## [v2.0.0] - 2026-12-09
 
 ### Changed

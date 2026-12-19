@@ -88,7 +88,7 @@ class delete_extra_slide extends des_external_api {
             ['id' => $params['id'], 'lmslabsslideshowid' => $cm->instance]
         );
         if (!$record) {
-            return ['success' => false, 'message' => 'Slide not found'];
+            return ['success' => false, 'message' => get_string('error_slidenotfound', 'lmslabsslideshow')];
         }
 
         // Delete associated files.
