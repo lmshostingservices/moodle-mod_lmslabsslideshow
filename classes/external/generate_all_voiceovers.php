@@ -100,7 +100,7 @@ class generate_all_voiceovers extends vo_external_api {
                 'skipped' => 0,
                 'errors' => 0,
                 'totalcredits' => 0,
-                'error' => 'Voiceover is not enabled',
+                'error' => get_string('error_voiceovernotenabled', 'lmslabsslideshow'),
             ];
         }
 

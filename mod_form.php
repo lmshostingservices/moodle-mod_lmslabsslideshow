@@ -38,7 +38,7 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
      * @return void
      */
     public function definition() {
-        global $CFG, $PAGE, $DB;
+        global $CFG, $PAGE, $DB, $OUTPUT;
         $mform = $this->_form;
 
         $mform->addElement('header', 'general', get_string('general', 'form'));
@@ -266,7 +266,6 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
                         // Extra slide item (video or poster).
                         $extra = $item->data;
                         $isvideo  = ($extra->slidetype === 'video');
-                        $cmidval  = $cm->id;
                         $extraid  = (int)$extra->id;
 
                         // Type badge.
@@ -277,34 +276,37 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
                             : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' .
                                 'stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>' .
                                 '<circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
-                        $typelabel = $isvideo ? 'VIDEO' : 'POSTER';
-                        $typebadge = '<span class="ss-extra-type-badge ss-type-' . $extra->slidetype . '">' .
-                            $typeicon . ' ' . $typelabel . '</span>';
+                        $typelabel = $isvideo ? get_string('extraslide_type_video', 'lmslabsslideshow')
+                            : get_string('extraslide_type_poster', 'lmslabsslideshow');
+                        $typebadge = '<span class="ss-extra-type-badge ss-type-' . s($extra->slidetype) . '">' .
+                            $typeicon . ' ' . s($typelabel) . '</span>';
 
                         // Label text.
                         if ($isvideo) {
-                            $src = ($extra->videosource === 'youtube') ? 'YT' : 'URL';
+                            $src = ($extra->videosource === 'youtube') ? get_string('extraslide_short_youtube', 'lmslabsslideshow')
+                                : get_string('extraslide_short_url', 'lmslabsslideshow');
                             $rawlabel = $extra->title ?: $extra->videourl;
                         } else {
                             $src = '';
                             $rawlabel = $extra->title ?: $extra->imagefilename;
                         }
                         $labeltext = ($src ? "[$src] " : '') .
-                            (strlen($rawlabel) > 48 ? substr($rawlabel, 0, 48) . '…' : $rawlabel);
+                            shorten_text($rawlabel, 48, true);
 
                         // Delete button.
-                        $deletebtn = html_writer::tag('button', 'Delete', [
-                            'type'    => 'button',
-                            'class'   => 'ss-extra-delete-inline btn btn-sm btn-outline-danger',
-                            'onclick' => "ssDeleteExtraSlide($extraid, $cmidval)",
-                            'title'   => 'Delete this slide',
+                        $deletebtn = html_writer::tag('button', get_string('delete'), [
+                            'type'        => 'button',
+                            'class'       => 'ss-extra-delete-inline btn btn-sm btn-outline-danger',
+                            'data-action' => 'ss-delete',
+                            'data-id'     => (string)$extraid,
+                            'title'       => get_string('extraslide_deletethis', 'lmslabsslideshow'),
                         ]);
 
                         $editbtnattrs = [
                             'type'       => 'button',
                             'class'      => 'ss-extra-edit-inline btn btn-sm btn-outline-secondary',
-                            'onclick'    => 'ssEditSlideFromBtn(this)',
-                            'title'      => 'Edit this slide',
+                            'data-action' => 'ss-edit',
+                            'title'      => get_string('extraslide_editthis', 'lmslabsslideshow'),
                             'data-id'    => (string)$extraid,
                             'data-type'  => $isvideo ? 'video' : 'poster',
                             'data-src'   => $isvideo ? ($extra->videosource ?? 'youtube') : '',
@@ -312,7 +314,7 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
                             'data-title' => $extra->title ?? '',
                             'data-mw'    => $isvideo ? (string)(int)($extra->videominwatch ?? 0) : '0',
                         ];
-                        $editbtn = html_writer::tag('button', 'Edit', $editbtnattrs);
+                        $editbtn = html_writer::tag('button', get_string('edit'), $editbtnattrs);
 
                         $controls = html_writer::div(
                             html_writer::tag('button', '&#8593;', [
@@ -384,211 +386,21 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
             );
         } else {
             $cm = get_coursemodule_from_instance('lmslabsslideshow', $this->current->id);
-            $ajaxurl = (new moodle_url('/lib/ajax/service.php', ['sesskey' => sesskey()]))->out(false);
 
-            // Build position dropdown options.
-            $positionopts = '<option value="-1">' . htmlspecialchars(get_string('extraslide_position_end', 'lmslabsslideshow')) .
-                '</option>' .
-                '<option value="0">' . htmlspecialchars(get_string('extraslide_position_beginning', 'lmslabsslideshow'))
-                    . '</option>';
+            // Where a new slide can go.
+            $positions = [
+                ['value' => -1, 'label' => get_string('extraslide_position_end', 'lmslabsslideshow')],
+                ['value' => 0, 'label' => get_string('extraslide_position_beginning', 'lmslabsslideshow')],
+            ];
             for ($pos = 1; $pos <= $totalslidecount; $pos++) {
-                $positionopts .= '<option value="' . $pos . '">' .
-                    htmlspecialchars(get_string('extraslide_position_after', 'lmslabsslideshow', $pos)) . '</option>';
+                $positions[] = ['value' => $pos, 'label' => get_string('extraslide_position_after', 'lmslabsslideshow', $pos)];
             }
 
-            $extrahtml = '<div class="ss-extra-manager" id="ss-extra-manager">'
-
-            // Add buttons row.
-            . '<div class="ss-extra-add-btns">'
-            . '<button type="button" class="btn btn-outline-primary" onclick="ssShowPanel(\'video\')">'
-            . '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-            . 'style="margin-right:5px"><polygon points="23 7 16 12 23 17 23 7"/>'
-            . '<rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>'
-            . htmlspecialchars(get_string('extraslide_addvideo', 'lmslabsslideshow')) . '</button>&nbsp;'
-            . '<button type="button" class="btn btn-outline-secondary" onclick="ssShowPanel(\'poster\')">'
-            . '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-            . 'style="margin-right:5px"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>'
-            . '<circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
-            . htmlspecialchars(get_string('extraslide_addposter', 'lmslabsslideshow')) . '</button>'
-            . '</div>'
-
-            // Add Video panel.
-            . '<div class="ss-add-panel" id="ss-add-video-panel" style="display:none">'
-            . '<h5 class="ss-panel-title">' . htmlspecialchars(get_string('extraslide_addvideo', 'lmslabsslideshow')) . '</h5>'
-            . '<div class="ss-form-row"><label class="ss-form-label">Video Source</label>'
-            . '<select class="form-select" id="ss-video-source" onchange="ssUpdateVideoSourceUI()">'
-            . '<option value="youtube">' . htmlspecialchars(get_string('extraslide_source_youtube', 'lmslabsslideshow'))
-                . '</option>'
-            . '<option value="url">' . htmlspecialchars(get_string('extraslide_source_url', 'lmslabsslideshow')) . '</option>'
-            . '</select></div>'
-            . '<div class="ss-form-row"><label class="ss-form-label" id="ss-video-url-label">YouTube URL</label>'
-            . '<input type="text" class="form-control" id="ss-video-url" placeholder="https://youtube.com/watch?v=..."></div>'
-            . '<div class="ss-form-row"><label class="ss-form-label">Title (optional)</label>'
-            . '<input type="text" class="form-control" id="ss-video-title" placeholder="Shown below the video player"></div>'
-            . '<div class="ss-form-row"><label class="ss-form-label">Watch Requirement</label>'
-            . '<select class="form-select" id="ss-video-minwatch" onchange="ssUpdateMinwatchUI()">'
-            . '<option value="0">No requirement — student can navigate away immediately</option>'
-            . '<option value="-1">Must watch the full video (until end)</option>'
-            . '<option value="30">At least 30 seconds</option>'
-            . '<option value="60">At least 1 minute (60 s)</option>'
-            . '<option value="120">At least 2 minutes (120 s)</option>'
-            . '<option value="300">At least 5 minutes (300 s)</option>'
-            . '<option value="custom">Custom (enter seconds below)...</option>'
-            . '</select>'
-            . '<input type="number" class="form-control mt-1" id="ss-video-minwatch-custom" placeholder="Enter seconds" '
-            . 'min="1" style="display:none;max-width:200px"></div>'
-            . '<div class="ss-form-row" id="ss-video-position-row"><label class="ss-form-label">Insert Position</label>'
-            . '<select class="form-select" id="ss-video-position">' . $positionopts . '</select></div>'
-            . '<div class="ss-form-actions">'
-            . '<button type="button" class="btn btn-primary" id="ss-add-video-btn" onclick="ssAddSlide(\'video\')">'
-            . 'Add Video Slide</button>'
-            . '&nbsp;<button type="button" class="btn btn-light" onclick="ssHidePanel(\'video\')">Cancel</button>'
-            . '</div>'
-            . '<div id="ss-video-status" class="ss-add-status"></div>'
-            . '</div>'
-
-            // Add Poster panel.
-            . '<div class="ss-add-panel" id="ss-add-poster-panel" style="display:none">'
-            . '<h5 class="ss-panel-title">' . htmlspecialchars(get_string('extraslide_addposter', 'lmslabsslideshow')) . '</h5>'
-            . '<div class="ss-form-row"><label class="ss-form-label">Image File <small class="text-muted">'
-            . '(PNG/JPG/WebP, max 10MB)</small></label>'
-            . '<input type="file" class="form-control" id="ss-poster-file" '
-            . 'accept="image/png,image/jpeg,image/gif,image/webp" onchange="ssPosterPreview(this)">'
-            . '<div id="ss-poster-preview-wrap" style="display:none;'
-            . 'margin-top:8px"><img id="ss-poster-preview-img" alt="Preview" style="max-height:120px;border-radius:4px;'
-            . 'border:1px solid #dee2e6"></div>'
-            . '</div>'
-            . '<div class="ss-form-row"><label class="ss-form-label">Title (optional)</label>'
-            . '<input type="text" class="form-control" id="ss-poster-title" placeholder="Label shown below the image"></div>'
-            . '<div class="ss-form-row" id="ss-poster-position-row"><label class="ss-form-label">Insert Position</label>'
-            . '<select class="form-select" id="ss-poster-position">' . $positionopts . '</select></div>'
-            . '<div class="ss-form-actions">'
-            . '<button type="button" class="btn btn-primary" id="ss-add-poster-btn" onclick="ssAddSlide(\'poster\')">'
-            . 'Add Poster Slide</button>'
-            . '&nbsp;<button type="button" class="btn btn-light" onclick="ssHidePanel(\'poster\')">Cancel</button>'
-            . '</div>'
-            . '<div id="ss-poster-status" class="ss-add-status"></div>'
-            . '</div>'
-
-            // Inline JS for extra slides manager.
-            . '<script>(function (){'
-            . 'var ssAjaxUrl=' . json_encode($ajaxurl) . ';'
-            . 'var ssCmid=' . (int)$cm->id . ';'
-            . 'window.ssDeleteExtraSlide=function (extraId,cmid){'
-            . 'if(!confirm("Delete this slide? This cannot be undone."))return;'
-            . 'fetch(ssAjaxUrl,{method:"POST",headers:{"Content-Type":"application/json"},'
-            . 'body:JSON.stringify([{index:0,methodname:"mod_lmslabsslideshow_delete_extra_slide",args:{cmid:cmid,id:extraId}}])})'
-            . '.then(function (r){return r.json();}).then(function (d){'
-            . 'var res=d[0];if(res.error)throw new Error(res.error.message||"Error");'
-            . 'if(res.data&&res.data.success)window.location.reload();'
-            . 'else alert((res.data&&res.data.message)||"Failed");'
-            . '}).catch(function (e){alert(e.message||"Error");});};'
-            . 'var ssEditingId=0,ssEditOrigBtnText="",ssEditOrigTitle="";'
-            . 'window.ssShowPanel=function (type){'
-            . 'document.getElementById("ss-add-video-panel").style.display=type==="video"?"block":"none";'
-            . 'document.getElementById("ss-add-poster-panel").style.display=type==="poster"?"block":"none";};'
-            . 'window.ssHidePanel=function (type){'
-            . 'document.getElementById("ss-add-"+type+"-panel").style.display="none";'
-            . 'if(ssEditingId){'
-            . 'var btn=document.getElementById("ss-add-"+type+"-btn");if(btn&&ssEditOrigBtnText)btn.textContent=ssEditOrigBtnText;'
-            . 'var th=document.querySelector("#ss-add-"+type+"-panel .ss-panel-title");'
-            . 'if(th&&ssEditOrigTitle)th.textContent=ssEditOrigTitle;'
-            . 'var pr=document.getElementById("ss-"+type+"-position-row");if(pr)pr.style.display="";'
-            . 'ssEditingId=0;ssEditOrigBtnText="";ssEditOrigTitle="";}};'
-            . 'window.ssEditSlideFromBtn=function (b){'
-            . 'var id=parseInt(b.dataset.id,10);var type=b.dataset.type||"video";'
-            . 'var src=b.dataset.src||"youtube";var url=b.dataset.url||"";'
-            . 'var title=b.dataset.title||"";var mw=parseInt(b.dataset.mw||"0",10);'
-            . 'ssEditSlide(id,type,src,url,title,mw);};'
-            . 'window.ssEditSlide=function (extraId,type,src,url,title,mw){'
-            . 'ssEditingId=extraId;'
-            . 'ssShowPanel(type);'
-            . 'var btn=document.getElementById("ss-add-"+type+"-btn");'
-            . 'var th=document.querySelector("#ss-add-"+type+"-panel .ss-panel-title");'
-            . 'ssEditOrigBtnText=btn?btn.textContent:"";ssEditOrigTitle=th?th.textContent:"";'
-            . 'var pr=document.getElementById("ss-"+type+"-position-row");if(pr)pr.style.display="none";'
-            . 'if(btn)btn.textContent="Save Changes";'
-            . 'if(th)th.textContent=(type==="video"?"Edit Video Slide":"Edit Poster Slide");'
-            . 'if(type==="video"){'
-            . 'var se=document.getElementById("ss-video-source");if(se)se.value=src||"youtube";ssUpdateVideoSourceUI();'
-            . 'var ue=document.getElementById("ss-video-url");if(ue)ue.value=url||"";'
-            . 'var te=document.getElementById("ss-video-title");if(te)te.value=title||"";'
-            . 'var ms=document.getElementById("ss-video-minwatch");'
-            . 'if(ms){var kv=["0","-1","30","60","120","300"];'
-            . 'if(kv.indexOf(String(mw))!==-1){ms.value=String(mw);}else if(mw>0){ms.value="custom";'
-            . 'var mc=document.getElementById("ss-video-minwatch-custom");if(mc)mc.value=mw;}else{ms.value="0";}'
-            . 'ssUpdateMinwatchUI();}}'
-            . 'else if(type==="poster"){var pt=document.getElementById("ss-poster-title");if(pt)pt.value=title||"";}};'
-            . 'window.ssUpdateVideoSourceUI=function (){'
-            . 'var src=document.getElementById("ss-video-source").value;'
-            . 'var lbl=document.getElementById("ss-video-url-label");'
-            . 'var inp=document.getElementById("ss-video-url");'
-            . 'lbl.textContent=src==="youtube"?"YouTube URL":"Video URL (MP4/WebM/direct link)";'
-            . 'inp.placeholder=src==="youtube"?"https://youtube.com/watch?v=...":"https://example.com/video.mp4";};'
-            . 'window.ssUpdateMinwatchUI=function (){'
-            . 'var v=document.getElementById("ss-video-minwatch").value;'
-            . 'document.getElementById("ss-video-minwatch-custom").style.display=v==="custom"?"block":"none";};'
-            . 'window.ssPosterPreview=function (inp){'
-            . 'var wrap=document.getElementById("ss-poster-preview-wrap");'
-            . 'var img=document.getElementById("ss-poster-preview-img");'
-            . 'if(inp.files&&inp.files[0]){var r=new FileReader();r.onload=function (e){img.src=e.target.result;'
-            . 'wrap.style.display="block";};r.readAsDataURL(inp.files[0]);}};'
-            . 'function ssSetStatus(type,msg,isErr){'
-            . 'var el=document.getElementById("ss-"+type+"-status");'
-            . 'if(el)el.innerHTML="<div class=\\"alert alert-"+(isErr?"danger":"success")+" mt-2 mb-0 py-2\\">"+msg+"</div>";}'
-            . 'function ssCallAjax(m,a){return fetch(ssAjaxUrl,{method:"POST",'
-            . 'headers:{"Content-Type":"application/json"},'
-            . 'body:JSON.stringify([{index:0,methodname:m,args:a}])})'
-            . '.then(function (r){return r.json();}).then(function (d){'
-            . 'var res=d[0];if(res.error)throw new Error(res.error.message||"Error");return res.data||res;});}'
-            . 'window.ssAddSlide=function (type){'
-            . 'ssSetStatus(type,"Saving...",false);'
-            . 'if(type==="video"){'
-            . 'var src=document.getElementById("ss-video-source").value;'
-            . 'var url=document.getElementById("ss-video-url").value.trim();'
-            . 'var title=document.getElementById("ss-video-title").value.trim();'
-            . 'var mwv=document.getElementById("ss-video-minwatch").value;'
-            . 'var mw=mwv==="custom"?(parseInt(document.getElementById("ss-video-minwatch-custom").value,10)||0):parseInt(mwv,10);'
-            . 'var pos=parseInt(document.getElementById("ss-video-position").value,10);'
-            . 'if(!url){ssSetStatus("video","Please enter a URL.",true);return;}'
-            . 'var btn=document.getElementById("ss-add-video-btn");if(btn)btn.disabled=true;'
-            . 'ssCallAjax("mod_lmslabsslideshow_save_extra_slide",{'
-            . 'cmid:ssCmid,id:ssEditingId,slidetype:"video",title:title,videosource:src,videourl:url,'
-            . 'videominwatch:mw,position:pos,imagebase64:"",imagefilename:""})'
-            . '.then(function (d){if(d.success){ssSetStatus("video",(ssEditingId?"Saved":"Added")+"! Reloading...",false);'
-            . 'setTimeout(function (){window.location.reload();},700);}'
-            . 'else{ssSetStatus("video",d.message||"Failed.",true);if(btn)btn.disabled=false;}})'
-            . '.catch(function (e){ssSetStatus("video",e.message||"Error.",true);if(btn)btn.disabled=false;});'
-            . '}else{'
-            . 'var file=document.getElementById("ss-poster-file").files[0];'
-            . 'var title2=document.getElementById("ss-poster-title").value.trim();'
-            . 'var pos2=parseInt(document.getElementById("ss-poster-position").value,10);'
-            . 'var btn2=document.getElementById("ss-add-poster-btn");if(btn2)btn2.disabled=true;'
-            . 'if(ssEditingId&&!file){'
-            . 'ssCallAjax("mod_lmslabsslideshow_save_extra_slide",{'
-            . 'cmid:ssCmid,id:ssEditingId,slidetype:"poster",title:title2,videosource:"",videourl:"",'
-            . 'videominwatch:0,position:pos2,imagebase64:"",imagefilename:""})'
-            . '.then(function (d){if(d.success){ssSetStatus("poster","Saved! Reloading...",false);'
-            . 'setTimeout(function (){window.location.reload();},700);}'
-            . 'else{ssSetStatus("poster",d.message||"Failed.",true);if(btn2)btn2.disabled=false;}})'
-            . '.catch(function (e){ssSetStatus("poster",e.message||"Error.",true);if(btn2)btn2.disabled=false;});'
-            . 'return;}'
-            . 'if(!file){ssSetStatus("poster","Please select an image.",true);if(btn2)btn2.disabled=false;return;}'
-            . 'if(file.size>10*1024*1024){ssSetStatus("poster","File too large (max 10 MB).",true);'
-            . 'if(btn2)btn2.disabled=false;return;}'
-            . 'var rdr=new FileReader();rdr.onload=function (e){'
-            . 'var b64=e.target.result.split(",")[1];'
-            . 'ssCallAjax("mod_lmslabsslideshow_save_extra_slide",{'
-            . 'cmid:ssCmid,id:ssEditingId,slidetype:"poster",title:title2,videosource:"",videourl:"",'
-            . 'videominwatch:0,position:pos2,imagebase64:b64,imagefilename:file.name})'
-            . '.then(function (d){if(d.success){ssSetStatus("poster",(ssEditingId?"Saved":"Added")+"! Reloading...",false);'
-            . 'setTimeout(function (){window.location.reload();},700);}'
-            . 'else{ssSetStatus("poster",d.message||"Failed.",true);if(btn2)btn2.disabled=false;}})'
-            . '.catch(function (e){ssSetStatus("poster",e.message||"Error.",true);if(btn2)btn2.disabled=false;});'
-            . '};rdr.readAsDataURL(file);}};'
-            . '})()</script>'
-
-            . '</div>'; // Ss-extra-manager.
+            $extrahtml = $OUTPUT->render_from_template('mod_lmslabsslideshow/extraslides', [
+                'cmid' => (int)$cm->id,
+                'positions' => $positions,
+            ]);
+            $PAGE->requires->js_call_amd('mod_lmslabsslideshow/extraslides', 'init');
 
             $mform->addElement('static', 'extraslideui', '', $extrahtml);
         }
@@ -600,60 +412,17 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
         $mform->addHelpButton('enablevoiceover', 'enablevoiceover', 'lmslabsslideshow');
         $mform->setDefault('enablevoiceover', 0);
 
-        $languages = [
-            'en-AU' => 'English (Australian)',
-            'en-GB' => 'English (British)',
-            'en-IN' => 'English (Indian)',
-            'en-US' => 'English (American)',
-            'es-ES' => 'Spanish (Spain)',
-            'es-US' => 'Spanish (US)',
-            'fr-CA' => 'French (Canadian)',
-            'fr-FR' => 'French (France)',
-            'de-DE' => 'German',
-            'pt-BR' => 'Portuguese (Brazil)',
-            'nl-BE' => 'Dutch (Belgium)',
-            'nl-NL' => 'Dutch (Netherlands)',
-            'da-DK' => 'Danish',
-            'fi-FI' => 'Finnish',
-            'nb-NO' => 'Norwegian',
-            'sv-SE' => 'Swedish',
-            'bg-BG' => 'Bulgarian',
-            'cs-CZ' => 'Czech',
-            'hr-HR' => 'Croatian',
-            'hu-HU' => 'Hungarian',
-            'pl-PL' => 'Polish',
-            'ro-RO' => 'Romanian',
-            'ru-RU' => 'Russian',
-            'sk-SK' => 'Slovak',
-            'sl-SI' => 'Slovenian',
-            'sr-RS' => 'Serbian',
-            'uk-UA' => 'Ukrainian',
-            'et-EE' => 'Estonian',
-            'lt-LT' => 'Lithuanian',
-            'lv-LV' => 'Latvian',
-            'el-GR' => 'Greek',
-            'it-IT' => 'Italian',
-            'cmn-CN' => 'Mandarin Chinese',
-            'ja-JP' => 'Japanese',
-            'ko-KR' => 'Korean',
-            'id-ID' => 'Indonesian',
-            'th-TH' => 'Thai',
-            'vi-VN' => 'Vietnamese',
-            'bn-IN' => 'Bengali',
-            'gu-IN' => 'Gujarati',
-            'hi-IN' => 'Hindi',
-            'kn-IN' => 'Kannada',
-            'ml-IN' => 'Malayalam',
-            'mr-IN' => 'Marathi',
-            'ta-IN' => 'Tamil',
-            'te-IN' => 'Telugu',
-            'ur-IN' => 'Urdu',
-            'ar-XA' => 'Arabic',
-            'he-IL' => 'Hebrew',
-            'tr-TR' => 'Turkish',
-            'sw-KE' => 'Swahili',
-            'fil-PH' => 'Filipino',
+        $languages = [];
+        $languagecodes = [
+            'en-AU', 'en-GB', 'en-IN', 'en-US', 'es-ES', 'es-US', 'fr-CA', 'fr-FR', 'de-DE', 'pt-BR', 'nl-BE',
+            'nl-NL', 'da-DK', 'fi-FI', 'nb-NO', 'sv-SE', 'bg-BG', 'cs-CZ', 'hr-HR', 'hu-HU', 'pl-PL', 'ro-RO',
+            'ru-RU', 'sk-SK', 'sl-SI', 'sr-RS', 'uk-UA', 'et-EE', 'lt-LT', 'lv-LV', 'el-GR', 'it-IT',
+            'cmn-CN', 'ja-JP', 'ko-KR', 'id-ID', 'th-TH', 'vi-VN', 'bn-IN', 'gu-IN', 'hi-IN', 'kn-IN',
+            'ml-IN', 'mr-IN', 'ta-IN', 'te-IN', 'ur-IN', 'ar-XA', 'he-IL', 'tr-TR', 'sw-KE', 'fil-PH',
         ];
+        foreach ($languagecodes as $code) {
+            $languages[$code] = get_string('voicelang_' . strtolower(str_replace('-', '', $code)), 'lmslabsslideshow');
+        }
 
         $mform->addElement('select', 'voicelanguage', get_string('voicelanguage', 'lmslabsslideshow'), $languages);
         $mform->addHelpButton('voicelanguage', 'voicelanguage', 'lmslabsslideshow');
@@ -669,16 +438,10 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
         $mform->setDefault('voicegender', 'female');
         $mform->hideIf('voicegender', 'enablevoiceover', 'eq', 0);
 
-        $voices = [
-            'Aoede'  => 'Aoede (warm, female)',
-            'Kore'   => 'Kore (clear, female)',
-            'Leda'   => 'Leda (gentle, female)',
-            'Zephyr' => 'Zephyr (bright, female)',
-            'Charon' => 'Charon (deep, male)',
-            'Fenrir' => 'Fenrir (strong, male)',
-            'Orus'   => 'Orus (smooth, male)',
-            'Puck'   => 'Puck (friendly, male)',
-        ];
+        $voices = [];
+        foreach (['Aoede', 'Kore', 'Leda', 'Zephyr', 'Charon', 'Fenrir', 'Orus', 'Puck'] as $voice) {
+            $voices[$voice] = get_string('voicestyle_' . strtolower($voice), 'lmslabsslideshow');
+        }
         $mform->addElement('select', 'voicestyle', get_string('voicestyle', 'lmslabsslideshow'), $voices);
         $mform->addHelpButton('voicestyle', 'voicestyle', 'lmslabsslideshow');
         $mform->setDefault('voicestyle', 'Aoede');
@@ -711,23 +474,20 @@ class mod_lmslabsslideshow_mod_form extends moodleform_mod {
             $creditinfo = get_string('byokformnote', 'lmslabsslideshow');
         }
 
-        $credithtml = '<div style="padding:10px;background:#eff6ff;border:1px solid #3b82f6;border-radius:8px;margin-top:8px;">'
-            . '<strong style="color:#1d4ed8;">Credit Information:</strong> ' . $creditinfo . '</div>';
+        $credithtml = html_writer::div(
+            html_writer::tag('strong', get_string('creditinformation', 'lmslabsslideshow')) . ' ' . $creditinfo,
+            'alert alert-info mt-2 mb-0'
+        );
         $mform->addElement('static', 'voiceovercreditdesc', '', $credithtml);
         $mform->hideIf('voiceovercreditdesc', 'enablevoiceover', 'eq', 0);
 
         // Display settings.
         $mform->addElement('header', 'displayheader', get_string('displaysettings', 'lmslabsslideshow'));
 
-        $ratios = [
-            '16:9'  => '16:9 — Widescreen (PowerPoint default)',
-            '16:10' => '16:10 — Widescreen (Keynote / laptop)',
-            '4:3'   => '4:3 — Standard (classic PowerPoint)',
-            '3:2'   => '3:2 — Photo (DSLR standard)',
-            '1:1'   => '1:1 — Square (Instagram / social)',
-            '2:1'   => '2:1 — Ultra-wide panoramic',
-            '21:9'  => '21:9 — Cinematic ultra-wide',
-        ];
+        $ratios = [];
+        foreach (['16:9', '16:10', '4:3', '3:2', '1:1', '2:1', '21:9'] as $ratio) {
+            $ratios[$ratio] = get_string('slideratio_' . str_replace(':', 'x', $ratio), 'lmslabsslideshow');
+        }
         $mform->addElement('select', 'slideratio', get_string('slideratio', 'lmslabsslideshow'), $ratios);
         $mform->addHelpButton('slideratio', 'slideratio', 'lmslabsslideshow');
         $mform->setDefault('slideratio', '16:9');

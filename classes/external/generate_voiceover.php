@@ -107,7 +107,7 @@ class generate_voiceover extends vo_external_api {
                 'audioType' => '',
                 'duration' => 0,
                 'ocrtext' => '',
-                'error' => 'Voiceover is not enabled',
+                'error' => get_string('error_voiceovernotenabled', 'lmslabsslideshow'),
             ];
         }
 
@@ -136,8 +136,7 @@ class generate_voiceover extends vo_external_api {
                 'audioType' => '',
                 'duration' => 0,
                 'ocrtext' => '',
-                'error' => 'API not configured. Please install AI Grader Central Config or configure Site ID and API Key ' .
-                    'in plugin settings.',
+                'error' => get_string('error_apinotconfigured', 'lmslabsslideshow'),
             ];
         }
 
@@ -150,7 +149,7 @@ class generate_voiceover extends vo_external_api {
                 'audioType' => '',
                 'duration' => 0,
                 'ocrtext' => '',
-                'error' => 'Slide image not found',
+                'error' => get_string('error_slidenotfound', 'lmslabsslideshow'),
             ];
         }
 
@@ -205,7 +204,7 @@ class generate_voiceover extends vo_external_api {
 
         if ($httpcode < 200 || $httpcode >= 300) {
             $data = json_decode($response, true);
-            $error = $data['error'] ?? "API error: $httpcode";
+            $error = $data['error'] ?? get_string('error_api', 'lmslabsslideshow', $httpcode);
             self::upsert_voiceover_record(
                 $DB,
                 $lmslabsslideshow,
@@ -229,7 +228,7 @@ class generate_voiceover extends vo_external_api {
 
         $data = json_decode($response, true);
         if (!$data || !isset($data['success']) || !$data['success']) {
-            $error = $data['error'] ?? 'Voiceover generation failed';
+            $error = $data['error'] ?? get_string('voiceovererror', 'lmslabsslideshow');
             self::upsert_voiceover_record(
                 $DB,
                 $lmslabsslideshow,
@@ -269,7 +268,7 @@ class generate_voiceover extends vo_external_api {
                 'audioType' => '',
                 'duration' => 0,
                 'ocrtext' => $ocrtext,
-                'error' => 'No text found on slide',
+                'error' => get_string('voiceoverskipped', 'lmslabsslideshow'),
             ];
         }
 

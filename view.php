@@ -334,7 +334,7 @@ foreach ($allslidesraw as $slideraw) {
             'videohaswatchreq' => false,
             'showvoiceover'   => false,
             'imageurl'        => $posterurl,
-            'alttext'         => $extra->title ?: ('Poster slide ' . ($slideindex + 1)),
+            'alttext'         => $extra->title ?: get_string('posterslide_alt', 'lmslabsslideshow', $slideindex + 1),
             'active'          => ($slideindex === 0),
             'index'           => $slideindex,
             'displayindex'    => $slideindex + 1,
@@ -419,7 +419,7 @@ $templatecontext = [
     'slidecount'          => count($slides),
     'imageslidecount'     => $imageslidecount,
     'displaynav'          => count($slides) > 1,
-    'str'                 => [
+    'labels'              => [
         'previous' => get_string('previous', 'lmslabsslideshow'),
         'next'     => get_string('next', 'lmslabsslideshow'),
         'noimages' => get_string('noimages', 'lmslabsslideshow'),
@@ -450,6 +450,10 @@ $PAGE->requires->js_call_amd('mod_lmslabsslideshow/completion', 'init', [
     'slideinstance' => $cm->instance,
     'initialviewed' => $viewedcount,
 ]);
+
+if (!empty($slides)) {
+    $PAGE->requires->js_call_amd('mod_lmslabsslideshow/player', 'init');
+}
 
 echo $OUTPUT->header();
 

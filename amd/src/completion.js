@@ -15,37 +15,37 @@
  * along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
  */
 /**
- * Handles lmslabsslideshow completion tracking via AJAX.
- * v1.3.0: Added voiceover-finished gating support.
+ * Records which slides a learner has viewed, for activity completion.
  *
- * @package
+ * @module      mod_lmslabsslideshow/completion
  * @copyright   2025 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author      LMSACE Dev Team <lmsace.com>
+ * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(["core/ajax", "core/notification", "jquery"], (ajax, notification, $) => {
+define(["core/ajax", "core/notification"], (ajax, notification) => {
     const init = (cmid, slideinstance, initialviewed) => {
 
-        const carouselElem = $("#nct-lmslabsslideshow-carousel");
-        var slidecount = document.querySelector(".nct-lmslabsslideshow-carousel").dataset.slidecount;
-        var activityRegion = '.activity-header[data-for="page-activity-header"]';
+        const carousel = document.getElementById("nct-lmslabsslideshow-carousel");
+        const activityRegion = '.activity-header[data-for="page-activity-header"]';
 
-        slidecount = parseInt(slidecount, 10);
-
-        if (!carouselElem.length) {
+        // No carousel when the slideshow has no slides yet.
+        if (!carousel) {
             return;
         }
 
+        const slidecount = parseInt(carousel.dataset.slidecount, 10);
         if (isNaN(slidecount) || slidecount <= 0) {
             return;
         }
 
-        carouselElem.on("slid.bs.carousel", (e) => {
+        // The player fires a native slid.bs.carousel event (Bootstrap 5 does the same).
+        carousel.addEventListener("slid.bs.carousel", (e) => {
             if (!e.relatedTarget) {
                 return;
             }
 
-            const newSlideIndex = $(e.relatedTarget).data("slide-index");
+            const newSlideIndex = parseInt(e.relatedTarget.dataset.slideIndex, 10);
             const newSlideCount = newSlideIndex + 1;
 
             if (newSlideCount > initialviewed) {

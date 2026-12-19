@@ -112,17 +112,17 @@ class upload_draft_file extends udf_external_api {
             self::validate_context($context);
             require_capability('moodle/course:manageactivities', $context);
         } else {
-            return ['success' => false, 'error' => 'Either cmid or courseid must be provided'];
+            return ['success' => false, 'error' => get_string('error_nocontext', 'lmslabsslideshow')];
         }
 
         $decoded = base64_decode($params['filedata'], true);
         if ($decoded === false) {
-            return ['success' => false, 'error' => 'Invalid base64 data'];
+            return ['success' => false, 'error' => get_string('error_invalidfile', 'lmslabsslideshow')];
         }
 
         $maxsize = 10 * 1024 * 1024;
         if (strlen($decoded) > $maxsize) {
-            return ['success' => false, 'error' => 'File exceeds 10 MB limit'];
+            return ['success' => false, 'error' => get_string('error_filetoolarge', 'lmslabsslideshow')];
         }
 
         $usercontext = context_user::instance($USER->id);
@@ -157,7 +157,7 @@ class upload_draft_file extends udf_external_api {
         try {
             $fs->create_file_from_string($filerecord, $decoded);
         } catch (\Exception $e) {
-            return ['success' => false, 'error' => 'File storage error: ' . $e->getMessage()];
+            return ['success' => false, 'error' => get_string('error_filestorage', 'lmslabsslideshow', $e->getMessage())];
         }
 
         return ['success' => true, 'error' => ''];
